@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ServerConfig } from "./config.js";
+import { hashSnapshotSet } from "./ingest/indexManifest.js";
 import { ingestSnapshots } from "./ingest/snapshotIngest.js";
 import { openDatabase, openDatabaseReadonly } from "./store/db.js";
 import { createKnowledgeStore, type KnowledgeStore } from "./store/knowledgeStore.js";
@@ -18,14 +20,58 @@ export function createServer(config: ServerConfig): McpServer {
   return createServerWithStore(config).server;
 }
 
-export function createServerWithStore(config: ServerConfig): CreatedServer {
-  const ingestDb = openDatabase(config.dbPath);
-  let store = createKnowledgeStore(ingestDb);
-  ingestSnapshots(config.root, store, { tier0Root: config.tier0Root, tier1Root: config.tier1Root });
+function isCacheCurrent(store: KnowledgeStore, expectedRevision: string): boolean {
+  return (
+    store.getMeta("snapshot.revision") === expectedRevision &&
+    Number(store.getMeta("count.documents") ?? "0") > 0
+  );
+}
 
-  // Serve queries from a read-only handle: no tool ever writes, so the query path should be
-  // physically unable to. In-memory stores (tests) keep their ingest handle.
-  if (config.dbPath !== ":memory:") {
+function tryOpenCachedReadonly(dbPath: string, expectedRevision: string): KnowledgeStore | undefined {
+  if (!existsSync(dbPath)) {
+    return undefined;
+  }
+  let readonlyDb: ReturnType<typeof openDatabaseReadonly> | undefined;
+  try {
+    readonlyDb = openDatabaseReadonly(dbPath);
+    const store = createKnowledgeStore(readonlyDb);
+    if (isCacheCurrent(store, expectedRevision)) {
+      return store;
+    }
+    readonlyDb.close();
+  } catch {
+    try {
+      readonlyDb?.close();
+    } catch {
+      // Ignore cleanup errors on a stale or unreadable cache.
+    }
+  }
+  return undefined;
+}
+
+function openOrBuildStore(config: ServerConfig): KnowledgeStore {
+  if (config.dbPath === ":memory:") {
+    const ingestDb = openDatabase(":memory:");
+    const store = createKnowledgeStore(ingestDb);
+    ingestSnapshots(config.root, store, { tier0Root: config.tier0Root, tier1Root: config.tier1Root });
+    return store;
+  }
+
+  const expectedRevision = hashSnapshotSet(config.root);
+  const cached = tryOpenCachedReadonly(config.dbPath, expectedRevision);
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    const ingestDb = openDatabase(config.dbPath);
+    let store = createKnowledgeStore(ingestDb);
+    if (!isCacheCurrent(store, expectedRevision)) {
+      ingestSnapshots(config.root, store, { tier0Root: config.tier0Root, tier1Root: config.tier1Root });
+    }
+
+    // Serve queries from a read-only handle: no tool ever writes, so the query path should be
+    // physically unable to.
     try {
       const readonlyDb = openDatabaseReadonly(config.dbPath);
       ingestDb.close();
@@ -33,7 +79,20 @@ export function createServerWithStore(config: ServerConfig): CreatedServer {
     } catch {
       // Defence-in-depth only — fall back to the read-write ingest handle rather than fail startup.
     }
+    return store;
+  } catch (err) {
+    process.stderr.write(
+      `[bsv-aio-mcp] Failed to open/build SQLite cache at ${config.dbPath} (${err instanceof Error ? err.message : String(err)}); falling back to in-memory index.\n`,
+    );
+    const memoryDb = openDatabase(":memory:");
+    const store = createKnowledgeStore(memoryDb);
+    ingestSnapshots(config.root, store, { tier0Root: config.tier0Root, tier1Root: config.tier1Root });
+    return store;
   }
+}
+
+export function createServerWithStore(config: ServerConfig): CreatedServer {
+  const store = openOrBuildStore(config);
 
   const server = new McpServer({
     name: "bsv-aio-mcp",

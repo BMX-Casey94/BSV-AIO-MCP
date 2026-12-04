@@ -110,6 +110,7 @@ export function ingestSnapshots(
     store.setMeta("count.contradictions", String(countKind(documents, "contradiction")));
     store.setMeta("count.patents", String(countKind(documents, "patent")));
     store.setMeta("count.documents", String(total));
+    store.setMeta("snapshot.revision", snapshotRevision);
     return {
       documents: total,
       packages: tier0.packages + tier1.packages,

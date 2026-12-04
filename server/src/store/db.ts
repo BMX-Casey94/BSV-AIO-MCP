@@ -10,6 +10,10 @@ export function openDatabase(dbPath: string): DatabaseSync {
     mkdirSync(dirname(dbPath), { recursive: true });
   }
   const db = new DatabaseSync(dbPath);
+  db.exec("PRAGMA busy_timeout = 15000;");
+  if (dbPath !== ":memory:") {
+    db.exec("PRAGMA journal_mode = WAL;");
+  }
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(readFileSync(SCHEMA_PATH, "utf8"));
   return db;
@@ -20,5 +24,7 @@ export function openDatabase(dbPath: string): DatabaseSync {
  * read-only connection makes a write through the tool surface physically impossible.
  */
 export function openDatabaseReadonly(dbPath: string): DatabaseSync {
-  return new DatabaseSync(dbPath, { readOnly: true });
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  db.exec("PRAGMA busy_timeout = 15000;");
+  return db;
 }
