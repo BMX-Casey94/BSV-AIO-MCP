@@ -1,24 +1,24 @@
 {
-  "generated": "2026-08-29",
-  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA when BSV_AIO_ALLOW_REFRESH=1. Tier 1 pins only live or source-intact repos: the June 2026 migration moved overlay-services, gasp-core, message-box-client, ts-p2p and 402-pay into ts-stack packages as archived redirect stubs, so those names are never pinned — their successors are snapshotted from ts-stack itself. overlay-topics never existed as a standalone repo. x402 is an upstream fork, not BSV-native, and is intentionally excluded.",
+  "generated": "2026-12-18",
+  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA (or resolves HEAD with --latest for non-archived repos) when BSV_AIO_ALLOW_REFRESH=1. Tier 1 pins live or source-intact services and ecosystem libraries: bsv-blockchain/arcade was renamed to bsv-blockchain/broadcaster in v0.19.0; standalone ts-stack predecessors (overlay-services, gasp-core, message-box-client, ts-p2p, 402-pay, and uhrp-react retired Nov 2026) are served from bsv-blockchain/ts-stack in Tier 0; b-open-io/1sat-sdk and opldotdev/bitcoin-backup are confirmed Tier 1 wallet/1Sat libraries. x402 is an upstream fork, not BSV-native, and is intentionally excluded.",
   "repos": [
     {
-      "repo": "bsv-blockchain/arcade",
-      "sha": "03b102c13fab27b4eb7f60da8b167914515fb553",
-      "package": "arcade",
+      "repo": "bsv-blockchain/broadcaster",
+      "sha": "c5a8089bf3ea2dbdbf0f7b61fef1f47548d04e5b",
+      "package": "broadcaster",
       "language": "go",
       "role": "service"
     },
     {
       "repo": "bsv-blockchain/go-p2p",
-      "sha": "09d20bcc35d700bb41bd10b30400da78481f1a06",
+      "sha": "9b54dc34d42f5e539e71da04d7053d7d8b1225e2",
       "package": "go-p2p",
       "language": "go",
       "role": "library"
     },
     {
       "repo": "bsv-blockchain/merkle-service",
-      "sha": "015ada23c76821fa9a327a1b18af1ac330a3bba5",
+      "sha": "b241e4e275de14ba8afd441d8e577bbbe1289374",
       "package": "merkle-service",
       "language": "go",
       "role": "service"
@@ -43,7 +43,7 @@
     },
     {
       "repo": "bsv-blockchain/uhrp-services",
-      "sha": "7239c3fb051cf5bb33bea2de1e19302d022f129f",
+      "sha": "a8c1a4bb92239c84c3ad7c6027be5749c6670480",
       "package": "uhrp-services",
       "language": "ts",
       "role": "service"
@@ -52,6 +52,47 @@
       "repo": "bsv-blockchain/uhrp-react",
       "sha": "9cc9ea1cec9008cfd01f132660fa44730e199cd9",
       "package": "@bsv/uhrp-react",
+      "language": "ts",
+      "role": "library",
+      "status": "archived",
+      "successor": "bsv-blockchain/ts-stack (packages/ui/uhrp-react)"
+    },
+    {
+      "repo": "b-open-io/1sat-sdk",
+      "sha": "bbdb65d0dcb188466456442d5f824b1f7c767b6e",
+      "package": null,
+      "workspace_packages": true,
+      "language": "ts",
+      "role": "library",
+      "packages": [
+        "@1sat/actions",
+        "@1sat/cli",
+        "@1sat/client",
+        "@1sat/connect",
+        "@1sat/engine",
+        "@1sat/extension",
+        "@1sat/knex-bun-sqlite",
+        "@1sat/permission-module",
+        "@1sat/permission-module-ui",
+        "@1sat/react",
+        "@1sat/serve",
+        "@1sat/sweep-ui",
+        "@1sat/templates",
+        "@1sat/types",
+        "@1sat/utils",
+        "@1sat/vault",
+        "@1sat/wallet",
+        "@1sat/wallet-browser",
+        "@1sat/wallet-mac",
+        "@1sat/wallet-node",
+        "@1sat/wallet-remote",
+        "@1sat/wallet-server"
+      ]
+    },
+    {
+      "repo": "opldotdev/bitcoin-backup",
+      "sha": "dc34f1ed704f7bc87d19b5d743b91a1edb5bf338",
+      "package": "bitcoin-backup",
       "language": "ts",
       "role": "library"
     }

@@ -1,7 +1,7 @@
 {
   "domain": "bsv-tx",
   "case": "1-in-2-out",
-  "source": "bsv-blockchain/universal-test-vectors@e9d32e6688ddef63259bae094c1275b63fcb157a",
+  "source": "bsv-blockchain/universal-test-vectors@9423b0859a1dec6df7c25043a1104cdc2ffc7d27",
   "body": {
     "sender": {
       "private_key": "570d5b1f1014d4a997f75a1e0fe4059ba521c9a54e4c22854693ec65357b101e",

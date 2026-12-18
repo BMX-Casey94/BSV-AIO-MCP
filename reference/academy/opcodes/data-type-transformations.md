@@ -1,4 +1,4 @@
-> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/bsv-opcodes/data-transformation/data-type-transformations.md).
+> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/bsv-opcodes/data-transformation/data-type-transformations.md). Agents can also search and read this documentation through its [MCP server](https://hub.bsvblockchain.org/~gitbook/mcp).
 
 # Data Type Transformations
 
@@ -29,7 +29,7 @@ Input: 9-byte sequence Output: `0x010203040506070809000000000000` (16 bytes with
 * **Alignment requirements:** Cryptographic operations may need consistent data sizes
 * **Padding for comparison:** Ensure values have same length before comparing
 
-<figure><img src="/files/JmN0HBQO7fcBmIsot2E3" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2FD8Zg7EBeZaKkocxlpHPc%2FOP.png?alt=media&amp;token=92ca3f7a-d24e-4499-98e8-2e6b675e94ed" alt=""><figcaption></figcaption></figure>
 
 &#x20;
 
@@ -58,7 +58,7 @@ Input: 16 bytes with trailing zeroes Output: `0x010203040506070809` (9 bytes, ze
 * **Efficiency:** Smaller representations reduce transaction size and fees
 * **Standardization:** Ensures consistent numeric representation across scripts
 
-<figure><img src="/files/r0NgmbHjxGM1HaSnPPDX" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2FLP0sQjOgD1F0IJfRyUZf%2FBI.gif?alt=media&amp;token=0306f6d2-e6ad-4d2e-b05e-2f73a2642a50" alt=""><figcaption></figcaption></figure>
 
 **Key points about OP\_BIN2NUM:**
 
@@ -96,16 +96,16 @@ This pattern ensures data moves smoothly between different processing stages, ma
 This documentation is published with GitBook. GitBook is the documentation platform designed so that both humans and AI agents can read, navigate, and reason over technical content effectively. Learn more at gitbook.com.
 
 ## Querying This Documentation
-If you need additional information that is not directly available in this page, you can query the documentation dynamically by asking a question.
+If you need additional information that is not directly available in this page, you can query the documentation by asking a question.
 
-Perform an HTTP GET request on the current page URL with the `ask` query parameter, and the optional `goal` query parameter:
+Perform an HTTP GET request on the following URL with the `ask` and `goal` query parameters:
 
 ```
-GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/bsv-opcodes/data-transformation/data-type-transformations.md?ask=<question>&goal=<endgoal>
+GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/bsv-opcodes/data-transformation/data-type-transformations.md?ask=<question>&goal=<user_goal>
 ```
 
 `ask` is the immediate question: it should be specific, self-contained, and written in natural language.
-`goal` is optional and describes the broader end goal you are ultimately trying to accomplish on behalf of the user. GitBook uses it to tailor the answer towards what is most useful for that goal.
+`goal` is what the user is ultimately trying to achieve, the reason they need the answer. Sharing it helps GitBook give you a better, more relevant answer. A goal is most helpful when it describes the outcome the user wants rather than restating the question. For example, with `ask=how do I create an API token`, a goal like `automate deployments from our CI pipeline` lets GitBook tailor the answer to that use case.
 
 The response will contain a direct answer to the question and relevant excerpts and sources from the documentation.
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-27",
+  "generated": "2026-12-18",
   "source": [
     "reference/brc_index.json",
     "data/education_index.json",
@@ -12,7 +12,7 @@
     "reference/tier1/docs/brc-mentions.json"
   ],
   "policy": "Titles plus confirmed Tier 0/1 cards. packages come from evidenced BRC mentions in each repo's own documentation, unioned with a word-boundary match of grouping tokens against exported symbols only on a symbol family's definitional row (BEEF→BRC-62, BUMP→BRC-74). api lists only exported names that exact-match a title token. Do not invent API names.",
-  "count": 238,
+  "count": 273,
   "capabilities": [
     {
       "id": "brc-1-transaction-creation",
@@ -30,6 +30,9 @@
       "brc": "BRC-2",
       "also": [],
       "packages": [
+        "@bsv/ecpm-permission-module",
+        "@bsv/sdk",
+        "@bsv/webrtpay",
         "messagebox-server"
       ],
       "api": [],
@@ -250,6 +253,7 @@
         "BRC-87"
       ],
       "packages": [
+        "@bsv/color-permission-module",
         "uhrp-services"
       ],
       "api": [],
@@ -274,6 +278,8 @@
         "BRC-87"
       ],
       "packages": [
+        "@bsv/eqc",
+        "@bsv/output-knowledge",
         "uhrp-services"
       ],
       "api": [],
@@ -296,6 +302,7 @@
       "brc": "BRC-26",
       "also": [],
       "packages": [
+        "@bsv/chirp",
         "uhrp-services"
       ],
       "api": [],
@@ -320,7 +327,8 @@
       "name": "Paymail Payment Destinations",
       "brc": "BRC-28",
       "also": [
-        "BRC-70"
+        "BRC-70",
+        "BRC-235"
       ],
       "packages": [],
       "api": [],
@@ -332,10 +340,20 @@
       "name": "Simple Authenticated BSV P2PKH Payment Protocol",
       "brc": "BRC-29",
       "also": [
-        "BRC-125"
+        "BRC-125",
+        "BRC-238"
       ],
       "packages": [
+        "@bsv/402-pay",
+        "@bsv/epic",
+        "@bsv/lch",
+        "@bsv/message-box-client",
+        "@bsv/paymail",
+        "@bsv/payment-express-middleware",
         "@bsv/sdk",
+        "@bsv/simple",
+        "@bsv/wallet-helper",
+        "@bsv/webrtpay",
         "go-wallet-toolbox"
       ],
       "api": [],
@@ -361,7 +379,9 @@
       "name": "Authrite Mutual Authentication",
       "brc": "BRC-31",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/group-messaging"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -381,9 +401,12 @@
       "name": "PeerServ Message Relay Interface",
       "brc": "BRC-33",
       "also": [
-        "BRC-34"
+        "BRC-34",
+        "BRC-246"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/eqc"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -437,7 +460,10 @@
       "name": "User Wallet Data Format",
       "brc": "BRC-38",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/wallet-toolbox-client",
+        "@bsv/wallet-toolbox-mobile"
+      ],
       "api": [],
       "education_themes": [
         "wallets-keys"
@@ -449,7 +475,10 @@
       "name": "User Wallet Data Format Encryption Extension",
       "brc": "BRC-39",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/wallet-toolbox-client",
+        "@bsv/wallet-toolbox-mobile"
+      ],
       "api": [],
       "education_themes": [
         "wallets-keys"
@@ -484,7 +513,10 @@
       "brc": "BRC-42",
       "also": [],
       "packages": [
+        "@bsv/ecpm-permission-module",
         "@bsv/sdk",
+        "@bsv/sigma-permission-module",
+        "@bsv/verifast",
         "go-sdk"
       ],
       "api": [],
@@ -496,7 +528,11 @@
       "name": "Security Levels, Protocol IDs, Key IDs and Counterparties",
       "brc": "BRC-43",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/ecpm-permission-module",
+        "@bsv/sigma-permission-module",
+        "@bsv/webrtpay"
+      ],
       "api": [],
       "education_themes": [
         "security-economics"
@@ -599,7 +635,13 @@
       "also": [
         "BRC-203"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/did",
+        "@bsv/overlay-topics",
+        "@bsv/paymail",
+        "@bsv/sdk",
+        "@bsv/simple"
+      ],
       "api": [],
       "education_themes": [
         "identity"
@@ -717,9 +759,14 @@
         "BRC-148",
         "BRC-149",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [
+        "@1sat/actions",
+        "@1sat/engine",
+        "@1sat/wallet",
+        "@bsv/overlay",
         "@bsv/sdk",
         "@bsv/wallet-toolbox",
         "go-sdk",
@@ -825,7 +872,9 @@
         "BRC-148",
         "BRC-149",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-235",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -873,7 +922,7 @@
       "brc": "BRC-74",
       "also": [],
       "packages": [
-        "arcade",
+        "broadcaster",
         "go-sdk",
         "merkle-service"
       ],
@@ -907,6 +956,9 @@
       "brc": "BRC-77",
       "also": [],
       "packages": [
+        "@bsv/lch",
+        "@bsv/output-knowledge",
+        "@bsv/sdk",
         "go-sdk"
       ],
       "api": [],
@@ -918,7 +970,9 @@
       "name": "Serialization Format for Portable Encrypted Messages",
       "brc": "BRC-78",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/lch"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1120,9 +1174,12 @@
         "BRC-148",
         "BRC-149",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [
+        "@bsv/402-pay",
+        "@bsv/overlay",
         "@bsv/sdk"
       ],
       "api": [
@@ -1143,7 +1200,8 @@
         "BRC-148",
         "BRC-149",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -1168,10 +1226,14 @@
       "name": "P Protocols: Allowing future wallet protocol permission schemes",
       "brc": "BRC-98",
       "also": [
-        "BRC-229"
+        "BRC-206",
+        "BRC-229",
+        "BRC-230"
       ],
       "packages": [
-        "@bsv/sdk"
+        "@bsv/btms-permission-module-ui",
+        "@bsv/sdk",
+        "@bsv/sigma-permission-module"
       ],
       "api": [],
       "education_themes": [
@@ -1185,6 +1247,7 @@
       "brc": "BRC-99",
       "also": [],
       "packages": [
+        "@bsv/btms-permission-module-ui",
         "@bsv/sdk"
       ],
       "api": [],
@@ -1204,13 +1267,41 @@
         "BRC-152",
         "BRC-153",
         "BRC-163",
-        "BRC-164"
+        "BRC-164",
+        "BRC-213"
       ],
       "packages": [
+        "@1sat/cli",
+        "@1sat/wallet-server",
+        "@bsv/402-pay",
+        "@bsv/air-gap",
+        "@bsv/amountinator-react",
+        "@bsv/auth-express-middleware",
+        "@bsv/btms-permission-module",
+        "@bsv/btms-permission-module-ui",
+        "@bsv/color-permission-module",
+        "@bsv/did",
+        "@bsv/ecpm-permission-module",
+        "@bsv/epic",
+        "@bsv/group-messaging",
+        "@bsv/identity-react",
+        "@bsv/lch",
+        "@bsv/message-box-client",
+        "@bsv/output-knowledge",
+        "@bsv/overlay-discovery-services",
+        "@bsv/paymail",
+        "@bsv/payment-express-middleware",
         "@bsv/sdk",
+        "@bsv/wallet-helper",
+        "@bsv/wallet-relay",
         "@bsv/wallet-toolbox",
+        "@bsv/wallet-toolbox-client",
+        "@bsv/wallet-toolbox-mobile",
+        "@bsv/webrtpay",
+        "create-bsv-app",
         "go-sdk",
         "go-wallet-toolbox",
+        "metanet-apps",
         "runar"
       ],
       "api": [],
@@ -1235,6 +1326,7 @@
       "brc": "BRC-102",
       "also": [],
       "packages": [
+        "create-bsv-app",
         "uhrp-services"
       ],
       "api": [],
@@ -1249,6 +1341,19 @@
         "BRC-104"
       ],
       "packages": [
+        "@1sat/wallet-server",
+        "@bsv/auth-express-middleware",
+        "@bsv/authsocket",
+        "@bsv/authsocket-client",
+        "@bsv/chirp",
+        "@bsv/did",
+        "@bsv/epic",
+        "@bsv/eqc",
+        "@bsv/message-box-client",
+        "@bsv/output-knowledge",
+        "@bsv/overlay-express",
+        "@bsv/sdk",
+        "create-bsv-app",
         "go-sdk",
         "messagebox-server"
       ],
@@ -1264,6 +1369,15 @@
         "BRC-103"
       ],
       "packages": [
+        "@1sat/cli",
+        "@1sat/wallet-server",
+        "@bsv/auth-express-middleware",
+        "@bsv/chirp",
+        "@bsv/did",
+        "@bsv/epic",
+        "@bsv/output-knowledge",
+        "@bsv/overlay-express",
+        "@bsv/sdk",
         "go-sdk",
         "go-wallet-toolbox"
       ],
@@ -1278,7 +1392,12 @@
       "also": [
         "BRC-118"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/402-pay",
+        "@bsv/message-box-client",
+        "@bsv/overlay-express",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1363,7 +1482,10 @@
       "name": "Balance Baskets: Backwards-Compatible Basket Balance Queries",
       "brc": "BRC-112",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/output-knowledge",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1436,7 +1558,13 @@
       "also": [
         "BRC-105"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/402-pay",
+        "@bsv/auth-express-middleware",
+        "@bsv/payment-express-middleware",
+        "@bsv/sdk",
+        "@bsv/wallet-toolbox-mobile"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1466,7 +1594,10 @@
       "name": "Simple 402 Payments",
       "brc": "BRC-121",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/402-pay",
+        "@bsv/payment-express-middleware"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1620,7 +1751,10 @@
       "name": "Block-Anchored Overlay Synchronization via Block-Aligned Sparse Merkle Trees (BASM)",
       "brc": "BRC-136",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/eqc",
+        "@bsv/overlay"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1676,7 +1810,9 @@
       "name": "Fountain-Coded Air-Gap Transport for Arbitrary Payloads",
       "brc": "BRC-141",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/air-gap"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1734,7 +1870,8 @@
         "BRC-160",
         "BRC-165",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -1752,7 +1889,8 @@
         "BRC-96",
         "BRC-149",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -1773,7 +1911,8 @@
         "BRC-96",
         "BRC-148",
         "BRC-158",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -1794,7 +1933,8 @@
         "BRC-160",
         "BRC-165",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -1875,7 +2015,8 @@
         "BRC-160",
         "BRC-165",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -1903,7 +2044,8 @@
         "BRC-96",
         "BRC-148",
         "BRC-149",
-        "BRC-233"
+        "BRC-233",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -1924,7 +2066,8 @@
         "BRC-160",
         "BRC-165",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -1945,9 +2088,12 @@
         "BRC-159",
         "BRC-165",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -1957,7 +2103,10 @@
       "name": "BSV-21 Fungible Tokens (JSON / Legacy)",
       "brc": "BRC-161",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module",
+        "@bsv/templates"
+      ],
       "api": [],
       "education_themes": [
         "tokenisation"
@@ -1969,7 +2118,11 @@
       "name": "1Color",
       "brc": "BRC-162",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module",
+        "@bsv/overlay-topics",
+        "@bsv/templates"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2013,7 +2166,8 @@
         "BRC-159",
         "BRC-160",
         "BRC-217",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -2035,7 +2189,9 @@
       "name": "Chunked, Hashed, Interleaved Resolution Protocol (CHIRP)",
       "brc": "BRC-167",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/chirp"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2069,7 +2225,9 @@
       "also": [
         "BRC-198"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/lch"
+      ],
       "api": [],
       "education_themes": [
         "micropayments"
@@ -2141,7 +2299,9 @@
       "name": "BSV-21 — Validity Proofs",
       "brc": "BRC-176",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2151,7 +2311,12 @@
       "name": "Wallet-Enforced Expiry for `noSend` Actions",
       "brc": "BRC-177",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module",
+        "@bsv/epic",
+        "@bsv/wallet-toolbox-client",
+        "@bsv/wallet-toolbox-mobile"
+      ],
       "api": [],
       "education_themes": [
         "wallets-keys"
@@ -2163,7 +2328,10 @@
       "name": "Race-Settled Collection Markets for Overlay Lookups and Message Boxes",
       "brc": "BRC-178",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/eqc",
+        "@bsv/overlay-express"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2279,7 +2447,10 @@
       "name": "Identity, Certificates, Discovery, and Personal Trust in Applications",
       "brc": "BRC-189",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/did",
+        "@bsv/overlay-topics"
+      ],
       "api": [],
       "education_themes": [
         "identity"
@@ -2314,7 +2485,11 @@
       "name": "Application Output Knowledge and Source Adapters",
       "brc": "BRC-192",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/output-knowledge",
+        "@bsv/overlay-express",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2324,7 +2499,10 @@
       "name": "Incremental Lookup and Resumable Live Results",
       "brc": "BRC-193",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/output-knowledge",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2334,7 +2512,11 @@
       "name": "Overlay Capabilities and Non-Final Proposal Sessions",
       "brc": "BRC-194",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/output-knowledge",
+        "@bsv/overlay",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2344,7 +2526,9 @@
       "name": "Private Overlay Data and Recoverable Paid Lookup",
       "brc": "BRC-195",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2354,7 +2538,13 @@
       "name": "STEAK with POTATOES",
       "brc": "BRC-196",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/lch",
+        "@bsv/output-knowledge",
+        "@bsv/overlay",
+        "@bsv/overlay-express",
+        "@bsv/sdk"
+      ],
       "api": [
         "STEAK",
         "Steak"
@@ -2367,7 +2557,10 @@
       "name": "Accumulating Right-of-Sale Listings and Purchase Orders",
       "brc": "BRC-197",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/output-knowledge",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2379,7 +2572,9 @@
       "also": [
         "BRC-170"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/lch"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2389,7 +2584,10 @@
       "name": "SHIP and SLAP Root-Host Output Eviction Coordination",
       "brc": "BRC-199",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/overlay-express",
+        "@bsv/sdk"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2421,7 +2619,10 @@
       "name": "Identity-Key Decentralized Identifiers",
       "brc": "BRC-202",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/did",
+        "@bsv/overlay-topics"
+      ],
       "api": [],
       "education_themes": [
         "identity"
@@ -2435,7 +2636,11 @@
       "also": [
         "BRC-52"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/did",
+        "@bsv/overlay-topics",
+        "@bsv/simple"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2463,11 +2668,29 @@
       "authority_hint": 1
     },
     {
+      "id": "brc-206-wallet-native-rabin-signatures",
+      "name": "Wallet-Native Rabin Signatures as a BRC-98 Module",
+      "brc": "BRC-206",
+      "also": [
+        "BRC-98"
+      ],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
       "id": "brc-207-1color-wallet-module",
       "name": "1Color Wallet Module",
       "brc": "BRC-207",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module",
+        "@bsv/epic",
+        "@bsv/templates"
+      ],
       "api": [],
       "education_themes": [
         "wallets-keys"
@@ -2489,7 +2712,9 @@
       "name": "1Color Minimal Resource Profile",
       "brc": "BRC-209",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/color-permission-module"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2512,6 +2737,44 @@
       "packages": [],
       "api": [],
       "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-212-compact-wallet-feature-flags",
+      "name": "Compact Wallet Feature Flags in `getVersion`",
+      "brc": "BRC-212",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-213-native-utxo-chain-coins",
+      "name": "Native UTXO-Chain Coins in a BRC-100 Wallet",
+      "brc": "BRC-213",
+      "also": [
+        "BRC-100"
+      ],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-214-wallet-asset-profiles",
+      "name": "Wallet Asset Profiles",
+      "brc": "BRC-214",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
       "authority_hint": 1
     },
     {
@@ -2545,7 +2808,8 @@
         "BRC-159",
         "BRC-160",
         "BRC-165",
-        "BRC-257"
+        "BRC-257",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
@@ -2578,7 +2842,9 @@
       "id": "brc-220-spv",
       "name": "NotaryHash — Privacy-Preserving Signed-Hash Notarization with SPV-Verifiable Certificates",
       "brc": "BRC-220",
-      "also": [],
+      "also": [
+        "BRC-240"
+      ],
       "packages": [],
       "api": [],
       "education_themes": [
@@ -2611,6 +2877,16 @@
       "authority_hint": 1
     },
     {
+      "id": "brc-223-multicast-topic-interest-protocol",
+      "name": "Multicast Topic Interest Protocol",
+      "brc": "BRC-223",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
       "id": "brc-224-bmf",
       "name": "Block Media Format (BMF) — Composable On-Chain Audio/Video",
       "brc": "BRC-224",
@@ -2625,7 +2901,9 @@
       "name": "Animated-QR Air-Gap Transport for Arbitrary Payloads (TKQR1)",
       "brc": "BRC-225",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/air-gap"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 1
@@ -2673,7 +2951,25 @@
       "also": [
         "BRC-98"
       ],
-      "packages": [],
+      "packages": [
+        "@bsv/ecpm-permission-module"
+      ],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-230-wallet-native-sigma-protocol",
+      "name": "Wallet-Native Sigma-Protocol Proofs as a BRC-98 Module",
+      "brc": "BRC-230",
+      "also": [
+        "BRC-98"
+      ],
+      "packages": [
+        "@bsv/sigma-permission-module"
+      ],
       "api": [],
       "education_themes": [
         "wallets-keys"
@@ -2713,7 +3009,8 @@
         "BRC-96",
         "BRC-148",
         "BRC-149",
-        "BRC-158"
+        "BRC-158",
+        "BRC-237"
       ],
       "packages": [],
       "api": [
@@ -2728,10 +3025,161 @@
       "name": "A Shared Schedule for Reducing Free Blockchain Index Coverage",
       "brc": "BRC-234",
       "also": [],
-      "packages": [],
+      "packages": [
+        "@bsv/epic"
+      ],
       "api": [],
       "education_themes": [],
       "authority_hint": 4
+    },
+    {
+      "id": "brc-235-paymail",
+      "name": "Paymail Public Profile Lookup",
+      "brc": "BRC-235",
+      "also": [
+        "BRC-28",
+        "BRC-70"
+      ],
+      "packages": [
+        "@bsv/paymail"
+      ],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-237-bread",
+      "name": "Payment Evidence Statements for BREAD and BEEF",
+      "brc": "BRC-237",
+      "also": [
+        "BRC-62",
+        "BRC-70",
+        "BRC-95",
+        "BRC-96",
+        "BRC-148",
+        "BRC-149",
+        "BRC-158",
+        "BRC-233"
+      ],
+      "packages": [],
+      "api": [
+        "BEEF",
+        "Beef"
+      ],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-238-deterministic-recoverable-derivation-values",
+      "name": "Deterministic, Recoverable Derivation Values for BRC-29 Payments",
+      "brc": "BRC-238",
+      "also": [
+        "BRC-29"
+      ],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-239-canonical-json-for-signed",
+      "name": "Canonical JSON for Signed Objects",
+      "brc": "BRC-239",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-240-spv",
+      "name": "Merkle Path Verification Rules for SPV Verifiers",
+      "brc": "BRC-240",
+      "also": [
+        "BRC-220"
+      ],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "spv-light-clients"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-241-connected-app-catalogs",
+      "name": "Connected App Catalogs",
+      "brc": "BRC-241",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-242-safety-labels-for-connected",
+      "name": "Safety Labels for Connected Apps",
+      "brc": "BRC-242",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-243-recommendations-from-people-you",
+      "name": "Recommendations from People You Know",
+      "brc": "BRC-243",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-244-pinned-builds-for-connected",
+      "name": "Pinned Builds for Connected Apps",
+      "brc": "BRC-244",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-245-opening-what-a-wallet",
+      "name": "Opening What a Wallet Holds with Connected Apps",
+      "brc": "BRC-245",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-246-session-upgrade-brc-33",
+      "name": "Session Upgrade: BRC-33 Messages over WebRTPay",
+      "brc": "BRC-246",
+      "also": [
+        "BRC-33"
+      ],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-247-identity-key-issuer-attestation",
+      "name": "Identity-Key Issuer Attestation",
+      "brc": "BRC-247",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "identity"
+      ],
+      "authority_hint": 1
     },
     {
       "id": "brc-248-offline-issuer-identity-packages",
@@ -2743,6 +3191,26 @@
       "education_themes": [
         "identity"
       ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-249-vault-account-holding-across",
+      "name": "Vault Account Holding Across Devices",
+      "brc": "BRC-249",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-250-device-login-and-recovery",
+      "name": "Device Login and Recovery",
+      "brc": "BRC-250",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
       "authority_hint": 1
     },
     {
@@ -2833,12 +3301,172 @@
         "BRC-159",
         "BRC-160",
         "BRC-165",
-        "BRC-217"
+        "BRC-217",
+        "BRC-370"
       ],
       "packages": [],
       "api": [],
       "education_themes": [
         "tokenisation"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-258-shareable-references-and-a",
+      "name": "Shareable References and a URI Scheme for the Metanet",
+      "brc": "BRC-258",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-259-address-bound-ownership-proof",
+      "name": "Address-Bound Ownership Proof with Bitcoin Signed Message",
+      "brc": "BRC-259",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-260-quantum-migration-outputs-a",
+      "name": "Quantum-Migration Outputs: A Hidden Hash-Based Key and a Hybrid Spend",
+      "brc": "BRC-260",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "quantum-scepticism"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-261-domain-separated-signing-preimages",
+      "name": "Domain-Separated Signing Preimages for Structured Records",
+      "brc": "BRC-261",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-262-what-bitcoin-owes-the",
+      "name": "What Bitcoin Owes the Person Who Wasn’t There",
+      "brc": "BRC-262",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 4
+    },
+    {
+      "id": "brc-263-wallet-version-strings-with",
+      "name": "Wallet Version Strings with Capability Flags",
+      "brc": "BRC-263",
+      "also": [],
+      "packages": [
+        "@bsv/color-permission-module"
+      ],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-264-quantum-resistant-wallet-hygiene",
+      "name": "Quantum-Resistant Wallet Hygiene",
+      "brc": "BRC-264",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "quantum-scepticism",
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-265-epic",
+      "name": "Everett Payment and Invoice Code (EPIC)",
+      "brc": "BRC-265",
+      "also": [],
+      "packages": [
+        "@bsv/epic"
+      ],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-266-ephemeral-session-keys",
+      "name": "Ephemeral Session Keys",
+      "brc": "BRC-266",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-267-v-address-encoding-for",
+      "name": "V Address Encoding for the R1 Comb Vault",
+      "brc": "BRC-267",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-268-vault-to-vault-payment",
+      "name": "Vault-to-Vault Payment Protocol",
+      "brc": "BRC-268",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-269-v-address-encoding-for",
+      "name": "V Address Encoding for the Post-Quantum Wallet Vault",
+      "brc": "BRC-269",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "quantum-scepticism",
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-270-vault-to-vault-payments",
+      "name": "Vault-to-Vault Payments to Post-Quantum Wallet Outputs",
+      "brc": "BRC-270",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "quantum-scepticism",
+        "wallets-keys"
+      ],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-300-sponsored-onboarding-and-wallet",
+      "name": "Sponsored Onboarding and Wallet Choice",
+      "brc": "BRC-300",
+      "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [
+        "wallets-keys"
       ],
       "authority_hint": 1
     },
@@ -2871,6 +3499,25 @@
       "name": "Keyed Content and Conditional Key Release",
       "brc": "BRC-369",
       "also": [],
+      "packages": [],
+      "api": [],
+      "education_themes": [],
+      "authority_hint": 1
+    },
+    {
+      "id": "brc-370-1sat",
+      "name": "Sealed 1Sat Ordinal Reveal",
+      "brc": "BRC-370",
+      "also": [
+        "BRC-147",
+        "BRC-150",
+        "BRC-156",
+        "BRC-159",
+        "BRC-160",
+        "BRC-165",
+        "BRC-217",
+        "BRC-257"
+      ],
       "packages": [],
       "api": [],
       "education_themes": [],

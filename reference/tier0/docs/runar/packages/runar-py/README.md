@@ -47,9 +47,8 @@ pip install runar
 
 | Extra | What you get | Install |
 |-------|--------------|---------|
-| `bsv-sdk` | Native C-extension ECDSA in `LocalSigner` (faster than the bundled pure-Python signer) | `pip install bsv-sdk` |
+| `bsv-sdk` | Native C-extension ECDSA in `LocalSigner` (faster than the bundled pure-Python signer) | `pip install runar[crypto]` |
 | `runar-compiler` | The Rúnar compiler frontend, required only for `compile_check(...)` | `pip install runar-compiler` |
-| `coincurve` | Optional secp256k1 backend | `pip install runar[crypto]` |
 
 `LocalSigner` automatically detects whether `bsv-sdk` is installed and falls back to the bundled pure-Python ECDSA implementation otherwise. Both produce identical low-S DER signatures.
 
@@ -140,7 +139,7 @@ Python contract source uses `snake_case` identifiers. The Rúnar parser converts
 | `check_sig` | `checkSig` |
 | `release_by_seller` | `releaseBySeller` |
 
-The deployment SDK (this package) is `snake_case` throughout — `contract.get_state()`, `prepare_call`, `op_push_tx_sig`. The conversion only applies inside contract source.
+The deployment SDK (this package) is `snake_case` throughout — `contract.get_state()`, `prepare_call`, `sig_indices`. The conversion only applies inside contract source.
 
 ### Type annotations
 
@@ -225,6 +224,8 @@ Constructors must call `super(...)` as their first statement, passing every prop
 ### Allowed call surface
 
 Only Rúnar built-in functions and methods on `self` are callable from contract source. `print()`, `math.floor()`, third-party libraries — anything not in the Rúnar prelude — is rejected at typecheck. See Section 15 for the full intrinsic list.
+
+**Division and modulo.** In a native Python run of a contract (pytest), the operators `//` and `%` use Python's flooring semantics (`-7 // 2 == -4`), while the compiled script's `OP_DIV` / `OP_MOD` truncate toward zero (`-7 / 2 == -3`) and abort on a zero divisor. Python cannot change its operators, so for negative operands use the Rúnar builtins `safediv`, `safemod` and `divmod`, which truncate and refuse zero exactly like the script. The SDK ANF interpreter (`compute_new_state`) follows the script.
 
 ---
 
@@ -427,7 +428,7 @@ txid, output_index = contract.deploy_with_wallet(satoshis=1, description="Deploy
 
 Sources: [runar/sdk/wallet.py](runar/sdk/wallet.py).
 
-`WalletProvider.ensure_funding(min_satoshis)` will create a fresh funding UTXO via `wallet.create_action(...)` if the basket balance is insufficient. `WalletProvider` broadcasts via GorillaPool ARC by default and looks up transactions through an optional overlay service plus a local cache.
+`WalletProvider.ensure_funding(min_satoshis)` will create a fresh funding UTXO via `wallet.create_action(...)` if the basket balance is insufficient. `WalletProvider` broadcasts via BSV Broadcaster by default (the endpoint for `network`; pass `arc_url` to use an ARC endpoint instead) and looks up transactions through an optional overlay service plus a local cache.
 
 ---
 
@@ -834,7 +835,7 @@ from runar.sdk import WhatsOnChainProvider
 provider = WhatsOnChainProvider(network="mainnet")  # or "testnet"
 ```
 
-Source: [runar/sdk/woc_provider.py](runar/sdk/woc_provider.py). `get_utxos(address)` does not return locking scripts (WoC limitation); `get_contract_utxo(script_hash)` does work.
+Source: [runar/sdk/woc_provider.py](runar/sdk/woc_provider.py). `get_utxos(address)` reads each UTXO's locking script from the verified `/tx/{txid}/hex` (WoC's listing has none) and raises rather than return an empty script (F-040); `get_contract_utxo(script_hash)` does the same for the first listed UTXO and also checks its script hashes to `script_hash`, and `get_transaction(txid)` parses the verified `/tx/{txid}/hex` with exact integer satoshis and `raw` set (N-041).
 
 ### GorillaPoolProvider
 
@@ -1056,7 +1057,7 @@ Sign the fixed `TEST_MESSAGE` for fixture generation.
 
 #### `slh_keygen(param_set: str) -> SLHKeyPair` / `slh_verify(pub_key, message, signature, param_set) -> bool`
 
-Real SLH-DSA (FIPS 205) key generation and verification.
+SLH-DSA key generation and verification for the repo's SHA-256-only variant (what the compiled on-chain verifier and the other six SDKs implement; for the 192/256 sets this is not FIPS 205, which uses SHA-512 there). `slh_verify` is stdlib-only; `slh_keygen` needs the optional `slh-dsa` package.
 
 #### `SmartContract`
 
@@ -1350,8 +1351,9 @@ Output of `RunarContract.prepare_call`. Public fields callers use:
 |-------|------|---------|
 | `sighash` | `str` | 64-char hex BIP-143 sighash for external signers |
 | `preimage` | `str` | Full BIP-143 preimage hex |
-| `op_push_tx_sig` | `str` | OP_PUSH_TX DER signature hex (empty if not needed) |
 | `tx_hex` | `str` | The built tx (P2PKH funding signed, primary input has placeholder Sigs) |
+
+There is no `op_push_tx_sig` field: post-BUG-100 the OP_PUSH_TX signature is derived ON-CHAIN (against the well-known `k=1` generator-point key), so there is no spender-supplied signature to expose.
 | `sig_indices` | `list[int]` | User-arg positions that need external signatures |
 
 Internal fields (consumed by `finalize_call`): `method_name`, `resolved_args`, `method_selector_hex`, `is_stateful`, `is_terminal`, `needs_op_push_tx`, `method_needs_change`, `change_pkh_hex`, `change_amount`, `method_needs_new_amount`, `new_amount`, `preimage_index`, `contract_utxo`, `new_locking_script`, `new_satoshis`, `has_multi_output`, `contract_outputs`, `code_sep_idx`.
@@ -1435,6 +1437,7 @@ class RunarContract:
 
     def deploy_with_wallet(
         self, satoshis: int = 1, description: str = '',
+        acknowledge_unsound: Sequence[str] = (),
     ) -> tuple[str, int]: ...
 
     def call(
@@ -1541,6 +1544,8 @@ class TokenWallet:
 
 Higher-level wrapper for fungible-token contracts. Assumes the artifact has a `transfer` method and a state field named `balance`, `supply`, or `amount`. Source: [runar/sdk/token_wallet.py:22](runar/sdk/token_wallet.py).
 
+> **Deprecated and unsafe (N-239):** `transfer` and `merge` drive a `transfer(sig, to: Addr)` / `merge(sig, otherSupply, otherHolder)` ABI that cannot be made sound. `merge` cannot authenticate its companion input, so a holder can call it on one input with a made-up `otherSupply` (supply inflation); `transfer` cannot re-key the `PubKey` holder from an `Addr`, so the token does not move to the recipient. Each raises a `DeprecationWarning` (hidden by Python's default filters outside `__main__`; run with `-W default` to see it). They are kept, not removed. For a real token use the token-ft example (`FungibleTokenExample`, `examples/python/token-ft/`); `examples/ts/token-wallet-naive-INSECURE/` is the documented counter-example these methods target.
+
 #### `Transaction`
 
 Backward-compat alias for `TransactionData`.
@@ -1613,7 +1618,7 @@ class WalletProvider(Provider):
         signer: Signer,
         basket: str,
         funding_tag: str = 'funding',
-        arc_url: str = 'https://arc.gorillapool.io',
+        arc_url: str | None = None,
         overlay_url: str | None = None,
         network: str = 'mainnet',
         fee_rate: int = 100,
@@ -1623,7 +1628,7 @@ class WalletProvider(Provider):
     def ensure_funding(self, min_satoshis: int) -> None: ...
 ```
 
-`Provider` backed by a BRC-100 wallet for UTXO management, ARC for broadcast, and an optional overlay service for transaction lookups. Source: [runar/sdk/wallet.py:106](runar/sdk/wallet.py).
+`Provider` backed by a BRC-100 wallet for UTXO management, BSV Broadcaster for broadcast (or ARC, when `arc_url` is given), and an optional overlay service for transaction lookups. Source: [runar/sdk/wallet.py](runar/sdk/wallet.py).
 
 #### `WalletSigner`
 
@@ -1711,7 +1716,7 @@ You're calling on a fresh `RunarContract` instance. Either call `deploy()` first
 
 **Q. My snake_case method name doesn't match the artifact's ABI.**
 
-Python contract sources are converted to camelCase in the AST. Pass the camelCase form to `contract.call("releaseBySeller", [...])`. The SDK API on the Python side stays snake_case (`prepare_call`, `op_push_tx_sig`).
+Python contract sources are converted to camelCase in the AST. Pass the camelCase form to `contract.call("releaseBySeller", [...])`. The SDK API on the Python side stays snake_case (`prepare_call`, `sig_indices`).
 
 **Q. State doesn't update after `call()`.**
 
@@ -1723,7 +1728,7 @@ Off-chain testing uses mock crypto (`check_sig` always True). On-chain, the scri
 
 **Q. `WhatsOnChainProvider.get_utxos(address)` returns UTXOs with empty `script` fields.**
 
-WoC's `address/<a>/unspent` endpoint doesn't include locking scripts. Use `get_contract_utxo(script_hash)` for contract UTXOs (which does include scripts), or fetch the locking script via `get_transaction(txid)` and read `outputs[output_index].script`.
+WoC's `address/<a>/unspent` endpoint doesn't include locking scripts, so since F-040 `get_utxos` fetches `/tx/{txid}/hex` for each UTXO, checks it hashes to the txid, and returns the real script. Since N-041 `get_contract_utxo(script_hash)` does the same and also checks the script hashes to `script_hash`.
 
 **Q. How do I sign with a hardware wallet?**
 
@@ -1802,22 +1807,26 @@ not. The dependency is handled explicitly, never silently:
   `runar` itself stays zero-dependency at runtime; `bsv-sdk` is a test
   dependency.
 
-Install it with `pip install bsv-sdk` (or `pip install 'runar[dev]'`).
+Install it with `pip install 'bsv-sdk>=2.5.0'` (or `pip install 'runar[dev]'`).
 
-### One tier-specific carve-out
+### bsv-sdk 2.5.0 or later is required
 
-runar-py's OP_PUSH_TX preimage does not match the BIP-143 sighash `bsv-sdk`
-recomputes, so a stateful contract's **covenant** input always aborts at the
-covenant's `OP_CHECKSIGVERIFY`. This is pre-existing and independent of the SDK
-change — already pinned by the xfail in
-`tests/test_g1_raw_outputs_spend.py::test_send_to_script_covenant_input0_validates_through_spend`,
-whose control shows a plain stateful `Counter` with no raw outputs failing
-identically. Such an input is counted as **`unvalidatable`**, never as
-validated, so it can never satisfy the non-vacuity requirement on its own; the
-call's funding input still executes for real.
-`tests/test_mock_broadcast_validation.py` asserts the carve-out fires exactly
-once for a real deploy+call, so it goes RED the moment the incompatibility is
-fixed and the carve-out can be deleted.
+`bsv-sdk` releases before 2.5.0 sighash the wrong scriptCode for a script that
+carries a top-level `OP_RETURN <data>`: `Script.from_chunks` re-encoded the
+`OP_RETURN` chunk as a data push, dropping the `0x6a` opcode, and `Spend`
+builds the BIP-143 scriptCode with it
+([bsv-blockchain/py-sdk#247](https://github.com/bsv-blockchain/py-sdk/issues/247),
+fixed in 2.5.0). Every stateful contract ends in `OP_RETURN <state>`, so those
+releases reject every covenant input. MockProvider used to count such inputs
+as `unvalidatable` (the GK-GAP-008 carve-out); that carve-out is gone. Covenant
+inputs are now validated through `Spend` like every other input, and
+MockProvider raises `BroadcastValidationUnavailable` instead of validating
+when the installed `bsv-sdk` is older than 2.5.0 (or its version cannot be
+read), in CI and locally. `tests/test_gk_gap_008_covenant_carveout.py` pins
+this: a real covenant call is validated with runar-py's preimage
+byte-identical to bsv-sdk's, a tampered covenant preimage is rejected, and an
+older `bsv-sdk` is refused. The `unvalidatable` field of
+`last_validation_report` is kept for its shape and is always 0.
 
 ### The opt-out, and how it is governed
 
@@ -1841,3 +1850,38 @@ execution. Several `MockProvider` bookkeeping tests were also broadcasting byte
 strings that are not transactions at all (`'01000000000000000000'`) and
 asserting success; they now use genuine transactions, plus an explicit
 rejection test for the non-transaction case.
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`runar/sdk/envelope.py`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `canonical_json(value) -> str` |
+| envelope shape | `class SignedEnvelope` |
+| sign | `sign_envelope(...)` |
+| verify | `verify_envelope(...)` |
+
+`json.dumps` is NOT interchangeable with `canonical_json`, whatever `sort_keys`
+and `separators` are set to.

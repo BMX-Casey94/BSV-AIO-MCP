@@ -4,7 +4,15 @@
  * Rúnar SDK Usage Examples -- TypeScript
  *
  * Comprehensive examples showing how to compile, deploy, and spend/unlock
- * all 8 Rúnar example contracts using the runar-compiler and runar-sdk packages.
+ * EIGHT REPRESENTATIVE Rúnar example contracts using the runar-compiler and
+ * runar-sdk packages.
+ *
+ * R-243: this used to say "all 8 Rúnar example contracts". Eight is the right
+ * count for this file — P2PKH, Escrow, Counter, FungibleToken, NFT, Auction,
+ * OraclePriceFeed, CovenantVault — but "all" was wrong about the world: the
+ * catalogue is roughly eighty contract directories per tree across nine
+ * surfaces. See examples/README.md for the measured count and the curated
+ * starting set.
  *
  * Each section follows the same pattern:
  *   1. Compile the contract source to a RunarArtifact
@@ -653,6 +661,8 @@ async function exampleAuction() {
   //
   // The contract enforces:
   //   - bidAmount > this.highestBid
+  //   - continuationAmount() >= extractAmount(txPreimage) + bidAmount
+  //     (the bid is paid into the pot: 50_000 + 5000 here)
   //   - extractLocktime(txPreimage) < this.deadline  (auction still open)
   //   - State is updated: highestBidder = Bob, highestBid = bidAmount
   //   - Output hash matches the updated state script
@@ -668,7 +678,7 @@ async function exampleAuction() {
     [bobPubKey, 5000n, fakeTxPreimage],
     provider,
     alice,
-    { satoshis: 50_000 },
+    { satoshis: 55_000 },
   );
   console.log('\nBob bid 5000 sats, txid:', bid1Result.txid);
   console.log('State after bid:', auction.state);
@@ -681,7 +691,7 @@ async function exampleAuction() {
     [carolPubKey, 10000n, fakeTxPreimage],
     provider,
     alice,
-    { satoshis: 50_000 },
+    { satoshis: 65_000 },
   );
   console.log('Carol bid 10000 sats, txid:', bid2Result.txid);
   console.log('State after outbid:', auction.state);
@@ -1109,7 +1119,7 @@ OP_PUSH_TX reference: https://wiki.bitcoinsv.io/index.php/OP_PUSH_TX
 async function main() {
   console.log('Rúnar SDK Usage Examples');
   console.log('======================');
-  console.log('Running all 8 contract examples...\n');
+  console.log('Running 8 representative contract examples...\n');
 
   try {
     await exampleP2PKH();

@@ -72,7 +72,7 @@ class Escrow extends SmartContract {
 
 - **`release`**: The seller can release funds to themselves, or the arbiter can authorize release. Either signature suffices.
 - **`refund`**: The buyer can reclaim funds, or the arbiter can authorize a refund.
-- The `||` operator uses eager evaluation: both `checkSig` calls are always executed, and their results are combined with `OP_BOOLOR`.
+- The `||` operator SHORT-CIRCUITS: it lowers to a branch, so the second `checkSig` only runs when the first returns false. Both branches are present in the locking script, but only one is executed for any given spend.
 
 Because this contract has two public methods, the compiler generates a dispatch table. The unlocking script includes a method index (`0n` for `release`, `1n` for `refund`) in addition to the signature.
 
@@ -174,7 +174,7 @@ class FungibleToken extends StatefulSmartContract {
 1. Each UTXO tracks an `owner` and a `balance` — the number of tokens it holds.
 2. **Split (transfer)**: The owner signs and specifies a recipient and amount. `addOutput` registers two outputs: one for the recipient with the transferred amount, and one for the sender with the remaining balance. The compiler verifies both outputs against the transaction's `hashOutputs`.
 3. **Send**: Transfers the full balance to a new owner in a single output.
-4. **Merge**: Multiple UTXOs can be combined. Each input independently verifies the same output (with `totalBalance`). Since all inputs check the same `hashOutputs`, they must agree — if any input lies about the total, the hash check fails.
+4. **Merge**: Multiple UTXOs can be combined. The `token-ft` example authenticates the companion via `otherParentTx` (companion-parent merge, W8). Input count is not identity. Pin: `packages/runar-testing/src/__tests__/w8-token-ft-solo-merge-known-broken.test.ts`.
 
 The `tokenId` is `readonly` and baked into the locking script at deploy time.
 
@@ -316,7 +316,7 @@ A stateful auction where bidders can submit increasing bids, and the auctioneer 
 ```typescript
 import {
   StatefulSmartContract, assert, PubKey, Sig,
-  checkSig, extractLocktime
+  checkSig, extractLocktime, extractSequence, extractAmount, continuationAmount
 } from 'runar-lang';
 
 class Auction extends StatefulSmartContract {
@@ -340,7 +340,12 @@ class Auction extends StatefulSmartContract {
 
   public bid(bidder: PubKey, bidAmount: bigint) {
     assert(bidAmount > this.highestBid);
-    assert(extractLocktime(this.txPreimage) < this.deadline);
+    // The bid must be paid into the pot: the continuation carries the prior
+    // pot plus the new bid (see "Value of the state continuation" in the
+    // language reference). The compiler's own `>= input` floor alone would
+    // let a bid pay nothing.
+    assert(continuationAmount() >= extractAmount(this.txPreimage) + bidAmount);
+    // No deadline check — see "Why bid has no deadline" below.
     this.highestBidder = bidder;
     this.highestBid = bidAmount;
     // State continuation is auto-injected because state was mutated
@@ -349,6 +354,8 @@ class Auction extends StatefulSmartContract {
   public close(sig: Sig) {
     assert(checkSig(sig, this.auctioneer));
     assert(extractLocktime(this.txPreimage) >= this.deadline);
+    assert(extractLocktime(this.txPreimage) < 500000000n);
+    assert(extractSequence(this.txPreimage) !== 0xffffffffn);
     // No state continuation injected -- no state mutation
   }
 }
@@ -356,21 +363,58 @@ class Auction extends StatefulSmartContract {
 
 **How it works:**
 
-- **`bid`**: Anyone can bid. The bid must exceed the current highest bid. The `extractLocktime` check ensures the auction has not passed its deadline. State is updated with the new highest bidder and bid amount.
-- **`close`**: Only the auctioneer can close. The locktime check ensures the deadline has passed. No state is propagated -- the auction UTXO is consumed, and the auctioneer receives the funds.
+- **`bid`**: Anyone can bid, for as long as the auction UTXO is unspent. The bid must exceed the current highest bid, and the bidder must pay it: the new UTXO holds the old one's value plus `bidAmount`. State is updated with the new highest bidder and bid amount. This simplified auction never refunds an outbid bidder, so the pot is the deposit plus every bid.
+- **`close`**: Only the auctioneer can close, and only once the chain has reached the deadline. No state is propagated -- the auction UTXO is consumed, and the auctioneer receives the funds.
 
-This pattern demonstrates combining multiple stateful fields, time-based conditions via locktime, and two distinct spending paths with different authorization rules.
+This pattern demonstrates combining multiple stateful fields, a one-directional
+time condition via locktime, and two distinct spending paths with different
+authorization rules.
+
+### Why `bid` has no deadline
+
+`nLockTime` is chosen by the **spender** and enforced by consensus as a
+NOT-BEFORE: the transaction becomes mineable once the chain has reached it.
+Nothing about it bounds the chain from above.
+
+So `assert(extractLocktime(p) >= T)` is sound — the spend cannot confirm before
+T — while `assert(extractLocktime(p) < T)` proves nothing whatsoever. A bidder
+at height T + 1000 writes `nLockTime = T - 1`, the node mines it (T - 1 is long
+past), and the script happily sees `T - 1 < T`. The check reads like a deadline
+and enforces nothing. `currentBlockHeight()` is sugar for the same field and
+carries the same caveat despite its name; read it as `txLocktime()` (it does
+pin itself to the block-height domain: every call asserts the value is below
+500000000).
+
+A contract that genuinely needs "before T" needs a time source it can read as
+**state** — an oracle, or a tick transaction the contract can verify — not the
+spending transaction's own locktime. v1 ships no such source, so the canonical
+auction drops the exclusive bidding window and documents that late bids land
+until the auctioneer closes.
+
+> **Pin the locktime domain.** Consensus reads an `nLockTime` below 500000000
+> as a block height and one at or above it as a Unix timestamp. A timestamp is
+> far past any height, so without the `< 500000000n` assert above the
+> auctioneer could close at once by stamping `nLockTime = 500000000`. The
+> compiler refuses a lower-bound locktime compare on any path that does not
+> assert the domain (`>= 500000000n` instead for a deadline in Unix time).
 
 > **Pair `extractLocktime` with an `extractSequence` finality guard.** A
 > transaction's `nLockTime` is only enforced by consensus when at least one
 > input is *non-final* — i.e. its `nSequence` is below `0xffffffff`. If every
 > input is final, miners ignore `nLockTime` entirely, so a
-> `extractLocktime(preimage) >= deadline` (or `< deadline`) assertion can be
-> bypassed by a hand-built all-final-sequence spend. To make a locktime gate
+> `extractLocktime(preimage) >= deadline` assertion can be bypassed by a
+> hand-built all-final-sequence spend — which is exactly why `close` above
+> carries both asserts, not just the locktime one. To make a locktime gate
 > consensus-enforced, also assert the spend is non-final:
-> `assert(extractSequence(this.txPreimage) < 0xffffffffn);`. The compiler emits
+> `assert(extractSequence(this.txPreimage) !== 0xffffffffn);`. The compiler emits
 > an advisory warning for any method that reads `extractLocktime` without such a
-> guard. The SDK's `CallOptions` help on the tx side: when you set a non-zero
+> guard. `extractSequence` returns the UNSIGNED 32-bit wire field, so the
+> comparison means what it reads as. (Before the W1 fix the four 32-bit
+> extractors ended in a bare `OP_BIN2NUM` and decoded sign-magnitude, which made
+> the sentinel read as a negative script number — a `< 0xffffffffn` guard was
+> then true for exactly the value it excluded. A `<=` bound on the sentinel is
+> still a tautology and is not accepted as a guard.) The SDK's `CallOptions`
+> help on the tx side: when you set a non-zero
 > `locktime`, `sequence` defaults to `0xfffffffe` (non-final) automatically — but
 > the covenant itself must still assert the sequence bound so no other unlocking
 > path can supply an all-final tx.
@@ -379,13 +423,13 @@ This pattern demonstrates combining multiple stateful fields, time-based conditi
 
 ## Schnorr Zero-Knowledge Proof
 
-A stateless contract that verifies a Schnorr ZKP proof on-chain, demonstrating the EC (elliptic curve) builtins. The prover proves knowledge of a private key `k` such that `P = k*G` without revealing `k`.
+A stateless contract that verifies a Schnorr ZKP proof on-chain, demonstrating the EC (elliptic curve) builtins. The prover proves knowledge of a private key `k` such that `P = k*G` without revealing `k`. This is the contract shipped as `examples/ts/schnorr-zkp/SchnorrZKP.runar.ts` (with its comments trimmed); `tests/gk-bug-011-contract-patterns-schnorr.test.ts` compiles both and requires the same script.
 
 ```typescript
 import {
-  SmartContract, assert,
-  ecAdd, ecMul, ecMulGen, ecPointX, ecPointY, ecOnCurve, ecModReduce,
-  EC_N,
+  SmartContract, assert, within,
+  ecAdd, ecMul, ecMulGen, ecPointX, ecPointY, ecOnCurve,
+  hash256, cat, bin2num,
 } from 'runar-lang';
 import type { Point } from 'runar-lang';
 
@@ -397,9 +441,21 @@ class SchnorrZKP extends SmartContract {
     this.pubKey = pubKey;
   }
 
-  public verify(rPoint: Point, s: bigint, e: bigint) {
-    // Verify R is on the curve
+  public verify(rPoint: Point, s: bigint) {
+    // s must be in [1, n), n = the secp256k1 group order (malleability gate)
+    assert(within(
+      s,
+      1n,
+      115792089237316195423570985008687907852837564279074904382605163141518161494337n,
+    ));
+
+    // Both points must be on the curve. The identity O (the all-zero blob)
+    // is not, and with pubKey = O the check below would collapse to s*G == R.
     assert(ecOnCurve(rPoint));
+    assert(ecOnCurve(this.pubKey));
+
+    // Fiat-Shamir: the challenge is derived on-chain, never chosen by the spender
+    const e = bin2num(hash256(cat(rPoint, this.pubKey)));
 
     // Left side: s*G
     const sG = ecMulGen(s);
@@ -417,18 +473,24 @@ class SchnorrZKP extends SmartContract {
 
 **How it works:**
 
-The Schnorr identification protocol:
+The Schnorr identification protocol, made non-interactive with the Fiat-Shamir heuristic:
 
-1. **Prover** picks a random nonce `r`, computes `R = r*G`, and sends `R` to the verifier.
-2. **Verifier** sends a random challenge `e`.
-3. **Prover** computes `s = r + e*k (mod n)` and sends `s`.
-4. **Verifier** checks that `s*G === R + e*P`.
+1. **Prover** picks a random nonce `r` and computes the commitment `R = r*G`.
+2. **Challenge** `e = bin2num(hash256(R || P))` is a hash of the commitment and the public key, so the prover cannot pick a convenient `e`.
+3. **Prover** computes `s = r + e*k (mod n)`.
+4. **Verifier** (the locking script) recomputes `e` and checks that `s*G === R + e*P`.
 
-In the Bitcoin contract context, the prover provides `(R, s, e)` in the unlocking script (scriptSig). The locking script contains the public key `P` and verifies the proof equation using on-chain EC arithmetic.
+In the Bitcoin contract context, the spender provides only `(R, s)` in the unlocking script (scriptSig). The locking script contains the public key `P`, derives `e` itself, and verifies the proof equation using on-chain EC arithmetic.
+
+> **Never take `e` from the unlocking script.** A verifier that accepts a spender-chosen `e` is forgeable for any public key: pick any `s` and `e`, set `R = s*G - e*P`, and the equation holds with no knowledge of `k`. The `within` bound on `s` closes a separate malleability: EC scalars are not reduced mod `n`, so `s` and `s + n` would otherwise both verify.
+
+> **Still a proof of knowledge, not a spend authorization.** `e` binds `R` and `P` but not the spending transaction, so a published `(R, s)` replays against any UTXO locked to the same `pubKey`, and reusing a nonce `r` across two proofs reveals `k`. See the warnings in the shipped contract's header.
 
 **Key EC builtins used:**
 
-- `ecOnCurve(rPoint)` -- validates the commitment point is on the secp256k1 curve
+- `within(s, 1n, n)` -- bounds the response to the canonical scalar range
+- `ecOnCurve(rPoint)` / `ecOnCurve(this.pubKey)` -- validate that both points are on the secp256k1 curve (which rejects the identity)
+- `hash256(cat(rPoint, this.pubKey))` + `bin2num` -- the Fiat-Shamir challenge `e`
 - `ecMulGen(s)` -- computes `s*G` using the hardcoded generator point
 - `ecMul(this.pubKey, e)` -- computes `e*P` (scalar multiplication of the public key)
 - `ecAdd(rPoint, eP)` -- computes `R + e*P` (point addition)
@@ -449,7 +511,7 @@ In the Bitcoin contract context, the prover provides `(R, s, e)` in the unlockin
 | NFT | Yes | Transfer + burn (no state continuation) |
 | Oracle | No | Rabin signatures, `verifyRabinSig`, `num2bin` |
 | Covenant | No | `checkPreimage` for transaction introspection |
-| Auction | Yes | Multiple stateful fields, locktime checks, two spending paths |
+| Auction | Yes | Multiple stateful fields, a NOT-BEFORE locktime gate + finality guard, two spending paths |
 | PostQuantumWallet | No | `verifyWOTS` — WOTS+ one-time PQ signature (~10 KB script) |
 | SPHINCSWallet | No | `verifySLHDSA_SHA2_128s` — SLH-DSA stateless PQ signature (~203 KB script) |
 | SchnorrZKP | No | `ecMulGen`, `ecMul`, `ecAdd`, `ecOnCurve` — on-chain Schnorr ZKP via EC arithmetic |

@@ -1,5 +1,7 @@
 # @bsv/amountinator
 
+Release candidate `2.1.10`. Refreshes packed Apache-2.0 license, notice, patent and incorporated-material attribution files. No API, wire or data migration is required. Redistributors must retain the included license and notice files.
+
 [![npm version](https://img.shields.io/npm/v/@bsv/amountinator)](https://www.npmjs.com/package/@bsv/amountinator)
 [![npm downloads](https://img.shields.io/npm/dm/@bsv/amountinator)](https://www.npmjs.com/package/@bsv/amountinator)
 
@@ -11,7 +13,7 @@ Currency amount conversion and display for BSV wallet UIs. Convert between satos
 npm install @bsv/amountinator
 ```
 
-Peer dependencies: `@bsv/sdk`, `@bsv/wallet-toolbox-client`.
+Use Node.js 22 or later and a supported `@bsv/sdk` peer version. Wallet Toolbox provides wallet settings and fiat exchange rates.
 
 ## Quick start
 
@@ -25,7 +27,7 @@ await converter.initialize()
 const preferred = converter.preferredCurrency
 
 // Convert 50,000 satoshis to the user's preferred currency.
-const amount = await converter.convertSatoshisToCurrency(50_000, preferred)
+const amount = converter.convertCurrency(50_000, 'SATS', preferred)
 
 const { formattedAmount } = formatAmountWithCurrency(amount, preferred)
 console.log(formattedAmount) // e.g. "$0.04"
@@ -39,7 +41,7 @@ console.log(formattedAmount) // e.g. "$0.04"
 const converter = new CurrencyConverter()
 await converter.initialize()
 
-const value = await converter.convertSatoshisToCurrency(txOutput.satoshis, converter.preferredCurrency)
+const value = converter.convertCurrency(txOutput.satoshis, 'SATS', converter.preferredCurrency)
 const { formattedAmount, hoverText } = formatAmountWithCurrency(value, converter.preferredCurrency)
 // `hoverText` is set for very small amounts (e.g. "< $0.01" / "$0.001").
 ```
@@ -47,9 +49,26 @@ const { formattedAmount, hoverText } = formatAmountWithCurrency(value, converter
 ### Accept fiat input, send satoshis
 
 ```ts
-const sats = await converter.convertCurrencyToSatoshis(9.99, 'USD')
+const sats = converter.convertCurrency(9.99, 'USD', 'SATS')
 // pass `sats` to a wallet action / payment output
 ```
+
+### Work in BSV or satoshis without an exchange rate
+
+Use the BSV and SATS units directly when a user enters a cryptocurrency amount.
+Fiat conversion requires a successful rate refresh. For payment amounts,
+`convertToSatoshis` preserves a whole satoshi and rounds up a genuine fraction.
+
+```ts
+const converter = new CurrencyConverter(0)
+converter.preferredCurrency = 'BSV'
+
+console.log(converter.convertCurrency(7, 'SATS', 'BSV')) // 0.00000007
+console.log(await converter.convertToSatoshis(0.00000007)) // 7
+console.log(await converter.convertToSatoshis(0.000000075)) // 8
+```
+
+A payment UI should show the final whole-satoshi amount before the user approves.
 
 ### Format with custom separators
 
@@ -69,13 +88,20 @@ await converter.initialize()
 
 ## API
 
-| Export | Purpose |
-|--------|---------|
-| `CurrencyConverter` | Fetches exchange rates, reads the wallet's preferred currency, and converts between satoshis and fiat |
+| Export                                                 | Purpose                                                                                                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `CurrencyConverter`                                    | Fetches exchange rates, reads the wallet's preferred currency, and converts between satoshis and fiat                          |
 | `formatAmountWithCurrency(amount, currency, options?)` | Formats a number with currency symbol, thousands separators, and adaptive precision; returns `{ formattedAmount, hoverText? }` |
 
 Supported currencies: `BSV`, `SATS`, `USD`, `EUR`, `GBP`, `JPY`, `CNY`, `INR`, `AUD`, `CAD`, `CHF`, `HKD`, `SGD`, `NZD`, `SEK`, `NOK`, `MXN`.
 
 ## License
 
-Open BSV License — see [LICENSE.txt](./LICENSE.txt).
+This package is released under the [Apache License 2.0](./LICENSE).
+
+## SDK4 hotfix peer requirement
+
+The SDK4 peer alternative starts at `@bsv/sdk ^4.0.1`, which restores numeric
+wallet results and legacy wire compatibility. Existing SDK2/3 alternatives and
+lower bounds remain unchanged. SDK4 users should install the 4.0.1 hotfix; no
+application-wallet wire or data migration is required.

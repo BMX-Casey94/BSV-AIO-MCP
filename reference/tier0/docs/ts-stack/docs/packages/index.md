@@ -3,8 +3,8 @@ id: packages-index
 title: Packages
 kind: meta
 version: 'n/a'
-last_updated: '2026-07-27'
-last_verified: '2026-07-27'
+last_updated: '2026-11-13'
+last_verified: '2026-11-13'
 review_cadence_days: 30
 status: stable
 tags: ['packages']
@@ -12,9 +12,9 @@ tags: ['packages']
 
 # Packages
 
-ts-stack contains packages organized into 7 domains. Each domain serves a specific part of the stack — from core crypto to business logic. See the top-level README.md for the current package map.
+ts-stack contains packages organized into 8 domains. Each domain serves a specific part of the stack — from core crypto to licensed content and business logic. See the top-level README.md for the current package map.
 
-## Seven Domains
+## Eight Domains
 
 ### SDK
 
@@ -32,13 +32,21 @@ ts-stack contains packages organized into 7 domains. Each domain serves a specif
 - [@bsv/wallet-toolbox-mobile](./wallet/wallet-toolbox-mobile.md) — React Native and mobile distribution
 - [@bsv/btms](./wallet/btms.md) — Basic Token Management System for token issuance, transfer, receiving, burning, and ownership proofs
 - [@bsv/btms-permission-module](./wallet/btms-permission-module.md) — Token permission checking
+- [@bsv/sigma-permission-module](./wallet/sigma-permission-module.md) — Wallet-held keys and deterministic zero-knowledge proofs that Bitcoin Script can verify
 - [@bsv/wallet-relay](./wallet/wallet-relay.md) — Mobile-to-desktop wallet pairing via QR codes + encrypted WebSocket relay
 
 ### Network
 
 **P2P Real-time Event Listener for Teranode**
 
+- [@bsv/chirp](./network/chirp.md) — Chunked Merkle publication and resilient retrieval over UHRP
 - [@bsv/teranode-listener](./network/teranode-listener.md) — Subscribe to Teranode P2P topics (blocks, subtrees, mining) with callbacks (see specs/sync for related)
+
+### Content
+
+**Licensed, encrypted, attributable creative content and composition.**
+
+- [@bsv/lch](./content/lch.md) — BRC-170 framing, rights, acquisition, key delivery, provenance, and whole-placement composition
 
 ### Overlays
 
@@ -48,6 +56,7 @@ ts-stack contains packages organized into 7 domains. Each domain serves a specif
 - [@bsv/overlay-express](./overlays/overlay-express.md) — HTTP server for the Overlay spec
 - [@bsv/overlay-topics](./overlays/overlay-topics.md) — Topic managers (UHRP, BTMS, custom)
 - [@bsv/overlay-discovery-services](./overlays/overlay-discovery-services.md) — Discover overlays by service type
+- [@bsv/eqc](./overlays/eqc.md) — Pay the fastest agreeing overlay and message box hosts (BRC-178)
 - [@bsv/gasp](./overlays/gasp.md) — Graph Aware Sync Protocol (GASP) for incremental ancestry/descendancy graph sync
 - [@bsv/btms-backend](./overlays/btms-backend.md) — Backend for running a token overlay
 
@@ -58,7 +67,9 @@ ts-stack contains packages organized into 7 domains. Each domain serves a specif
 - [@bsv/message-box-client](./messaging/message-box-client.md) — Send and retrieve messages from a message box service
 - [@bsv/authsocket](./messaging/authsocket.md) — WebSocket protocol for authenticated messaging
 - [@bsv/authsocket-client](./messaging/authsocket-client.md) — Client library for Authsocket
+- [@bsv/group-messaging](./messaging/group-messaging.md) — Experimental end-to-end encrypted group messaging (MLS, RFC 9420) for BRC-100 wallets
 - [@bsv/paymail](./messaging/paymail.md) — Paymail protocol (payment address discovery)
+- [@bsv/webrtpay](./messaging/webrtpay.md) — Direct wallet-to-wallet payments over WebRTC data channels, authenticated with BRC-100 identity keys
 
 ### Middleware
 
@@ -80,7 +91,6 @@ Independent HTTP 402 flow:
 
 - [@bsv/templates](./helpers/templates.md) — Predefined `ScriptTemplate` examples for protocol engineers; `OpReturn` is one template among several
 - [@bsv/did](./helpers/did.md) — SD-JWT VC and optional `did:key` helpers for BSV SDK identity keys
-- [@bsv/did-client](./helpers/did-client.md) — DID resolver (Decentralized Identifiers)
 - [@bsv/simple](./helpers/simple.md) — Simplified API for common operations
 - [@bsv/wallet-helper](./helpers/wallet-helper.md) — Wallet utility functions
 - [@bsv/air-gap](./helpers/air-gap.md) — Fountain-coded optical QR transport for arbitrary bytes

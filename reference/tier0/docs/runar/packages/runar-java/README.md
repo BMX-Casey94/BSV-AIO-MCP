@@ -76,7 +76,7 @@ For a Maven build:
 - **JDK 17** (compile target). JDK 21 LTS recommended for development.
 - **Gradle wrapper (`./gradlew`)** is committed at Gradle 8.5, so no
   system `gradle` install is required when building from source.
-- **BouncyCastle (`bcprov-jdk18on:1.78`)** is pulled in transitively and
+- **BouncyCastle (`bcprov-jdk18on:1.85`)** is pulled in transitively and
   provides ECDSA + RIPEMD-160 + DER encoding.
 
 The SDK also depends on the frontend-only `build.runar:runar-java-compiler`
@@ -358,7 +358,15 @@ is the surface; nothing else compiles.
 | `P256Point` / `P384Point` | `ByteString`             | NIST P-256 / P-384 points.                         |
 | `RabinSig` / `RabinPubKey` | `BigInteger`            | Rabin-Williams signature primitives.               |
 | `OpCodeType`        | enum                            | Opcode constants used by intrinsic call sites.     |
-| `FixedArray<T, N>`  | typed alias                    | Compile-time fixed-length sequence.                |
+
+`FixedArray` is **not** available on the Java surface. An integer literal in a
+Java type-argument list is a javac syntax error, so `FixedArray<T, N>` has no
+spelling the toolchain accepts, and the type has been withdrawn rather than left
+as a trap. Declare the elements as individual scalar properties — that is what
+the compiler's `expand_fixed_arrays` pass produces on the other eight surfaces
+anyway, so the emitted script is byte-identical. See `docs/formats/java.md`.
+`RunarArtifact.FixedArrayMeta` is unaffected: the SDK still deploys and drives
+artifacts whose state slots came from a `FixedArray` on another surface.
 
 ### Example: a P2PKH unlock
 
@@ -584,7 +592,8 @@ PreparedCall prep = contract.prepareCall(
     List.of(),
     null,
     provider,
-    signer        // optional; provides the auto-PubKey value if any
+    signer        // funds + signs the funding inputs (required for stateful /
+                  // OP_PUSH_TX methods); also provides the auto-PubKey value
 );
 
 // Hand each sighash to the external signer.
@@ -1049,10 +1058,17 @@ API surface:
 
 ```java
 public static ContractSimulator stateless(SmartContract contract);
+public static ContractSimulator stateless(SmartContract contract, RunarArtifact artifact);
+public static ContractSimulator stateless(SmartContract contract, Path source);
 public static ContractSimulator stateful(StatefulSmartContract contract);
+public static ContractSimulator stateful(StatefulSmartContract contract, RunarArtifact artifact);
+public static ContractSimulator stateful(StatefulSmartContract contract, Path source);
 
 public Object call(String methodName, Object... args);
+public Object callWithSpend(String methodName, Preimage template, List<SimulatedSpend.Out> outputs, Object... args);
+public SigHashPreimage spendPreimage(String methodName, Preimage template, List<SimulatedSpend.Out> outputs);
 public Object callStateful(String methodName, Preimage preimage, Object... args);
+public Preimage preimageFor(String methodName, Preimage template, Object... args);
 public AssertionError expectFailure(String methodName, Object... args);
 
 public List<Output> outputs();    // captured this.addOutput / addRawOutput / addDataOutput emissions
@@ -1066,16 +1082,40 @@ work in concurrent tests. Each captured `Output` exposes
 mutable property declaration order), and `rawScriptBytes` (non-null for
 RAW / DATA outputs).
 
-For methods that need a structured BIP-143 preimage, build one via
-[`Preimage.builder()`](src/main/java/runar/lang/runtime/Preimage.java):
+`callStateful` checks the preimage the way `checkPreimage` does on chain:
+it builds the spending transaction the call produces from the contract's
+compiled artifact (so the simulator must be created with the artifact or
+its source path) and throws `AssertionError` unless the preimage is that
+transaction's BIP-143 preimage. Choose the spender-side fields with
+[`Preimage.builder()`](src/main/java/runar/lang/runtime/Preimage.java) and
+let `preimageFor` fill in hashPrevouts, hashSequence, scriptCode and
+hashOutputs:
 
 ```java
-Preimage preimage = Preimage.builder()
+ContractSimulator sim = ContractSimulator.stateful(contract, Path.of("MyContract.runar.java"));
+Preimage template = Preimage.builder()
     .version(2L)
     .amount(BigInteger.valueOf(5000))
     .locktime(0L)
     .build();
+Preimage preimage = sim.preimageFor("methodThatReadsPreimage", template, arg0, arg1);
 sim.callStateful("methodThatReadsPreimage", preimage, arg0, arg1);
+```
+
+A stateless method that calls `checkPreimage(SigHashPreimage)` itself has
+no outputs of its own to commit to, so the test describes the spending
+transaction: `callWithSpend` takes the spender-side fields (a `Preimage`
+template) and the transaction's outputs, and inside the call
+`checkPreimage` holds only for that transaction's BIP-143 preimage, which
+`spendPreimage` builds. Called through plain `call`, with no transaction
+described, `checkPreimage` throws `IllegalStateException`; it never
+passes by default.
+
+```java
+ContractSimulator sim = ContractSimulator.stateless(vault, Path.of("CovenantVault.runar.java"));
+List<SimulatedSpend.Out> outputs = List.of(new SimulatedSpend.Out(1000, "76a914" + pkh + "88ac"));
+SigHashPreimage preimage = sim.spendPreimage("spend", template, outputs);
+sim.callWithSpend("spend", template, outputs, sig, preimage);
 ```
 
 #### `AnfInterpreter` — ANF-IR-based execution
@@ -1231,9 +1271,14 @@ WhatsOnChainProvider provider = new WhatsOnChainProvider("mainnet");   // or "te
 String hex = provider.getRawTransaction(txid);
 ```
 
-Endpoints used: `/address/{addr}/unspent`, `/tx/raw`,
-`/tx/hash/{txid}`, `/tx/{txid}/hex`. The unspent listing does not
-include the locking script — fetch via `getUtxo(...)` when needed.
+Endpoints used: `/address/{addr}/unspent`, `/tx/raw`, `/tx/{txid}/hex`.
+The unspent listing does not include the locking script, so `listUtxos` and
+`getUtxo(...)` read it from the hash-verified `/tx/{txid}/hex` (F-040, N-041).
+
+The network must be exactly `"mainnet"` or `"testnet"`. `null`, the empty
+string, and any typo throw `IllegalArgumentException` rather than defaulting,
+so an unvalidated value can never silently point the SDK at live mainnet.
+The same rule applies to `GorillaPoolProvider`.
 
 ### `GorillaPoolProvider` — REST against GorillaPool / 1sat ordinals
 
@@ -1337,7 +1382,7 @@ public static ByteString cat(ByteString a, ByteString b);
 public static ByteString substr(ByteString bs, BigInteger start, BigInteger len);
 public static ByteString left(ByteString bs, BigInteger len);
 public static ByteString right(ByteString bs, BigInteger len);
-public static ByteString[] split(ByteString bs, BigInteger idx);
+public static ByteString split(ByteString bs, BigInteger idx);   // RIGHT half
 public static ByteString reverseBytes(ByteString bs);
 public static ByteString num2bin(BigInteger v, BigInteger len);
 public static BigInteger bin2num(ByteString bs);
@@ -1468,10 +1513,17 @@ Off-chain harness for `SmartContract` / `StatefulSmartContract`.
 
 ```java
 public static ContractSimulator stateless(SmartContract contract);
+public static ContractSimulator stateless(SmartContract contract, RunarArtifact artifact);
+public static ContractSimulator stateless(SmartContract contract, Path source);
 public static ContractSimulator stateful(StatefulSmartContract contract);
+public static ContractSimulator stateful(StatefulSmartContract contract, RunarArtifact artifact);
+public static ContractSimulator stateful(StatefulSmartContract contract, Path source);
 
 public Object call(String methodName, Object... args);
+public Object callWithSpend(String methodName, Preimage template, List<SimulatedSpend.Out> outputs, Object... args);
+public SigHashPreimage spendPreimage(String methodName, Preimage template, List<SimulatedSpend.Out> outputs);
 public Object callStateful(String methodName, Preimage preimage, Object... args);
+public Preimage preimageFor(String methodName, Preimage template, Object... args);
 public AssertionError expectFailure(String methodName, Object... args);
 
 public SmartContract contract();
@@ -1636,7 +1688,7 @@ public String toHex();
 Subclasses each add a `fromHex(String)` static factory and inherit
 `toByteArray()` / `length()` / `toHex()` / `equals` / `hashCode`.
 
-### `runar.lang.types.{Addr, FixedArray, OpCodeType, P256Point, P384Point, Point, PubKey, RabinPubKey, RabinSig, Ripemd160, Sha256, Sha256Digest, Sig, SigHashPreimage}`
+### `runar.lang.types.{Addr, OpCodeType, P256Point, P384Point, Point, PubKey, RabinPubKey, RabinSig, Ripemd160, Sha256, Sha256Digest, Sig, SigHashPreimage}`
 
 Branded `ByteString` (or `BigInteger`) sub-types. Each has:
 
@@ -2395,3 +2447,38 @@ test for the non-transaction case. Ten call-path tests injected the contract
 UTXO straight into the `RunarContract` and never told the provider about it, so
 the gate had nothing to check — the very vacuity this phase closes; they now
 register the outpoint.
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`runar.lang.sdk.Envelope`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `Envelope.canonicalJson(Object value)` |
+| envelope shape | `Envelope.SignedEnvelope` |
+| sign | `Envelope.sign(SignEnvelopeOpts opts)` |
+| verify | `Envelope.verify(VerifyEnvelopeOpts opts)` |
+
+Note the shorter names: this tier spells them `sign` / `verify` on the
+`Envelope` class rather than `signEnvelope` / `verifyEnvelope`.

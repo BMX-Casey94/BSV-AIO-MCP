@@ -1,5 +1,7 @@
 # @bsv/btms-permission-module
 
+Release candidate `1.2.5`. Refreshes packed Apache-2.0 license, notice, patent and incorporated-material attribution files. No API, wire or data migration is required. Redistributors must retain the included license and notice files.
+
 Framework-agnostic wallet permission checks for BTMS token access, transfers,
 and burns.
 
@@ -107,9 +109,17 @@ The module:
 - invalidates authorization if the returned transaction cannot be parsed and
   bound;
 - treats malformed or unbound signature payloads conservatively;
-- auto-approves issuance only when an output has the exact
-  `btms_type_issue` tag or its PushDrop asset field is exactly `ISSUE`; and
+- accepts prompt approval only as the exact boolean `true`, bounds active
+  authorization state to 1,024 originators, and requires dense byte-exact
+  signature data;
+- auto-approves issuance only when the action has no caller-supplied inputs and
+  an output has the exact `btms_type_issue` tag or its PushDrop asset field is
+  exactly `ISSUE`; mixed issuance/spend actions require approval; and
 - performs expiry cleanup during requests, without a background timer.
+
+An unbound issuance preimage must be an exactly framed, canonical BIP-143
+preimage with no trailing data. Merely placing an `ISSUE` marker near the
+script-code offset is not authorization.
 
 A prompt approval is not a general-purpose wallet grant. Hosts should preserve
 the permission module in the signing path for every `p btms ...` basket and
@@ -138,4 +148,11 @@ exports, dependency installation, and strict type resolution.
 
 ## License
 
-Open BSV License version 6. See [LICENSE.txt](./LICENSE.txt).
+Apache License 2.0. See [LICENSE](./LICENSE).
+
+## SDK4 hotfix peer requirement
+
+The SDK4 peer alternative starts at `@bsv/sdk ^4.0.1`, which restores numeric
+wallet results and legacy wire compatibility. Existing SDK2/3 alternatives and
+lower bounds remain unchanged. SDK4 users should install the 4.0.1 hotfix; no
+application-wallet wire or data migration is required.

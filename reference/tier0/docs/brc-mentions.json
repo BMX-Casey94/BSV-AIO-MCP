@@ -1,16 +1,31 @@
 {
-  "generated": "2026-10-27",
+  "generated": "2026-12-18",
   "policy": "BRC numbers cited by each repo's own snapshotted README/docs/examples. The only BRC-to-package edges the capability graph trusts.",
   "mentions": {
     "@bsv/sdk": [
+      2,
       29,
       30,
       42,
+      52,
       62,
+      77,
       95,
       98,
       99,
-      100
+      100,
+      103,
+      104,
+      105,
+      112,
+      118,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199
     ],
     "go-sdk": [
       8,
@@ -21,34 +36,307 @@
       104
     ],
     "ts-stack": [
+      1,
       2,
+      3,
+      10,
       14,
+      18,
       20,
       21,
       22,
+      24,
       26,
+      28,
       29,
+      30,
       31,
+      33,
+      38,
+      39,
       40,
       42,
       43,
+      45,
       48,
+      52,
+      56,
       62,
+      69,
+      70,
+      73,
       74,
+      76,
       77,
+      78,
+      87,
       95,
+      96,
+      98,
+      99,
       100,
+      101,
       102,
       103,
       104,
       105,
+      111,
+      112,
+      114,
+      115,
+      116,
+      118,
       121,
+      123,
       136,
+      141,
+      160,
+      161,
+      162,
+      167,
+      170,
+      176,
+      177,
+      178,
+      184,
+      189,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      207,
+      209,
+      225,
+      229,
+      230,
+      234,
+      235,
+      263,
+      265
+    ],
+    "@bsv/epic": [
+      29,
+      100,
+      103,
+      104,
+      177,
+      207,
+      234,
+      265
+    ],
+    "@bsv/output-knowledge": [
+      24,
+      77,
+      100,
+      103,
+      104,
+      112,
+      192,
+      193,
+      194,
+      196,
+      197
+    ],
+    "@bsv/lch": [
+      29,
+      77,
+      78,
+      100,
+      170,
+      196,
+      198
+    ],
+    "@bsv/air-gap": [
+      100,
       141,
       225
     ],
+    "@bsv/wallet-helper": [
+      29,
+      100
+    ],
+    "create-bsv-app": [
+      100,
+      102,
+      103
+    ],
+    "@bsv/did": [
+      52,
+      100,
+      103,
+      104,
+      189,
+      202,
+      203
+    ],
+    "@bsv/simple": [
+      29,
+      52,
+      203
+    ],
+    "@bsv/templates": [
+      161,
+      162,
+      207
+    ],
+    "@bsv/authsocket-client": [
+      103
+    ],
+    "@bsv/authsocket": [
+      103
+    ],
+    "@bsv/group-messaging": [
+      31,
+      100
+    ],
+    "@bsv/message-box-client": [
+      29,
+      100,
+      103,
+      105
+    ],
+    "@bsv/paymail": [
+      29,
+      52,
+      100,
+      235
+    ],
+    "@bsv/webrtpay": [
+      2,
+      29,
+      43,
+      100
+    ],
+    "@bsv/402-pay": [
+      29,
+      95,
+      100,
+      105,
+      118,
+      121
+    ],
+    "@bsv/auth-express-middleware": [
+      100,
+      103,
+      104,
+      118
+    ],
+    "@bsv/payment-express-middleware": [
+      29,
+      100,
+      118,
+      121
+    ],
+    "@bsv/chirp": [
+      26,
+      103,
+      104,
+      167
+    ],
+    "@bsv/eqc": [
+      24,
+      33,
+      103,
+      136,
+      178
+    ],
+    "@bsv/overlay-discovery-services": [
+      100
+    ],
+    "@bsv/overlay-express": [
+      103,
+      104,
+      105,
+      178,
+      192,
+      196,
+      199
+    ],
+    "@bsv/overlay": [
+      62,
+      95,
+      136,
+      194,
+      196
+    ],
+    "@bsv/overlay-topics": [
+      52,
+      162,
+      189,
+      202,
+      203
+    ],
+    "@bsv/amountinator-react": [
+      100
+    ],
+    "@bsv/btms-permission-module-ui": [
+      98,
+      99,
+      100
+    ],
+    "@bsv/identity-react": [
+      100
+    ],
+    "metanet-apps": [
+      100
+    ],
+    "@bsv/verifast": [
+      42
+    ],
+    "@bsv/btms-permission-module": [
+      100
+    ],
+    "@bsv/color-permission-module": [
+      22,
+      100,
+      160,
+      161,
+      162,
+      176,
+      177,
+      207,
+      209,
+      263
+    ],
+    "@bsv/ecpm-permission-module": [
+      2,
+      42,
+      43,
+      100,
+      229
+    ],
+    "@bsv/sigma-permission-module": [
+      42,
+      43,
+      98,
+      230
+    ],
+    "@bsv/wallet-relay": [
+      100
+    ],
     "@bsv/wallet-toolbox": [
       100
+    ],
+    "@bsv/wallet-toolbox-client": [
+      38,
+      39,
+      100,
+      177
+    ],
+    "@bsv/wallet-toolbox-mobile": [
+      38,
+      39,
+      100,
+      118,
+      177
     ],
     "go-wallet-toolbox": [
       29,

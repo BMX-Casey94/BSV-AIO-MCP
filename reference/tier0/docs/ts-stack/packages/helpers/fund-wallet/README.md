@@ -1,5 +1,7 @@
 # fund-wallet
 
+Release candidate `1.5.6`. Refreshes packed Apache-2.0 license, notice, patent and incorporated-material attribution files. No API, wire or data migration is required. Redistributors must retain the included license and notice files.
+
 A command-line tool to fund a Metanet wallet with Bitcoin SV (BSV).
 
 ## Installation
@@ -19,18 +21,22 @@ fund-metanet --help
 
 ## Usage
 
-### Command-Line Mode (Recommended)
+### Command-Line Mode
 
 Run the tool with command-line arguments for quick, non-interactive funding:
 
 ```bash
-fund-metanet --chain <network> --private-key <hex> [OPTIONS]
+fund-metanet --chain <network> [OPTIONS]
 ```
 
 #### Required Arguments
 
 - `--chain <network>` - Network to use: `test` or `main`
-- `--private-key <hex>` - Wallet private key as exactly 32 bytes (64 hexadecimal characters)
+
+After validating the non-secret options, the CLI reads the wallet private key
+from a non-echoing prompt. Private keys are deliberately rejected in process
+arguments because command lines can be retained in shell history and exposed
+through process inspection.
 
 #### Optional Arguments
 
@@ -46,6 +52,7 @@ npx --package @bsv/fund-wallet fund-metanet
 ```
 
 The tool will prompt you for:
+
 1. Network (test or main)
 2. Storage URL
 3. Private key
@@ -66,7 +73,6 @@ npx --package @bsv/fund-wallet fund-metanet --help
 ```bash
 npx --package @bsv/fund-wallet fund-metanet \
   --chain main \
-  --private-key 0123456789abcdef... \
   --satoshis 1000
 ```
 
@@ -76,8 +82,7 @@ Omit the `--satoshis` argument to check the balance without funding:
 
 ```bash
 npx --package @bsv/fund-wallet fund-metanet \
-  --chain main \
-  --private-key 0123456789abcdef...
+  --chain main
 ```
 
 ### Use a custom storage provider
@@ -85,7 +90,6 @@ npx --package @bsv/fund-wallet fund-metanet \
 ```bash
 npx --package @bsv/fund-wallet fund-metanet \
   --chain main \
-  --private-key 0123456789abcdef... \
   --storage-url https://store-us-1.bsvb.tech \
   --satoshis 500
 ```
@@ -95,9 +99,21 @@ npx --package @bsv/fund-wallet fund-metanet \
 ```bash
 npx --package @bsv/fund-wallet fund-metanet \
   --chain test \
-  --private-key 0123456789abcdef... \
   --satoshis 10000
 ```
+
+### Automation
+
+For unattended operation, provide the key as a single line on standard input
+from a protected file descriptor or secret-mounted file. The shell never sees
+the key as an argument:
+
+```bash
+fund-metanet --chain main --satoshis 1000 < /run/secrets/bsv-wallet-key
+```
+
+Restrict the secret file to the service account that runs the command and do
+not store it in the repository.
 
 ## Requirements
 
@@ -126,7 +142,8 @@ npx --package @bsv/fund-wallet fund-metanet \
   certificate verification.
 - Use test network for development and testing
 - Never share your private keys
-- Avoid placing private keys in shell history; use an appropriate secret-injection mechanism for automation.
+- Private keys are never accepted as command-line arguments and are not echoed by the interactive prompt.
+- For automation, use a protected standard-input file descriptor or secret-mounted file.
 
 ## Error Messages
 
@@ -137,10 +154,19 @@ npx --package @bsv/fund-wallet fund-metanet \
 
 ## License
 
-Open BSV License Version 6. See [LICENSE.txt](./LICENSE.txt).
+TS Stack first-party changes are under the [Apache License 2.0](./LICENSE).
+The recovered pre-monorepo ISC notice is retained in
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and [LICENSES/](./LICENSES/).
 
 ## Related Projects
 
 - [@bsv/sdk](https://www.npmjs.com/package/@bsv/sdk) - Bitcoin SV SDK
 - [@bsv/wallet-toolbox](https://www.npmjs.com/package/@bsv/wallet-toolbox) - Wallet management tools
 - [Metanet Desktop](https://metanet.bsvb.tech) - Local BSV wallet application
+
+## SDK4 hotfix peer requirement
+
+The SDK4 peer alternative starts at `@bsv/sdk ^4.0.1`, which restores numeric
+wallet results and legacy wire compatibility. Existing SDK2/3 alternatives and
+lower bounds remain unchanged. SDK4 users should install the 4.0.1 hotfix; no
+application-wallet wire or data migration is required.

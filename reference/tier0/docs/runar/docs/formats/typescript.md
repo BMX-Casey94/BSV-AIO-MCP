@@ -123,7 +123,7 @@ There is no `revert`, no `throw`, no `require`. Other format frontends accept `r
 | `===`, `!==` | Equality / inequality | No `==` / `!=`. |
 | `+`, `-`, `*`, `/`, `%` | Arithmetic on `bigint` | Division is integer; see also `safediv`. |
 | `<`, `<=`, `>`, `>=` | Comparison | `bigint` only. |
-| `&&`, `\|\|`, `!` | Boolean logic | Both branches evaluated; no short-circuit script-level. |
+| `&&`, `\|\|`, `!` | Boolean logic | **Short-circuit.** `a && b` lowers as `a ? b : false` and `a \|\| b` as `a ? true : b` — real `OP_IF`/`OP_ELSE` branches, so the skipped operand's opcodes never run. See `language-reference.md` for detail. |
 | `<<`, `>>` | `OP_LSHIFT` / `OP_RSHIFT` | Bitwise shifts on `bigint`. |
 | `&`, `\|`, `^`, `~` | Bitwise on `bigint` and `ByteString` | Operand types must match. |
 | `condition ? a : b` | Ternary | Compiles to `OP_IF`/`OP_ELSE`/`OP_ENDIF`. |
@@ -264,7 +264,7 @@ Built-ins are imported from `runar-lang`. The type checker rejects calls to anyt
 |----------|-----------|
 | `cat` | `(a, b: ByteString) => ByteString` |
 | `substr` | `(data: ByteString, start: bigint, len: bigint) => ByteString` |
-| `split` | `(data: ByteString, index: bigint) => [ByteString, ByteString]` |
+| `split` | `(data: ByteString, index: bigint) => ByteString` (the RIGHT half; `left(data, index)` is the other side) |
 | `left`, `right` | `(data, len) => ByteString` |
 | `reverseBytes` | `(data: ByteString) => ByteString` |
 | `len` | `(data: ByteString) => bigint` |
@@ -436,7 +436,7 @@ describe('Counter', () => {
 });
 ```
 
-`TestContract` runs the contract through the ANF interpreter (not the BSV Script VM) with mocked crypto: `checkSig` and `checkPreimage` always return true. It tests business logic, not signature flows. For real-crypto coverage use the cross-tier ANF parity suite or `RunarContract` end-to-end.
+`TestContract` runs the contract through the reference AST interpreter (not the BSV Script VM). `checkPreimage` is stubbed to `true`; `checkSig` is real ECDSA over a fixed test message (`signTestMessage`), not a transaction sighash; `checkMultiSig` refuses rather than answer. It tests business logic, not signature flows. For real-crypto coverage use `ScriptVM`, the cross-tier ANF parity suite (`--mode=on-chain`, `conformance/anf-interpreter/cross-interpreter-real-crypto.test.ts`) or `RunarContract` end-to-end.
 
 ---
 

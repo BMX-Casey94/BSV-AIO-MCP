@@ -45,6 +45,8 @@ import runar "github.com/icellan/runar/packages/runar-go"
 
 Requires Go 1.26+. The SDK depends on `github.com/bsv-blockchain/go-sdk` for ECDSA, BIP-143 sighash, and transaction primitives, on `golang.org/x/crypto/ripemd160` for hash160, and on `github.com/icellan/runar/compilers/go` for the frontend wrapper used by `CompileCheck`. The exact dependency list is in [go.mod](go.mod).
 
+> **Supported build path: `go.work`, not standalone `go get`.** `go.mod`'s `require` on `github.com/icellan/runar/compilers/go` and that module's own imports back into this package form a cross-module cycle that, today, is resolved only inside this monorepo's checkout, by the root `go.work` file's `use` directives for both modules. The `go get` command above — and any standalone (`GOWORK=off`) build — is **not** currently supported: the pinned `compilers/go` version is not a published tag, and this module's latest published tag predates `bn254witness` (imported by `compilers/go`'s non-test source, `compiler/groth16_wa.go`) and `sp1fri` (imported only by `compilers/go`'s own test files). If you're working inside this repo, build and test via `go.work` (the default when you `cd` into any workspace member); publishing tags that close the cycle for out-of-tree consumers is tracked separately as N-204.
+
 > Note on terminology used throughout this README: the canonical concepts (Artifact, Contract, Provider, Signer, Wallet, Call, PreparedCall, State, UTXO, Inscription) are defined once in [Section 3](#3-core-concepts) and referred to thereafter.
 
 ---
@@ -139,7 +141,7 @@ A few Go-specific notes that matter for the rest of this README:
 
 ## 4. Writing a contract
 
-A Rúnar contract is a Go struct that embeds either `runar.SmartContract` (stateless) or `runar.StatefulSmartContract` (stateful) and exposes one or more public methods (capitalized Go method names). Public methods are spending entry points; private methods are inlined helpers. The Go compiler (in `compilers/go`) parses the `.runar.go` source, validates the Rúnar subset, type-checks, lowers to ANF and Stack IR, and emits a `RunarArtifact`. Each compiler in the project (TypeScript, Go, Rust, Python, Zig, Ruby, Java) accepts every `.runar.{ts,sol,move,go,rs,py,zig,rb,java}` extension at the parser layer — enforced in CI by the conformance runner's `--parser-only` mode (every tier's `--parse-only` entry runs against every fixture × every declared format, ignoring the `compilers` allowlist which scopes Stack-IR / hex parity ONLY). For fixtures without an opt-out, the compilers also produce byte-identical Stack IR + Bitcoin Script hex; a small set of fixtures carry an explicit `compilers` allowlist in `conformance/tests/<name>/source.json` (Go-only crypto codegen — BabyBear / KoalaBear / Poseidon2 / BN254 / Merkle / FRI / SP1 FRI verifier — and a few Java-deferred Stack-IR cases) plus a `compilersJustification` string explaining the scope.
+A Rúnar contract is a Go struct that embeds either `runar.SmartContract` (stateless) or `runar.StatefulSmartContract` (stateful) and exposes one or more public methods (capitalized Go method names). Public methods are spending entry points; private methods are inlined helpers. The Go compiler (in `compilers/go`) parses the `.runar.go` source, validates the Rúnar subset, type-checks, lowers to ANF and Stack IR, and emits a `RunarArtifact`. Each compiler in the project (TypeScript, Go, Rust, Python, Zig, Ruby, Java) accepts every `.runar.{ts,sol,move,go,rs,py,zig,rb,java}` extension at the parser layer — enforced in CI by the conformance runner's `--parser-only` mode (every tier's `--parse-only` entry runs against every fixture × every declared format, ignoring the `compilers` allowlist which scopes ANF-IR / hex parity ONLY). For fixtures without an opt-out, the compilers also produce byte-identical canonical ANF IR + Bitcoin Script hex (Stack IR is not compared — R-096); a small set of fixtures carry an explicit `compilers` allowlist in `conformance/tests/<name>/source.json` (Go-only crypto codegen — BabyBear / KoalaBear / Poseidon2 / BN254 / Merkle / FRI / SP1 FRI verifier — and a few Java-deferred Stack-IR cases) plus a `compilersJustification` string explaining the scope.
 
 The full Quick Start contract is just 12 effective lines:
 
@@ -163,7 +165,7 @@ func (c *Counter) Decrement() {
 }
 ```
 
-`runar.Assert(cond)` is the primary control mechanism — Bitcoin Script `OP_VERIFY` semantics. The compiler auto-injects `checkPreimage` at each public method entry on stateful contracts, and a state-continuation output at exit, so the contract author never writes either by hand. The full language specification is in [`spec/`](../../spec/) and the playground at <https://runar.build> compiles snippets to Bitcoin Script in the browser.
+`runar.Assert(cond)` is the primary control mechanism — Bitcoin Script `OP_VERIFY` semantics. The compiler auto-injects `checkPreimage` at each public method entry on stateful contracts, and a state-continuation output at exit, so the contract author never writes either by hand. The full language specification is in [`spec/`](../../spec/) and the playground at <https://runar.build> — a hosted site, not in this git tree — compiles snippets to Bitcoin Script in the browser.
 
 ---
 
@@ -263,7 +265,7 @@ Important details:
 
 - `PrepareCall` already signs the **funding** P2PKH inputs and the **additional contract inputs** (when present) using the provided signer. Only the primary contract input's `Sig` parameters are left as 72-byte placeholders — those are the slots in `prepared.SigIndices`.
 - `Sighash` is `hash256(preimage)` — `sha256(sha256(preimage))`, the BIP-143 digest `OP_CHECKSIG` verifies against; `Preimage` is the full preimage. External signers ECDSA-sign `Sighash` **directly**, with no further hashing.
-- `OpPushTxSig` is the OP_PUSH_TX DER signature over the same preimage, signed with the well-known `k=1` private key. The SDK computes this for stateful contracts; it is exposed on `PreparedCall` for inspection.
+- `PreparedCall` has no `OpPushTxSig` field: post-BUG-100 the OP_PUSH_TX signature over the preimage is derived ON-CHAIN (against the well-known `k=1` generator-point key), so there is no spender-supplied signature to inspect.
 - `FinalizeCall` re-injects the real signatures, broadcasts, and returns the same `(txid, *TransactionData, error)` tuple as `Call`.
 
 ### 7.3. BRC-100 wallet signing (`WalletProvider` + `WalletSigner`)
@@ -286,7 +288,7 @@ provider := runar.NewWalletProvider(runar.WalletProviderOptions{
 	Signer:     signer,
 	Basket:     "my-app-utxos",
 	FundingTag: "funding",        // defaults to "funding"
-	ArcUrl:     "https://arc.gorillapool.io", // defaults to this
+	ArcUrl:     "https://arc.gorillapool.io", // optional; default is BSV Broadcaster for Network
 	Network:    "mainnet",
 })
 
@@ -582,7 +584,7 @@ The reference end-to-end test for `Counter` is [`integration/go/counter_test.go`
 
 The integration suite uses `RPCProvider` (or `NewRegtestRPCProvider` for auto-mining) and the helpers in [`integration/go/helpers/`](../../integration/go/helpers) to fund wallets and sign with the test SDK. The same harness ships in [`integration/`](../../integration) for all seven SDKs.
 
-The cross-SDK conformance suite at [`conformance/sdk-output/`](../../conformance/sdk-output) verifies that all 7 SDKs produce **byte-identical deployed locking scripts** for the same artifact + constructor args. The `stateful-counter` test case is one of 27 fixtures.
+The cross-SDK conformance suite at [`conformance/sdk-output/`](../../conformance/sdk-output) verifies that all 7 SDKs produce **byte-identical deployed locking scripts** for the same artifact + constructor args. The `stateful-counter` test case is one of 83 fixtures.
 
 ---
 
@@ -623,16 +625,20 @@ The RPC provider implements all `Provider` methods over `getrawtransaction`, `se
 ### `WhatsOnChainProvider`
 
 ```go
-provider := runar.NewWhatsOnChainProvider("mainnet") // or "testnet"
+provider, err := runar.NewWhatsOnChainProvider("mainnet") // or "testnet"
 ```
 
-Wraps the public WhatsOnChain API at `https://api.whatsonchain.com/v1/bsv/{main,test}`. Note that WoC does not return locking scripts in its UTXO list response, so `GetUtxos(...).Script` will be empty — fetch the parent transaction with `GetTransaction` if you need the script.
+The network must be exactly `"mainnet"` or `"testnet"`. Any other value — including the empty string — returns an error rather than defaulting, so a typo can never silently point the SDK at live mainnet.
+
+Wraps the public WhatsOnChain API at `https://api.whatsonchain.com/v1/bsv/{main,test}`. WoC's UTXO list response has no locking scripts, so `GetUtxos` fetches each UTXO's transaction from `/tx/{txid}/hex`, checks that it hashes to the txid and that the listed output and value exist, and returns the real `Script`. It returns an error rather than an empty script (F-040).
 
 ### `GorillaPoolProvider`
 
 ```go
-provider := runar.NewGorillaPoolProvider("mainnet") // or "testnet"
+provider, err := runar.NewGorillaPoolProvider("mainnet") // or "testnet"
 ```
+
+The network must be exactly `"mainnet"` or `"testnet"`; any other value returns an error rather than defaulting.
 
 Wraps the GorillaPool 1sat Ordinals API. In addition to the `Provider` interface this provider exposes ordinal-specific methods: `GetInscriptionsByAddress`, `GetInscription`, `GetBSV20Balance`, `GetBSV20Utxos`, `GetBSV21Balance`, `GetBSV21Utxos`.
 
@@ -660,7 +666,7 @@ type Addr = ByteString
 func AssertGroth16WitnessAssisted()
 ```
 
-Marker intrinsic recognised by the compiler to start a Mode-3 witness-assisted Groth16 verifier preamble in a stateful contract. Has no Go runtime effect. [bn254.go](bn254.go).
+**Refused by the compiler** (GK-BUG-006): this raw witness-assisted Groth16 verifier never sees the public inputs, so it accepts an honest proof of any statement the spender picks. Use `AssertGroth16WitnessAssistedWithMSM`. Has no Go runtime effect. [bn254.go](bn254.go).
 
 #### `AssertGroth16WitnessAssistedWithMSM`
 
@@ -668,7 +674,7 @@ Marker intrinsic recognised by the compiler to start a Mode-3 witness-assisted G
 func AssertGroth16WitnessAssistedWithMSM()
 ```
 
-Variant of `AssertGroth16WitnessAssisted` that emits the multi-scalar-multiplication backend. [bn254.go](bn254.go).
+Marker intrinsic recognised by the compiler to start a Mode-3 witness-assisted Groth16 verifier preamble that recomputes the public-input multi-scalar multiplication on-chain, binding the proof to the five witness scalars. The method must still fix the statement — with `pinnedPublicInputs` in the vk.json or `Groth16PublicInput(i)` assertions in its body. Has no Go runtime effect. [bn254.go](bn254.go).
 
 #### `Assert`
 
@@ -703,7 +709,7 @@ Build BSV-21 (v2, ID-based) ordinals inscriptions. [sdk_ordinals.go](sdk_ordinal
 type Bigint = int64
 ```
 
-The Rúnar runtime integer type. Backed by `int64` because Go has no operator overloading; the compiler pipeline carries integer values as `*big.Int` internally so any literal of any size compiles correctly. For values >= 2^63 in Go-mock tests, use [`BigintBig`](#bigintbig). [runar.go](runar.go).
+The Rúnar runtime integer type. Backed by `int64` because Go has no operator overloading: a `*big.Int` alias would take `+` and `<` away from contract source, and would silently turn `==` into pointer identity. Rúnar's `bigint` itself is arbitrary precision, as is the emitted Script — so for values that can exceed 2^63, in contract source as well as in Go-mock tests, use [`BigintBig`](#bigintbig) and the [operator helpers](#bigintbigadd--sub--mul--mod--div--less--lesseq--greater--greatereq--equal--notequal). Both type names lower to the same `bigint` primitive and emit the same Script. Nothing in this package narrows into `Bigint` silently: `Pow`, `MulDiv`, `PercentOf`, `Sqrt`, `Bin2Num`, `Num2Bin` and `Bn254FieldNegP` panic rather than truncate. [runar.go](runar.go).
 
 #### `BigintBig`
 
@@ -711,7 +717,7 @@ The Rúnar runtime integer type. Backed by `int64` because Go has no operator ov
 type BigintBig = *big.Int
 ```
 
-Arbitrary-precision integer for Go-mock tests that consume gnark-generated fixtures. Pair with the `*Big`-suffixed BN254 helpers. [runar.go](runar.go).
+Arbitrary-precision integer. Use it for any value that can exceed `int64` — 256-bit secp256k1 coordinates (`EcPointX`, `EcPointY`, `EcMakePoint`), NIST P-256/P-384 scalars, BN254 field elements, gnark-generated Groth16 fixtures. It is a contract-source type, not only a test type: the `.runar.go` parsers map `runar.BigintBig` to the same `bigint` primitive as `runar.Bigint`, so the emitted Script is unchanged. Pair with the operator helpers below and with the `*Big`-suffixed BN254 helpers. [runar.go](runar.go).
 
 #### `BigintBigAdd` / `Sub` / `Mul` / `Mod` / `Div` / `Less` / `LessEq` / `Greater` / `GreaterEq` / `Equal` / `NotEqual`
 
@@ -729,7 +735,7 @@ func Bin2Num(data ByteString) int64
 func Bin2NumBig(data ByteString) *big.Int
 ```
 
-Decode a Bitcoin Script little-endian sign-magnitude byte string into an integer. Inverse of `Num2Bin`. The non-`Big` variant truncates out-of-range values to the low 64 bits. [runar.go](runar.go).
+Decode a Bitcoin Script little-endian sign-magnitude byte string into an integer. Inverse of `Num2Bin`. The non-`Big` variant **panics** on a value outside `int64` rather than returning its low 64 bits; the boundary is the decoded VALUE, not the push width, so a 16-byte push of `1000` decodes fine. [runar.go](runar.go).
 
 #### `Blake3Compress` / `Blake3Hash`
 
@@ -881,6 +887,16 @@ func CompileCheck(contractFile string) error
 
 Run the Rúnar frontend (parse → validate → typecheck) on a contract source file. Auto-dispatches on extension across all nine `.runar.{ts,sol,move,go,rs,py,zig,rb,java}` formats. Returns `error` on any frontend failure with a colon-joined list of issues. [compile_check.go](compile_check.go).
 
+`CompileCheck` has no vk.json. A method that calls `AssertGroth16WitnessAssistedWithMSM` and binds its statement only through `pinnedPublicInputs` in the vk.json is therefore refused here ("does not bind the proved statement"), even though the compiler accepts it with `--groth16-wa-vk` / `CompileOptions.Groth16WAVKey`. Check such a contract with `CompileCheckWithGroth16VK`.
+
+#### `CompileCheckWithGroth16VK`
+
+```go
+func CompileCheckWithGroth16VK(contractFile, vkPath string) error
+```
+
+`CompileCheck` with the SP1-format Groth16 vk.json the contract will be compiled with. The vk.json is loaded and validated the same way `--groth16-wa-vk` loads it (an unreadable or malformed file is an error), and its `pinnedPublicInputs` count as binding the statement of every `AssertGroth16WitnessAssistedWithMSM` method. A vk.json that pins no slot binds nothing, so a method that also binds nothing in its body is still refused. [compile_check.go](compile_check.go).
+
 #### `ComputeNewState` / `ComputeNewStateAndDataOutputs`
 
 ```go
@@ -949,10 +965,10 @@ Returns data outputs recorded by `AddDataOutput` during the last test invocation
 #### `DecodePushData`
 
 ```go
-func DecodePushData(hex string, offset int) (string, int)
+func DecodePushData(hex string, offset int) (string, int, error)
 ```
 
-Decode the push-data element at the given hex offset. Returns the pushed bytes (hex) and the total hex chars consumed. [sdk_state.go](sdk_state.go).
+Decode the push-data element at the given hex offset. Returns the pushed bytes (hex) and the total hex chars consumed. Fails closed (C2): a truncated payload, a truncated `OP_PUSHDATA{1,2,4}` length prefix, or a byte that is not a push opcode returns an error rather than a short/empty value. [sdk_state.go](sdk_state.go).
 
 #### `DecodeScriptInt`
 
@@ -976,7 +992,7 @@ type DeployOptions struct {
 #### `DeployWithWalletOptions` / `DeployWithWalletResult`
 
 ```go
-type DeployWithWalletOptions struct { Satoshis int64; Description, Basket string; Tags []string }
+type DeployWithWalletOptions struct { Satoshis int64; Description, Basket string; Tags []string; AcknowledgeUnsound []string }
 type DeployWithWalletResult struct { Txid, RawTx string }
 ```
 
@@ -985,10 +1001,10 @@ type DeployWithWalletResult struct { Txid, RawTx string }
 #### `DeserializeState`
 
 ```go
-func DeserializeState(fields []StateField, scriptHex string) map[string]interface{}
+func DeserializeState(fields []StateField, scriptHex string) (map[string]interface{}, error)
 ```
 
-Decode state values from a hex-encoded data section (the bytes after `OP_RETURN`). [sdk_state.go](sdk_state.go).
+Decode state values from a hex-encoded data section (the bytes after `OP_RETURN`). Fails closed (C2): the blob must describe EXACTLY the artifact's `StateFields` — a field running past the end, or any byte left over after the last field, is an error, never a default value. [sdk_state.go](sdk_state.go).
 
 #### `Divmod` / `Gcd` / `GcdBig` / `Log2` / `Log2Big`
 
@@ -1065,7 +1081,7 @@ Walk an on-chain locking script using `artifact.ConstructorSlots` and decode eac
 #### `ExtractStateFromScript`
 
 ```go
-func ExtractStateFromScript(artifact *RunarArtifact, scriptHex string) map[string]interface{}
+func ExtractStateFromScript(artifact *RunarArtifact, scriptHex string) (map[string]interface{}, error)
 ```
 
 Read state from a full locking script hex. Returns `nil` if the artifact has no state fields or no recognizable state section. [sdk_state.go](sdk_state.go).
@@ -1096,6 +1112,8 @@ Reconnect to an existing deployed contract by fetching its deployment transactio
 func FromUtxo(artifact *RunarArtifact, utxo UTXO) *RunarContract
 ```
 
+Returns `nil` when the artifact declares state fields and the UTXO script's state section does not decode exactly as those fields describe (C2) — check for it.
+
 Synchronous equivalent of `FromTxId` when the UTXO data is already in hand (e.g. from an overlay service). Does not call the provider. [sdk_contract.go](sdk_contract.go).
 
 #### `GenerateGo`
@@ -1110,7 +1128,7 @@ Produce a typed Go wrapper source file for the given artifact. See [Section 10](
 
 ```go
 type GorillaPoolProvider struct { Network string; /* unexported */ }
-func NewGorillaPoolProvider(network string) *GorillaPoolProvider
+func NewGorillaPoolProvider(network string) (*GorillaPoolProvider, error)
 
 func (p *GorillaPoolProvider) GetInscriptionsByAddress(address string) ([]InscriptionInfo, error)
 func (p *GorillaPoolProvider) GetInscription(inscriptionId string) (*InscriptionDetail, error)
@@ -1151,7 +1169,7 @@ func (g *Groth16WAContract) CurrentUTXO() *UTXO
 func (g *Groth16WAContract) SetCurrentUTXO(u *UTXO)
 func (g *Groth16WAContract) LockingScript() string
 func (g *Groth16WAContract) Connect(provider Provider, signer Signer)
-func (g *Groth16WAContract) Deploy(provider Provider, signer Signer, opts DeployOptions) (string, *TransactionData, error)
+func (g *Groth16WAContract) Deploy(provider Provider, signer Signer, ownerPubKeyHex string, opts DeployOptions) (string, *TransactionData, error)
 func (g *Groth16WAContract) CallWithWitness(
 	provider Provider, signer Signer,
 	w *bn254witness.Witness,
@@ -1159,7 +1177,7 @@ func (g *Groth16WAContract) CallWithWitness(
 ) (string, *TransactionData, error)
 ```
 
-Wrapper for artifacts produced by the `runarc groth16-wa` compiler backend. The verifying key is baked into the locking script at compile time, so deploy is just "send funds to this script", and spend takes a raw witness bundle (`*bn254witness.Witness`) instead of an ABI-encoded arg list. **Panics** if constructed with a nil artifact or one that lacks `Groth16WA` metadata. [sdk_groth16.go](sdk_groth16.go).
+Wrapper for artifacts produced by the `runarc groth16-wa` compiler backend. The verifying key is baked into the locking script at compile time; the owner public key is spliced in at `Deploy` (required — an empty or invalid key, or an artifact compiled without the owner slot, is an error). Spend takes a raw witness bundle (`*bn254witness.Witness`) instead of an ABI-encoded arg list, and `CallWithWitness` appends the signer's signature over the spend: the script opens with `<ownerPubKey> OP_CHECKSIGVERIFY`, so the signer must hold the owner key, and an observed witness cannot be replayed into another transaction. **Panics** if constructed with a nil artifact or one that lacks `Groth16WA` metadata. [sdk_groth16.go](sdk_groth16.go).
 
 #### `Groth16WAMeta`
 
@@ -1234,6 +1252,8 @@ Determine whether an on-chain script was produced from the given artifact (regar
 #### `MerkleRootHash256` / `MerkleRootSha256` / `MerkleRootPoseidon2KB` / `MerkleRootPoseidon2KBv`
 
 Merkle-root computation helpers — the SHA-256 forms accept a leaf, proof, index, and depth; the Poseidon2 KB forms work over 8-element field state. [runar.go](runar.go).
+
+`MerkleRootPoseidon2KBv` returns `*big.Int` (`runar.BigintBig`), not `runar.Bigint`. The `merkleRootPoseidon2KB` builtin leaves the base-2^32 packing of all eight KoalaBear root limbs on the stack (up to 256 bits), which `int64` cannot hold. Contracts in the `.runar.go` DSL must therefore type the field they compare against as `runar.BigintBig` and compare with `runar.BigintBigEqual` — this maps to the same `===` and emits identical Script. See `integration/go/contracts/BasefoldVerifier.runar.go`.
 
 #### `Min` / `Max` / `Within` / `Abs` / `AbsBig` / `Sign`
 
@@ -1341,11 +1361,10 @@ type Point = ByteString
 
 ```go
 type PreparedCall struct {
-	Sighash     string  // 64-char hex; BIP-143 hash external signers sign
-	Preimage    string  // hex; full BIP-143 preimage
-	OpPushTxSig string  // hex; OP_PUSH_TX DER sig (empty if not needed)
-	TxHex       string  // hex; built TX
-	SigIndices  []int   // user-visible arg positions awaiting external Sig values
+	Sighash    string  // 64-char hex; BIP-143 hash external signers sign
+	Preimage   string  // hex; full BIP-143 preimage
+	TxHex      string  // hex; built TX
+	SigIndices []int   // user-visible arg positions awaiting external Sig values
 	// ... unexported fields consumed by FinalizeCall
 }
 ```
@@ -1432,7 +1451,7 @@ type RunarContract struct {
 func NewRunarContract(artifact *RunarArtifact, constructorArgs []interface{}) *RunarContract
 
 func (c *RunarContract) Connect(provider Provider, signer Signer)
-func (c *RunarContract) WithInscription(inscription *Inscription) *RunarContract
+func (c *RunarContract) WithInscription(inscription *Inscription) (*RunarContract, error)
 func (c *RunarContract) GetInscription() *Inscription
 
 func (c *RunarContract) Deploy(provider Provider, signer Signer, options DeployOptions) (string, *TransactionData, error)
@@ -1583,6 +1602,8 @@ func (tw *TokenWallet) Merge() (string, error)
 
 Convenience wrapper for fungible-token contracts that have a `transfer(sig, to)` method and a `balance` / `supply` / `amount` state field. [sdk_token_wallet.go](sdk_token_wallet.go).
 
+> **Deprecated and unsafe (N-239):** `Transfer` and `Merge` drive a `transfer(sig, to: Addr)` / `merge(sig, otherSupply, otherHolder)` ABI that cannot be made sound. `merge` cannot authenticate its companion input, so a holder can call it on one input with a made-up `otherSupply` (supply inflation); `transfer` cannot re-key the `PubKey` holder from an `Addr`, so the token does not move to the recipient. Each warns once at runtime on first use. They are kept, not removed. For a real token use the token-ft example (`FungibleTokenExample`, `examples/go/token-ft/`); `examples/ts/token-wallet-naive-INSECURE/` is the documented counter-example these methods target.
+
 #### `ToBool`
 
 ```go
@@ -1624,7 +1645,7 @@ type WalletProviderOptions struct {
 	Signer        Signer
 	Basket        string
 	FundingTag    string  // default "funding"
-	ArcUrl        string  // default "https://arc.gorillapool.io"
+	ArcUrl        string  // optional ARC endpoint; default: BSV Broadcaster for Network
 	OverlayUrl    string
 	OverlayTopics []string
 	Network       string  // default "mainnet"
@@ -1636,7 +1657,7 @@ func NewWalletProvider(opts WalletProviderOptions) *WalletProvider
 func (p *WalletProvider) EnsureFunding(minSatoshis int64) error
 ```
 
-Plus the standard `Provider` interface methods. Broadcasts via ARC; reads UTXOs from the wallet's basket; resolves transactions via the optional overlay service or local cache. `EnsureFunding` creates a funding UTXO via `CreateAction` if the wallet doesn't already hold enough. [sdk_wallet.go](sdk_wallet.go).
+Plus the standard `Provider` interface methods. Broadcasts via BSV Broadcaster (`POST /tx`, endpoint chosen by `Network`), or via ARC when `ArcUrl` is set; reads UTXOs from the wallet's basket; resolves transactions via the optional overlay service or local cache. `EnsureFunding` creates a funding UTXO via `CreateAction` if the wallet doesn't already hold enough. [sdk_wallet.go](sdk_wallet.go).
 
 #### `WalletSigner` / `WalletSignerOptions`
 
@@ -1656,7 +1677,7 @@ func NewWalletSigner(opts WalletSignerOptions) *WalletSigner
 
 ```go
 type WhatsOnChainProvider struct { Network string; /* unexported */ }
-func NewWhatsOnChainProvider(network string) *WhatsOnChainProvider
+func NewWhatsOnChainProvider(network string) (*WhatsOnChainProvider, error)
 ```
 
 Plus the standard `Provider` interface methods. [sdk_woc_provider.go](sdk_woc_provider.go).
@@ -1736,7 +1757,7 @@ A: `NewLocalSigner` derives an `AddressString` with `mainnet=true`. If you need 
 
 **Q: `WhatsOnChainProvider.GetUtxos` returns UTXOs with empty `Script`.**
 
-A: Documented limitation — WoC's `/address/{addr}/unspent` endpoint does not include locking scripts. Fetch the parent transaction with `GetTransaction(utxo.Txid)` if you need the script.
+A: No longer: WoC's `/address/{addr}/unspent` endpoint has no locking scripts, so since F-040 `GetUtxos` reads each script from the verified `/tx/{txid}/hex` and returns an error if it cannot. `GetContractUtxo` still returns an empty `Script`.
 
 **Q: I want to use the SDK in async / concurrent code.**
 
@@ -1763,13 +1784,21 @@ The `MockSignerImpl` name (rather than `MockSigner` as in the other SDKs) is pre
 ## 17. Links
 
 - Project root: <https://github.com/icellan/runar>
-- Rúnar language playground: <https://runar.build>
+- Rúnar language playground: <https://runar.build> (hosted; not in this git tree)
 - Language specification: [`spec/`](../../spec)
 - Go compiler source: [`compilers/go/`](../../compilers/go)
 - Go example contracts: [`examples/go/`](../../examples/go)
 - Go integration tests (regtest): [`integration/go/`](../../integration/go)
 - Cross-SDK output conformance suite: [`conformance/sdk-output/`](../../conformance/sdk-output)
 - Sister SDKs: [`packages/runar-sdk/`](../runar-sdk) (TypeScript), [`packages/runar-rs/`](../runar-rs) (Rust), [`packages/runar-py/`](../runar-py) (Python), [`packages/runar-zig/`](../runar-zig) (Zig), [`packages/runar-rb/`](../runar-rb) (Ruby), [`packages/runar-java/`](../runar-java) (Java).
+
+> **Hosted, not in this repository.** `runar.build` and `runar.run` are sites
+> operated outside this git tree — no source for either is checked in, so their
+> behaviour cannot be verified against this repository and does not move with it.
+> The webapp under `examples/end2end-example/webapp/` is a DIFFERENT thing: a
+> PriceBet demo whose playground pane compiles a pasted snippet to script hex and
+> ASM. It has no gallery, no share links, no source-map view and no debugger.
+> (R-228)
 
 ---
 
@@ -1827,3 +1856,38 @@ to `76a914 <20 zero bytes> 88ac` — a hash nobody holds. The SDK signed with th
 real key, so `OP_EQUALVERIFY` on `hash160(pubkey)` failed: those deploys and
 calls were **unspendable**, and the always-ack provider reported success. They
 now use `BuildP2PKHScript(addr)` and pass under full script validation.
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`sdk_envelope.go`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `CanonicalJSON(value any) (string, error)` |
+| envelope shape | `type SignedEnvelope struct` |
+| sign | `SignEnvelope(opts SignEnvelopeOpts) (SignedEnvelope, error)` |
+| verify | `VerifyEnvelope(opts VerifyEnvelopeOpts) VerifyEnvelopeResult` |
+
+`encoding/json` is NOT interchangeable with `CanonicalJSON` here: Go's marshaller
+sorts map keys but not struct fields, and escapes differently.

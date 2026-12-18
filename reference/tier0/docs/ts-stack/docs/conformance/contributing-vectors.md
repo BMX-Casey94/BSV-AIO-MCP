@@ -4,7 +4,7 @@ title: 'Contributing Vectors'
 kind: conformance
 version: '1.0.0'
 last_updated: '2026-05-14'
-last_verified: '2026-07-27'
+last_verified: '2026-08-26'
 review_cadence_days: 30
 status: stable
 tags: [conformance, contributing, vectors]
@@ -84,7 +84,7 @@ conformance/vectors/
   broadcast/*.json
   messaging/{authsocket,brc31/,message-box-http}.json
   overlay/{lookup,submit,topic-management}.json
-  payments/{brc121,brc29-payment-protocol}.json
+  payments/{brc118,brc121,brc29-payment-protocol}.json
   regressions/ (12 files — special format with regression.issue metadata)
   sdk/compat/bsm.json
   sdk/crypto/ (8 files: aes, ecdsa, ecies, hash160, hmac, ripemd160, sha256, signature)

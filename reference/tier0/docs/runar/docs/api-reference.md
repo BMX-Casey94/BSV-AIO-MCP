@@ -2,6 +2,14 @@
 
 This document covers the Rúnar CLI commands and the SDK classes for deploying, calling, and managing smart contracts programmatically.
 
+> **Opcode policy.** Scripts produced by `runar compile` and broadcast by
+> `runar deploy` target the Chronicle opcode policy (SV Node v1.2.0), which
+> activated on BSV mainnet at block **943,816** on 7 April 2026. Stateful
+> contracts always contain `OP_2MUL`; EC, NIST P-256/P-384 and Merkle
+> primitives also emit `OP_2DIV` and `OP_RSHIFTNUM`. This affects which nodes
+> and which validation libraries can evaluate the output — see
+> [Chronicle Opcode Policy](./chronicle-opcode-policy.md).
+
 ---
 
 ## CLI Commands
@@ -146,6 +154,98 @@ runar compile contracts/*.runar.ts && runar codegen artifacts/*.json -o src/gene
 Each artifact produces a `<ContractName>Contract.ts` file in the output directory.
 
 ---
+
+### `runar debug`
+
+Interactive step-through Bitcoin Script debugger. Runs the compiled script one opcode at a time against the `ScriptVM`, mapping each step back to the source line through the artifact's `sourceMap` — so the artifact must have been compiled with source-map emission for the mapping to be available.
+
+```bash
+runar debug <artifact> [options]
+```
+
+**Arguments:**
+
+| Argument | Description |
+|----------|-------------|
+| `<artifact>` | Path to a compiled artifact JSON (with `sourceMap`) |
+
+**Options:**
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `-m, --method <name>` | — | Public method to invoke |
+| `-a, --args <json>` | — | Method arguments as a JSON object |
+| `-u, --unlock <hex>` | — | Raw unlocking script hex (alternative to `--method`) |
+| `-b, --break <loc>` | — | Initial breakpoint (opcode number, or `file:line`) |
+
+**Examples:**
+
+```bash
+runar debug build/P2PKH.json --method unlock --args '{"sig":"30...","pubKey":"02..."}'
+
+# Break at a source line, then step
+runar debug build/Counter.json --method increment --break Counter.runar.ts:14
+```
+
+### `runar analyze`
+
+Analyze compiled Bitcoin Script for potential issues. Takes the script rather than the source, so it also works on bytes this compiler did not produce.
+
+```bash
+runar analyze <input> [options]
+```
+
+**Arguments:**
+
+| Argument | Description |
+|----------|-------------|
+| `<input>` | Hex script, a `.hex` file, or an artifact JSON |
+
+**Options:**
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--json` | off | Output findings as JSON |
+| `--verbose` | off | Include detailed path analysis |
+| `--severity <level>` | `info` | Minimum severity to report (`error`, `warning`, `info`) |
+
+**Examples:**
+
+```bash
+runar analyze build/P2PKH.json
+runar analyze script.hex --severity warning
+runar analyze 76a914...88ac --json
+```
+
+### `runar decompile`
+
+Recover Rúnar TypeScript source from a Bitcoin Script byte stream. See `packages/decompiler/README.md` for the recovery strategy and its limits.
+
+```bash
+runar decompile <input> [options]
+```
+
+**Arguments:**
+
+| Argument | Description |
+|----------|-------------|
+| `<input>` | Hex script, a `.hex` file, an artifact JSON, or `-` for stdin |
+
+**Options:**
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `-o, --out-file <path>` | stdout | Write recovered source to a file |
+| `-q, --quiet` | off | Suppress the round-trip status message on stderr |
+| `--raw` | off | Force the `raw_script` path: skip templates and wrap the entire input in an `asm({...})` call. Honest output for arbitrary byte streams, and a byte-identical round-trip. |
+
+**Examples:**
+
+```bash
+runar decompile build/P2PKH.json
+cat script.hex | runar decompile - --quiet
+runar decompile stas-faucet.hex --raw -o Recovered.runar.ts
+```
 
 ## SDK Classes
 
@@ -448,7 +548,7 @@ The constructor takes three parameters: the public key hex, the BSV address, and
 
 ### WalletSigner
 
-Delegates signing to a BRC-100 compatible wallet via `@bsv/sdk`'s `WalletClient`. Computes BIP-143 sighash locally, then sends the pre-hashed digest to the wallet for ECDSA signing via `hashToDirectlySign`.
+Delegates signing to a BRC-100 compatible wallet: any `@bsv/sdk` `WalletInterface`, such as a `WalletClient` or an in-process wallet. Computes BIP-143 sighash locally, then sends the pre-hashed digest to the wallet for ECDSA signing via `hashToDirectlySign`.
 
 ```typescript
 import { WalletSigner } from 'runar-sdk';
@@ -456,7 +556,7 @@ import { WalletSigner } from 'runar-sdk';
 const signer = new WalletSigner({
   protocolID: [2, 'my app'],  // BRC-100 protocol ID tuple
   keyID: '1',                 // Key derivation ID
-  wallet: existingClient,     // Optional pre-existing WalletClient
+  wallet: existingWallet,     // Optional: any WalletInterface
 });
 ```
 
@@ -464,7 +564,7 @@ const signer = new WalletSigner({
 |--------|------|-------------|
 | `protocolID` | `[SecurityLevel, string]` | BRC-100 protocol ID (required) |
 | `keyID` | `string` | Key derivation ID (required) |
-| `wallet` | `WalletClient?` | Pre-existing `WalletClient`. If not provided, a new one is created. |
+| `wallet` | `WalletInterface?` | Any BRC-100 wallet (`WalletClient` or another `WalletInterface`). If not provided, a new `WalletClient` is created. |
 
 ---
 
@@ -539,6 +639,8 @@ Returns `null` for stateless contracts or if no state section is found.
 
 The `TokenWallet` class is a higher-level convenience wrapper for managing fungible token UTXOs.
 
+> **Deprecated and unsafe (N-239):** `transfer` and `merge` drive a `transfer(sig, to: Addr)` / `merge(sig, otherSupply, otherHolder)` ABI that cannot be made sound. `merge` cannot authenticate its companion input, so a holder can call it on one input with a made-up `otherSupply` (supply inflation); `transfer` cannot re-key the `PubKey` holder from an `Addr`, so the token does not move to the recipient. Each warns once at runtime on first use, in every SDK that ships them (TS, Go, Rust, Python, Ruby; the Zig and Java `TokenWallet` deliberately ship neither). They are kept, not removed. For a real token use the token-ft example (`FungibleTokenExample`, `examples/ts/token-ft/`); `examples/ts/token-wallet-naive-INSECURE/` is the documented counter-example these methods target.
+
 ```typescript
 import { TokenWallet } from 'runar-sdk';
 
@@ -565,9 +667,13 @@ const txid: string = await wallet.transfer('mxyz...', 1000n);
 
 Finds a UTXO with sufficient balance and calls its `transfer` public method.
 
+**Deprecated and unsafe (N-239)** — see the note above.
+
 ### `merge()`
 
 Merge multiple token UTXOs into a single UTXO (assumes the contract has a `merge` method).
+
+**Deprecated and unsafe (N-239)** — see the note above.
 
 ```typescript
 const txid: string = await wallet.merge();
@@ -849,8 +955,8 @@ const auction = new AuctionContract(artifact, {
 auction.connect(provider, signer);
 await auction.deploy({ satoshis: 10000 });
 
-// State-mutating call
-await auction.bid(bidderPubKey, 5000n, { satoshis: 10000 });
+// State-mutating call — the new UTXO holds the prior pot plus the bid
+await auction.bid(bidderPubKey, 5000n, { satoshis: 15000 });
 
 // Terminal call — sends funds to an address
 await auction.close([{ address: winnerAddress, satoshis: 9000 }]);

@@ -59,4 +59,28 @@ backend/
 
 ## License
 
-[Open BSV License](./LICENSE.txt)
+[Apache License 2.0](LICENSE)
+
+## Lookup compatibility and verification
+
+The lookup service accepts SDK pagination controls (`limit` up to 200, `offset` up to 1,000,000) separately from advertisement selectors. Results remain active-only and sort by outpoint for stable paging. Selectors are `uhrpUrl`, `hostIdentityKey`, `expiryTime`, or `outpoint`; database operators and unsupported fields are rejected. Legacy queries without pagination remain supported with a bounded default page.
+
+Run `npm ci --ignore-scripts` at the root and in `backend`, then `npm --prefix backend test`, `npm --prefix backend run lint`, and both dependency audits. Node 22/24 CI verifies real SDK signed-token admission, expiry rejection, paginated/legacy lookup compatibility, and malformed query rejection. Backend SDK/Overlay/MongoDB versions are pinned to a compatible published set; CARS builds the production Linux image on the cluster.
+
+The backend pins the published Overlay 2.6.2 patch so unconfirmed SQL output
+heights are represented as absent metadata without changing stored state or
+strict transaction validation. No database migration is required. CARS generates
+the surrounding server runtime independently; release acceptance must record
+its installed versions and verify live paginated discovery and fresh unconfirmed
+advertisements. Source tests alone do not establish a deployed CARS runtime.
+
+Backend 0.1.3 pins SDK 2.8.10 to verify normal WhatsOnChain block headers with
+their full metadata. SDK 2.8.8 rejected valid headers containing more than 16
+own fields before checking the Merkle root; the corrected finite limit is 64,
+matching the existing header-list bound. Merkle-root equality, response limits
+and accessor/symbol/prototype rejection remain enforced. Overlay 2.6.2 is
+unchanged; no database, token, proof or API migration is needed. Release through
+normal CARS only after the SDK's protected publication and registry integrity
+verification. Validate the installed generated runtime, two distinct Ready
+endpoints, endpoint withdrawal and real existing-transaction admission before
+accepting the complete restoration.

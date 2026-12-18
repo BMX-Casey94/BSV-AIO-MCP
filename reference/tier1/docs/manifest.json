@@ -1,37 +1,225 @@
 {
-  "generated": "2026-08-29",
-  "count": 26,
+  "generated": "2026-12-18",
+  "count": 74,
   "files": {
-    "arcade/docs/100tps-propagation-results.md": {
-      "sha256": "1689b1fa47b8aa26c62a0017efe6da11452969b5df4f5d13cae617ab78502952",
+    "1sat-sdk/docs/architecture/spv-store-query-mapping.md": {
+      "sha256": "ec538cbab0a7aeb85b931d6142cc0a5967fab008e19577b216e6593992d57dec",
       "example": false
     },
-    "arcade/docs/getting-started.md": {
-      "sha256": "bb1d24d70261879f6670091b8fe3529644f19426e13993ee025dfe4cedcc75fd",
+    "1sat-sdk/docs/architecture/storage-parity-contract.md": {
+      "sha256": "81cbb8690678b5b9f3afe7cddeadd5d63355ce7559c1892ecdb8e9a42b23025b",
       "example": false
     },
-    "arcade/docs/observability.md": {
-      "sha256": "333fc3179fc4c05a2eb2672bd7229ed565597e698b47cff312f42f2bfe7923ec",
+    "1sat-sdk/docs/archive/2026-03-02-map-templates-migration.md": {
+      "sha256": "d3c7742db095177bbd9e6d37e84b8aaba92c4e2b38d928324a986f86def76611",
       "example": false
     },
-    "arcade/docs/overview.md": {
-      "sha256": "bdf2cd1796a6f9294f09388a33ac6f8612c819b2201601f4e106d9ca24f15bda",
+    "1sat-sdk/docs/archive/2026-03-11-wpm-messagebox.md": {
+      "sha256": "8f75ce74bee261affa80aaad829c6ccac26c1d45a7bf1c8f60b1b9805cba3195",
       "example": false
     },
-    "arcade/docs/production-kafka.md": {
-      "sha256": "2df65ce62df2d8124848520037b1002ec0a5c9270d4ebf15ee77b12be06a98c4",
+    "1sat-sdk/docs/archive/2026-04-21-action-lifecycle-audit.md": {
+      "sha256": "2e4d26769dd552794a182897d7570cb9c691e2d71ecd2773617a683aefc71b04",
       "example": false
     },
-    "arcade/docs/sse.md": {
-      "sha256": "a59769622480ea7a67b2b59f44725393c9a8913c3f487d2da7f136cc768df9c7",
+    "1sat-sdk/docs/archive/2026-04-21-entity-surface-audit.md": {
+      "sha256": "c3412da5645bd472a98b3904960cb4b69f3e24df115443b53bbb04fa41051df0",
       "example": false
     },
-    "arcade/docs/teranode-error-surfacing.md": {
-      "sha256": "0f01c33352b178f03027d36009dfc0afaeccdd0542d2f70ce0c978129fc2dd39",
+    "1sat-sdk/docs/archive/2026-04-21-orphan-outputtagmaps-analysis.md": {
+      "sha256": "4ef6320813a83dc4019f355fec935ad0692ce8f74eabf6c0523f6c6f06623e81",
       "example": false
     },
-    "arcade/README.md": {
-      "sha256": "df52cf2a79501a440c89235b8a2d16b5bb1396de347b43d657715a9fd4087f2f",
+    "1sat-sdk/docs/archive/2026-04-21-read-path-audit.md": {
+      "sha256": "ce5ec6793c2835f76feb3eb0bdcf0b84c0c3bd06f8df40b2ed1a14e6d16fc672",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/2026-04-21-storage-parity-handoff.md": {
+      "sha256": "f452e979c8703bf313c292c98b3ea6288430fb2a424c283b222d3488dd439529",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/2026-04-21-storage-provider-divergences.md": {
+      "sha256": "7c72e900bc1bb6829f0ae38e6fc88fdd95dbf55a673fd0effce8e569abd22f0a",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/2026-04-22-crit5-bun-sqlite-boolean-probe.md": {
+      "sha256": "d978f3893d88207aa9c7a7003c4e9d7d60f2ce560e4b98c5aea1e75d7df1700e",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/2026-04-22-high6-delete-cascade-audit.md": {
+      "sha256": "37f03eaeb925051e9ffd53eb052beda8a0abbdee70af98d9e5906bf2c1a44798",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/2026-04-22-high9-partial-null-audit.md": {
+      "sha256": "c5e41dd79c05fead7913f81d704dea86db66d6dfcd129840f79faa42d249d1b2",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/CWI_UNIFICATION_PROMPT.md": {
+      "sha256": "ce63d0a5a6953513948ca10028eadc0d1c15b00bfda4b096f4c501678e16096e",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/CWI_UNIFICATION.md": {
+      "sha256": "61814da58ae099243c245f409a4b8931d73485bc04cc5e154c7db53d16b6c77f",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/skill-updates-from-p2-testing.md": {
+      "sha256": "9093320edbb51b4a7127d509895e637b427ac6f7258347045e6b4e6b3739479c",
+      "example": false
+    },
+    "1sat-sdk/docs/archive/skills-actions-mapping.md": {
+      "sha256": "d89d8e062f8c95e8819bcfd97a705f981c13da001360bc86921dd85d6375f85e",
+      "example": false
+    },
+    "1sat-sdk/docs/bigblocks-requests.md": {
+      "sha256": "c7568e9fefd1b2576fb846ffa17114e3a25350d03854eac9376f7ff99b811b5d",
+      "example": false
+    },
+    "1sat-sdk/docs/protocols/bap-url-scheme.md": {
+      "sha256": "ff018e0ed36c641b5477b7534ab8642e27f944963665eb339fc2f22c6e0420d8",
+      "example": false
+    },
+    "1sat-sdk/docs/protocols/opns-paymail-bind.md": {
+      "sha256": "1d3bc50f9db0b9577377054b0cdfe5371d762e6d0eb4711364c3608d175980e6",
+      "example": false
+    },
+    "1sat-sdk/docs/research/indexeddb-alternatives.md": {
+      "sha256": "b53bade95af72a50ae81301bbe3b7afe759b13256e808d3d5343138135f42c9e",
+      "example": false
+    },
+    "1sat-sdk/examples/minimal-wallet/README.md": {
+      "sha256": "7f74a18e30519e31ae0dafb9a6f4534d8009983f71856a1220a94785b2add6a0",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/background.ts": {
+      "sha256": "41302df28621d1195534b9b476821824bcf11248b0832cfb3707b94eea232886",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/content.ts": {
+      "sha256": "8039a88b179815c149b57653501d2c75157aec301247a947dbf8f185ac154d1c",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/inject.ts": {
+      "sha256": "47d91ed0fe7e1a3f2697a4d4649822f57b48a5544c9935771f8a703554b25a29",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/popup-connect.ts": {
+      "sha256": "e7b27072ac7625a9ce653d0c5c743fba729806251e97be8129004d8410337c6e",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/popup-main.ts": {
+      "sha256": "c1e8fda8b125362f5406438af65c4ba35d53c9ed2c0181bf5f79500ece155b25",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/popup-sign.ts": {
+      "sha256": "f6b4ba286775fa5bed2a9789c3ef3599447bca622c21e831121022c9e83aab02",
+      "example": true
+    },
+    "1sat-sdk/examples/minimal-wallet/src/popup.ts": {
+      "sha256": "49debb7a57b1189be85417b25b6ed2154c1c0d4b86165fb97cc5b745a20b8097",
+      "example": true
+    },
+    "1sat-sdk/examples/react/App.tsx": {
+      "sha256": "bef74c3cf8e39f3b5ebf5fa3e17c2369a3327056ceb668d4b35d29b1f1bd2978",
+      "example": true
+    },
+    "1sat-sdk/examples/README.md": {
+      "sha256": "f981729f1da4cfe578c4f9c727be28bff0c1c1580b7f494560b7886e42d59d57",
+      "example": true
+    },
+    "1sat-sdk/examples/verify-docs.ts": {
+      "sha256": "80e862a3951ef439dfe6dc6270389087e85e4b7f6545a469dcef4950ceef403c",
+      "example": true
+    },
+    "1sat-sdk/packages/cli/README.md": {
+      "sha256": "fc71e93b49a53f57d1d41b7deb27a713752f69d6ecd128dc2810b75649a4b037",
+      "example": false
+    },
+    "1sat-sdk/packages/extension/README.md": {
+      "sha256": "56ba9f3d48f98d5b244fc45add669a742566d45f866818bae86889fbad499192",
+      "example": false
+    },
+    "1sat-sdk/packages/vault/README.md": {
+      "sha256": "b7c165de62cc4757331b00a47b426c01d4eaad70bb1df4c0897f0136762df159",
+      "example": false
+    },
+    "1sat-sdk/packages/wallet-desktop/README.md": {
+      "sha256": "9960b660d283c99a4cf5e07f9804615b2c667d3f273e0f5f92cc4f13dcfccc6c",
+      "example": false
+    },
+    "1sat-sdk/packages/wallet-mac/README.md": {
+      "sha256": "3fd0ceaef567722d31f546f4e0d479da744dfd84c3d105ade4b398f9760bd1d3",
+      "example": false
+    },
+    "1sat-sdk/packages/wallet-server/README.md": {
+      "sha256": "f0974e5d71e37135e8f1744d3a8df8e4be062bfccf2e68af50044b176b98a74c",
+      "example": false
+    },
+    "1sat-sdk/README.md": {
+      "sha256": "e758dbde1287df4e33c16a4b84276df8ecfb4b5af0c10b8b4ede4f19c9d65f9a",
+      "example": false
+    },
+    "bitcoin-backup/examples/type42-demo.ts": {
+      "sha256": "fa519b54341eeb3e6d10ea39966d9d0788ea0ffc90706ee8a704f44eee430382",
+      "example": true
+    },
+    "bitcoin-backup/examples/vault-demo.ts": {
+      "sha256": "14386ffbad124d5f1225ca9a4cb0eeda89758a9947f1431f4b49551747d4a8f8",
+      "example": true
+    },
+    "bitcoin-backup/README.md": {
+      "sha256": "9d14d2909cac479c8f21bdd7e3a8b9a8c90363dec0218854c749b510589de81b",
+      "example": false
+    },
+    "broadcaster/docs/100tps-propagation-results.md": {
+      "sha256": "05fc7afe5a4ddbb9f6a7f93e6b245b93d659084b544fb20ba5e94729daba6529",
+      "example": false
+    },
+    "broadcaster/docs/api-keys.md": {
+      "sha256": "719e7e2f58ef1584db543c25d3e2f453422b2c949414d18e8e0b758652b9ca1c",
+      "example": false
+    },
+    "broadcaster/docs/getting-started.md": {
+      "sha256": "b892851463954d97aa3b70d672fdc8fc0d5ef3cf620f2d35904bfff9955f0bcd",
+      "example": false
+    },
+    "broadcaster/docs/merkle-lifecycle-durability.md": {
+      "sha256": "4136ea46e77f58bc55ccaa4a39f69bc566d0e75bef72e63ee0edeb0de68dd0cc",
+      "example": false
+    },
+    "broadcaster/docs/migration-arcade-to-bsv-broadcaster.md": {
+      "sha256": "7ccb473d26701bb161db21ec37e832e1e4625a0f11c6d81c5819c19600a50c85",
+      "example": false
+    },
+    "broadcaster/docs/observability.md": {
+      "sha256": "f5ba53cde2733211b5f6975b2104351d81ac527da7e99a9e67f6b1b27a1e09ab",
+      "example": false
+    },
+    "broadcaster/docs/overview.md": {
+      "sha256": "d2c6b68c0256df184bdc51bc7a3f8039bcc7e54982eb9cf00cc6b6a4b69d0731",
+      "example": false
+    },
+    "broadcaster/docs/production-kafka.md": {
+      "sha256": "28e8727def0137c844885cd82630333df9ca7c16d3d9e4ae0d1b69df7b027bef",
+      "example": false
+    },
+    "broadcaster/docs/propagation-retry-domains.md": {
+      "sha256": "ca87f09b2a379ac93d6230d8847724e5568b89e48d2ac1c0865a98e1b69cf104",
+      "example": false
+    },
+    "broadcaster/docs/sse.md": {
+      "sha256": "4cc16d450bc75cd807bfc4fc1569302fff9286b6f4e9df8dad183e522fd9b50c",
+      "example": false
+    },
+    "broadcaster/docs/sv-nodes.md": {
+      "sha256": "5918628661c31c055c6e09b42f6f40f240299c248af7852318d25fd0ada3c13e",
+      "example": false
+    },
+    "broadcaster/docs/teranode-error-surfacing.md": {
+      "sha256": "70db83c26b14a5809e33fc8946ac8c13725509f989b6f42f4ed2d9382511f68d",
+      "example": false
+    },
+    "broadcaster/README.md": {
+      "sha256": "2f6258524aec160e1d775a08a2247968b5138ef4170bfbc0de934ddb28891aaf",
       "example": false
     },
     "go-p2p/examples/example.go": {
@@ -39,7 +227,7 @@
       "example": true
     },
     "go-p2p/README.md": {
-      "sha256": "7fdcb6fd188c169ef464af901ef2f6f9dfb5e330b91ee64ed7a144c300e336fa",
+      "sha256": "0b4dad121c46e7909885593b0b26e61281272ee1d7ed38269fda7cfc225fa663",
       "example": false
     },
     "merkle-service/docs/api.md": {
@@ -51,11 +239,11 @@
       "example": false
     },
     "merkle-service/docs/deployment.md": {
-      "sha256": "1ea4ff507bd51a1bdd1c911e528a641d257ba1e8498fdfde3c6c348b19bbb934",
+      "sha256": "6d674523f47576dfcd7a40041e9b4e75dc311db50b562f21236b566ae4d40ee2",
       "example": false
     },
     "merkle-service/docs/design.md": {
-      "sha256": "e09727bc178b8d7066039ce659ac86b98becab7c82bfca6b1bd5873f86cb9c7a",
+      "sha256": "9f79e6c94a726458bda39ed36d06cd8b3c9653208f5365b5424e065b2421d471",
       "example": false
     },
     "merkle-service/docs/kafka-throughput-review.md": {
@@ -63,7 +251,11 @@
       "example": false
     },
     "merkle-service/docs/observability.md": {
-      "sha256": "1aec3099f8ed20d667f567c5c6d6df3b3de301b2e700fb6303e980deab333c78",
+      "sha256": "cbd4b84d7b9c0bfec79493d86631a20aed355f34b313ab5aa6833a9525ebf3b2",
+      "example": false
+    },
+    "merkle-service/docs/private-network.md": {
+      "sha256": "af094a9a942747e5c226caca99a0eb7146bbc1cb952a64488494a2b0d49dddff",
       "example": false
     },
     "merkle-service/docs/sarama-to-franz-migration-plan.md": {
@@ -71,11 +263,11 @@
       "example": false
     },
     "merkle-service/docs/sql-backend.md": {
-      "sha256": "7b6a02cd47ae11ad7979bc0c5ade556b6e611572a85c66c73bd90c151d2dfb84",
+      "sha256": "9f0f76dd7e183df2124978d41560b32525526681d07b2272b96d7e43fa8e28fa",
       "example": false
     },
     "merkle-service/README.md": {
-      "sha256": "a86b6318d5aef8f44cd814a2d12eb93a05a1352481871c57375a9213e990fc10",
+      "sha256": "b0cf07b645a8681e324c5e8bf6a2fb029c5c99002f13b9678bf6c259393b3920",
       "example": false
     },
     "message-box-server/README.md": {
@@ -103,7 +295,7 @@
       "example": false
     },
     "uhrp-services/README.md": {
-      "sha256": "5e294067978ba4ab10249c931fd9d769ce8f6800276fabeff8fd588b9546a416",
+      "sha256": "d32b50365467e78dc7013e16a7098f7ef28d13895e460643ccb643ba75094e5b",
       "example": false
     }
   }

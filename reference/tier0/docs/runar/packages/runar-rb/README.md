@@ -443,7 +443,7 @@ prepared.tx_hex          # built transaction with placeholder sigs
 prepared.sig_indices     # arg indices that need external signatures
 ```
 
-The external signer signs `prepared.sighash` (or computes its own preimage from the tx) and produces a DER signature with the sighash flag byte appended.
+`prepared.sighash` is `hash256(preimage)` — `sha256(sha256(preimage))`, the BIP-143 digest `OP_CHECKSIG` verifies against. The external signer ECDSA-signs it **directly**, with no further hashing (`WalletSigner#sign_hash` forwards it to the wallet as `hash_to_sign:`), and produces a DER signature with the sighash flag byte appended. A signer that hashes it once more signs the wrong message and the node rejects the spend; hand it `prepared.preimage` instead if it wants to recompute the digest itself.
 
 `finalize_call(prepared, signatures, provider)` injects the signatures, computes the OP_PUSH_TX prefix if needed, broadcasts the transaction, and updates the tracked UTXO:
 
@@ -457,7 +457,7 @@ txid, tx = contract.finalize_call(prepared, external_signatures, provider)
 
 The `signatures` hash maps user-arg index → hex DER-with-sighash signature.
 
-`Runar::SDK::PreparedCall` is the canonical multi-signer hand-off shape — mirrors the `PreparedCall` types in the Go, Rust, Python, and Java SDKs. Public fields (`sighash`, `preimage`, `op_push_tx_sig`, `tx_hex`, `sig_indices`) are stable across SDKs; the rest are internal to `finalize_call`.
+`Runar::SDK::PreparedCall` is the canonical multi-signer hand-off shape — mirrors the `PreparedCall` types in the Go, Rust, Python, and Java SDKs. Public fields (`sighash`, `preimage`, `tx_hex`, `sig_indices`) are stable across SDKs; the rest are internal to `finalize_call`. There is no `op_push_tx_sig` field: post-BUG-100 the OP_PUSH_TX signature is derived ON-CHAIN, so there is no spender-supplied signature to expose.
 
 #### Sig parameter substitution at a glance
 
@@ -1051,7 +1051,7 @@ provider.get_utxos('1A1zP1eP...')
 provider.broadcast(raw_tx_hex)
 ```
 
-Note: WhatsOnChain does not return locking scripts in UTXO lists, so `get_utxos` returns `Utxo` rows with `script: ''`. Implementation: [`lib/runar/sdk/woc_provider.rb`](lib/runar/sdk/woc_provider.rb). The other six SDKs use the same class name, `WhatsOnChainProvider`; the Ruby file is named `woc_provider.rb` for historical reasons but the public class name matches.
+Note: WhatsOnChain does not return locking scripts in UTXO lists, so `get_utxos` reads each script from the verified `/tx/{txid}/hex` and raises rather than return `script: ''` (F-040). Implementation: [`lib/runar/sdk/woc_provider.rb`](lib/runar/sdk/woc_provider.rb). The other six SDKs use the same class name, `WhatsOnChainProvider`; the Ruby file is named `woc_provider.rb` for historical reasons but the public class name matches.
 
 ### 12.4 `GorillaPoolProvider`
 
@@ -1265,7 +1265,7 @@ Keyword-init struct: `:satoshis`, `:state` (a `Hash`). Used in `CallOptions#outp
 
 #### `Runar::SDK::PreparedCall`
 
-Keyword-init struct returned by `RunarContract#prepare_call`. Public fields: `:sighash`, `:preimage`, `:op_push_tx_sig`, `:tx_hex`, `:sig_indices`. Internal fields (consumed by `finalize_call`): `:method_name`, `:resolved_args`, `:method_selector_hex`, `:is_stateful`, `:is_terminal`, `:needs_op_push_tx`, `:method_needs_change`, `:change_pkh_hex`, `:change_amount`, `:method_needs_new_amount`, `:new_amount`, `:preimage_index`, `:contract_utxo`, `:new_locking_script`, `:new_satoshis`, `:has_multi_output`, `:contract_outputs`, `:code_sep_idx`.
+Keyword-init struct returned by `RunarContract#prepare_call`. Public fields: `:sighash`, `:preimage`, `:tx_hex`, `:sig_indices`. There is no `:op_push_tx_sig` field (post-BUG-100 the OP_PUSH_TX signature is derived on-chain). Internal fields (consumed by `finalize_call`): `:method_name`, `:resolved_args`, `:method_selector_hex`, `:is_stateful`, `:is_terminal`, `:needs_op_push_tx`, `:method_needs_change`, `:change_pkh_hex`, `:change_amount`, `:method_needs_new_amount`, `:new_amount`, `:preimage_index`, `:contract_utxo`, `:new_locking_script`, `:new_satoshis`, `:has_multi_output`, `:contract_outputs`, `:code_sep_idx`.
 
 #### `Runar::SDK::Provider`
 
@@ -1297,7 +1297,7 @@ Runtime contract wrapper. `attr_reader :artifact, :inscription`.
 - `with_inscription(inscription) -> self` — attach a 1Sat ordinals envelope.
 - `connect(provider, signer)` — store provider + signer for later calls.
 - `deploy(provider = nil, signer = nil, options = nil) -> [String, TransactionData]`
-- `deploy_with_wallet(satoshis: 1, description: nil) -> { txid:, output_index: }` — wallet-funded deploy via a connected `WalletProvider`.
+- `deploy_with_wallet(satoshis: 1, description: nil, acknowledge_unsound: []) -> { txid:, output_index: }` — wallet-funded deploy via a connected `WalletProvider`. R-062: `acknowledge_unsound` must name every primitive the artifact's `unsound_primitives` declares, or the deploy is refused before the wallet is asked for coins — the same gate, and the same error, as `deploy`.
 - `call(method_name, args = [], provider = nil, signer = nil, options = nil) -> [String, TransactionData]`
 - `prepare_call(method_name, args = [], provider = nil, signer = nil, options = nil) -> PreparedCall`
 - `finalize_call(prepared, signatures, provider = nil) -> [String, TransactionData]`
@@ -1355,6 +1355,8 @@ Higher-level wrapper for fungible-token contracts (artifacts with a `transfer` p
 
 Implementation: [`lib/runar/sdk/token_wallet.rb`](lib/runar/sdk/token_wallet.rb).
 
+> **Deprecated and unsafe (N-239):** `transfer` and `merge` drive a `transfer(sig, to: Addr)` / `merge(sig, otherSupply, otherHolder)` ABI that cannot be made sound. `merge` cannot authenticate its companion input, so a holder can call it on one input with a made-up `otherSupply` (supply inflation); `transfer` cannot re-key the `PubKey` holder from an `Addr`, so the token does not move to the recipient. Each warns once at runtime on first use. They are kept, not removed. For a real token use the token-ft example (`FungibleTokenExample`, `examples/ruby/token-ft/`); `examples/ts/token-wallet-naive-INSECURE/` is the documented counter-example these methods target.
+
 #### `Runar::SDK::TransactionData` / `Runar::SDK::Transaction`
 
 `Transaction` is an alias for `TransactionData`. Keyword-init struct: `:txid`, `:version`, `:inputs`, `:outputs`, `:locktime`, `:raw`.
@@ -1379,7 +1381,7 @@ Abstract BRC-100 wallet client. Subclasses must implement: `get_public_key(proto
 
 See [Section 7c](#7c-brc-100-wallet-signing) and [Section 12.5](#125-walletprovider).
 
-- `new(wallet:, signer:, basket:, funding_tag: 'funding', arc_url: 'https://arc.gorillapool.io', overlay_url: nil, network: 'mainnet', fee_rate: 100)`
+- `new(wallet:, signer:, basket:, funding_tag: 'funding', arc_url: nil, overlay_url: nil, network: 'mainnet', fee_rate: 100)`. With no `arc_url`, broadcasts to BSV Broadcaster for `network`
 - `cache_tx(txid, raw_hex)` — pre-populate the in-memory tx cache.
 - Standard `Provider` interface.
 
@@ -1653,3 +1655,37 @@ deterministic txid, raw storage, copy-safety) plus an explicit rejection test
 for the non-transaction case. `spec/sdk/terminal_call_spec.rb` injected the
 contract UTXO straight into the contract and never told the provider, so the
 gate had nothing to check; it now registers the outpoint.
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`lib/runar/sdk/envelope.rb`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `Runar::SDK::Envelope.canonical_json(value)` |
+| envelope shape | `SignedEnvelope` (a `Struct`) |
+| sign | `sign_envelope(data:, signer:, pubkey:, ttl_ms:)` |
+| verify | `verify_envelope(envelope:, expected_keys:, clock_skew_ms:)` |
+
+`JSON.generate` is NOT interchangeable with `canonical_json`.

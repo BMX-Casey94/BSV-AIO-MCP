@@ -1,5 +1,7 @@
 # AuthSocket (client-side)
 
+Release candidate `2.1.11`. Refreshes packed Apache-2.0 license, notice, patent and incorporated-material attribution files. No API, wire or data migration is required. Redistributors must retain the included license and notice files.
+
 ## Overview
 
 This package provides a **drop-in client-side solution** for Socket.IO that
@@ -10,6 +12,14 @@ This package provides a **drop-in client-side solution** for Socket.IO that
   [`@bsv/authsocket`](https://github.com/bsv-blockchain/ts-stack/tree/main/packages/messaging/authsocket)
   or any BRC-103-compatible server.
 - Minimal changes compared to normal `socket.io-client` usage.
+
+## Next release candidate
+
+Unpublished 2.1.8 refreshes the UMD browser bundle with the integrated SDK.
+AuthSocket APIs, signed event JSON and the ESM/CommonJS SDK peer range are
+unchanged. The rebuilt UMD bytes differ from published 2.1.7, so distributors
+should adopt the new artifact only after publication and retain its license
+notices. Current wallet release pins are unaffected.
 
 ## Installation
 
@@ -43,7 +53,7 @@ const socket = AuthSocketClient('http://localhost:3000', {
 
 // Standard Socket.IO usage
 socket.on('connect', () => {
-  console.log('Connected to server. Socket ID:', socket.id)
+  console.log('Socket.IO transport connected. Socket ID:', socket.id)
 
   // Emit a sample message
   socket.emit('chatMessage', {
@@ -64,11 +74,30 @@ socket.on('disconnect', () => {
 2. Interact with `.on(...)`, `.emit(...)` as normal.
 3. Behind the scenes, each message is signed with your client wallet key and verified by the server. Inbound messages are also verified.
 
-Authenticated event data preserves arbitrary JSON exactly, including plain
+The standard `connect` event and `connected` property report only the underlying
+Socket.IO transport. They do not assert that the server has completed BRC-103
+authentication. An outbound application `emit` performs the handshake before
+its signed general message is sent; inbound application callbacks run only for
+verified general messages. For local side effects that require a known server,
+configure `expectedServerIdentityKey` and wait for a verified application event,
+not merely `connect`.
+
+Remote endpoints must use `https://` or `wss://`; cleartext is accepted only
+for exact loopback hosts. BRC-103 authenticates messages but does not encrypt
+payloads or Socket.IO metadata, so TLS remains mandatory in production. The
+optional `expectedServerIdentityKey` binds the connection to a known canonical
+BRC-103 server identity. When omitted, the client binds to the identity on the
+first verified application message for that connection. URL-authority and TLS
+verification overrides in `managerOptions` are rejected; use a trusted custom
+CA while retaining certificate verification for private PKI.
+
+Authenticated event data preserves supported JSON exactly, including plain
 numeric-key objects under names such as `data`, `payload`, `transaction`, and
 `tx`. Real `Uint8Array` values are serialized as portable number arrays. Code
 that owns a typed payment or wallet protocol may recover a historical
 numeric-key byte object at that protocol's explicit byte field after receipt.
+Non-JSON values, negative zero, nested `undefined`, accessors, hidden/extra
+properties, sparse arrays, and serialization hooks are rejected before signing.
 
 ### Failure isolation and resource limits
 
@@ -82,6 +111,11 @@ payloads or wallet material.
 The client processes at most 32 authentication messages concurrently by
 default. Set `maxPendingAuthMessages` to a positive safe integer to choose a
 different bound; a server that exceeds it is disconnected.
+
+Authenticated application frames default to a 1 MiB encoded limit. Set
+`maxEventPayloadBytes` to another positive safe integer if needed. Event names
+are bounded and cannot use Socket.IO lifecycle names or the internal `_unknown`
+sentinel. Malformed, oversized, or reserved-name frames are not dispatched.
 
 ### How It Works (Briefly)
 
@@ -114,7 +148,10 @@ different bound; a server that exceeds it is disconnected.
 
 ## License
 
-See [LICENSE.txt](./LICENSE.txt).
+TS Stack first-party material is under the [Apache License 2.0](./LICENSE).
+The UMD bundle incorporates separately licensed SDK material; keep
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and [LICENSES/](./LICENSES/)
+with the bundle.
 
 ## Development and distribution
 
@@ -138,3 +175,10 @@ verifies the packed package with Vite, esbuild, and the UMD artifact and
 enforces the repository's compressed-size budgets. The package uses the Open
 BSV License Version 6; the repository license controls ensure the manifest,
 included license, and packed artifact remain in sync.
+
+## SDK4 hotfix peer requirement
+
+The SDK4 peer alternative starts at `@bsv/sdk ^4.0.1`, which restores numeric
+wallet results and legacy wire compatibility. Existing SDK2/3 alternatives and
+lower bounds remain unchanged. SDK4 users should install the 4.0.1 hotfix; no
+application-wallet wire or data migration is required.

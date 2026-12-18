@@ -2,9 +2,9 @@
 id: infra-uhrp-basic
 title: 'UHRP Server (Basic)'
 kind: infra
-version: '0.1.8'
-last_updated: '2026-07-25'
-last_verified: '2026-07-25'
+version: '0.1.38'
+last_updated: '2026-09-16'
+last_verified: '2026-09-16'
 review_cadence_days: 30
 status: beta
 tags: [uhrp, storage, file-server, development, lightweight]
@@ -14,6 +14,16 @@ tags: [uhrp, storage, file-server, development, lightweight]
 
 > A simple, file-system based UHRP (Universal Host Reference Protocol) host server. Stores files locally on disk and provides HTTP endpoints for UHRP data retrieval and storage.
 
+The 0.1.38 source candidate completes the GHSA-v356-28v3-rj46 remediation
+record with exploit-shaped path and HMAC regression coverage, aligns public
+reads with the same canonical CDN root used by uploads, and denies dot-file and
+directory-index static behavior. Valid Base58 object identifiers, upload HMAC
+inputs, and response envelopes are unchanged.
+
+The 0.1.34 image refreshes its Alpine OpenSSL runtime libraries to 3.5.8-r0
+to remediate CVE-2026-14456. Service APIs, storage formats, CHIRP behavior, and
+deployment configuration are unchanged from 0.1.33.
+
 ## What it does
 
 A lightweight Node.js server with Express that implements UHRP storage and
@@ -21,6 +31,14 @@ metadata endpoints. Files are served publicly from the local object directory.
 The raw `PUT /put` commit is HMAC-authorized; the upload, list, find, and renew
 workflows require BRC-103 identity, and payment policy runs after
 authentication.
+
+The on-chain advertisement authenticates host, hash, location, expiry, and
+size, but not uploader ownership or the service's local object identifier.
+Owner-only management therefore requires a server-signed local metadata
+envelope bound to the exact wallet/BEEF output. Unsigned legacy metadata must
+be re-advertised before it can be listed or renewed as owned; public UHRP reads
+remain available. Arbitrary public objects are served as sandboxed attachments
+with MIME sniffing disabled.
 
 Clients PUT files with authentication, retrieve files via public GET, and query metadata via POST /lookup.
 
@@ -36,7 +54,7 @@ Clients PUT files with authentication, retrieve files via public GET, and query 
 | Type              | Requirement                                                                                         |
 | ----------------- | --------------------------------------------------------------------------------------------------- |
 | Database          | None; filesystem-based storage                                                                      |
-| External services | Wallet Storage (WALLET_STORAGE_URL), ARC (optional for payment transactions)                        |
+| External services | Wallet Storage (WALLET_STORAGE_URL)                                                                 |
 | ts-stack packages | @bsv/sdk, @bsv/auth-express-middleware, @bsv/payment-express-middleware, @bsv/wallet-toolbox-client |
 
 ## HTTP endpoints
@@ -57,26 +75,42 @@ None.
 
 ## Configuration (env vars)
 
-| Variable                   | Required | Description                                                                                   |
-| -------------------------- | -------- | --------------------------------------------------------------------------------------------- |
-| PRICE_PER_GB_MO            | No       | Monthly storage price per GB (e.g., `0.03`)                                                   |
-| HOSTING_DOMAIN             | No       | Public domain for server advertisement (e.g., `localhost:8080` or `https://uhrp.example.com`) |
-| BSV_NETWORK                | No       | Target blockchain network (e.g., `mainnet` or `testnet`)                                      |
-| WALLET_STORAGE_URL         | No       | Wallet storage endpoint for key derivation (e.g., `https://store-us-1.bsvb.tech`)             |
-| SERVER_PRIVATE_KEY         | Yes      | 256-bit hex private key for server identity                                                   |
-| HTTP_PORT                  | No       | Express server port (default: 8080)                                                           |
-| NODE_ENV                   | No       | `development` or `production`                                                                 |
-| UHRP_CORS_MODE             | No       | `public` (default), `allowlist`, or `disabled`                                                |
-| UHRP_CORS_ALLOWED_ORIGINS  | No       | Exact comma-separated origins in allowlist mode                                               |
-| UHRP_CORS_ALLOWED_HEADERS  | No       | Strict comma-separated browser request-header allowlist; omit for additive compatibility      |
-| UHRP_UPLOAD_MAX_BODY_BYTES | No       | Raw `/put` ceiling (default 67108864)                                                         |
-| UHRP_JSON_MAX_BODY_BYTES   | No       | JSON ceiling (default 262144)                                                                 |
-| TRUST_PROXY_HOPS           | No       | Exact trusted proxy hop count, 0 through 10                                                   |
+| Variable                               | Required | Description                                                                                       |
+| -------------------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| PRICE_PER_GB_MO                        | No       | Canonical positive-decimal monthly USD price per GB (e.g., `0.03`, maximum `1000000`)             |
+| HOSTING_DOMAIN                         | No       | Public domain for server advertisement (e.g., `localhost:8080` or `https://uhrp.example.com`)     |
+| BSV_NETWORK                            | No       | `mainnet`, `testnet`, `ttn`, or `teratestnet` (default `mainnet`)                                 |
+| WALLET_STORAGE_URL                     | No       | Wallet storage endpoint for key derivation (e.g., `https://store-us-1.bsvb.tech`)                 |
+| SERVER_PRIVATE_KEY                     | Yes      | 256-bit hex private key for server identity and upload HMAC signing; treat as a high-value secret |
+| HTTP_PORT                              | No       | Express server port (default: 8080)                                                               |
+| NODE_ENV                               | No       | `development` or `production`                                                                     |
+| UHRP_CORS_MODE                         | No       | `public` (default), `allowlist`, or `disabled`                                                    |
+| UHRP_CORS_ALLOWED_ORIGINS              | No       | Exact comma-separated origins in allowlist mode                                                   |
+| UHRP_CORS_ALLOWED_HEADERS              | No       | Strict comma-separated browser request-header allowlist; omit for additive compatibility          |
+| UHRP_UPLOAD_MAX_BODY_BYTES             | No       | Raw `/put` ceiling (default 67108864)                                                             |
+| UHRP_JSON_MAX_BODY_BYTES               | No       | JSON ceiling (default 262144)                                                                     |
+| TRUST_PROXY_HOPS                       | No       | Exact trusted proxy hop count, 0 through 10                                                       |
+| CHIRP_MAX_ACTIVE_SESSIONS              | No       | Host-wide active staging-session ceiling (default 1024)                                           |
+| CHIRP_MAX_ACTIVE_SESSIONS_PER_IDENTITY | No       | Active staging-session ceiling per authenticated identity (default 8)                             |
+| CHIRP_MAX_STAGED_OBJECTS_PER_SESSION   | No       | Per-session staged-object ceiling (default 4096)                                                  |
+| CHIRP_MIN_FREE_BYTES                   | No       | Filesystem headroom reserved before accepting an object (default 1 GiB)                           |
+| CHIRP_GC_MAX_ENTRIES                   | No       | Maximum unreferenced object deletions per GC cycle (default 100000)                               |
+
+The external exchange-rate lookup rejects redirects, has a ten-second absolute
+deadline and a 64 KiB response ceiling, and accepts only a bounded positive
+rate. Transport, payload, or plausibility failure uses the local fallback rate,
+so the rate provider cannot indefinitely stall pricing or force an unboundedly
+low quote.
 
 `PUT /put` validates authorization, expiry, declared size, and any
-`Content-Length` before consuming the body. It streams into a private
-same-filesystem temporary file, hashes incrementally, and uses exclusive
-atomic linking so partial data and overwrites are never published.
+`Content-Length` before consuming the body. Object identifiers are confined to
+flat Base58 names directly beneath the public CDN root, so traversal forms
+cannot escape the object store. It streams into a private same-filesystem
+temporary file, hashes incrementally, and uses exclusive atomic linking so
+partial data and overwrites are never published. CHIRP session allocation and
+object staging are quota-bound before paid commit, same-root commits are
+serialized across sessions, and garbage collection continues in bounded
+batches even above its per-cycle deletion threshold.
 
 See [Public Service Edge Security](service-edge-security.md#uhrp-basic-server)
 for the complete endpoint threat model.
@@ -105,25 +139,35 @@ Files stored in `./public` or configured data directory.
 # Build and start
 npm run build && npm start
 
-# Or as Docker container (lightweight ts-node, no Dockerfile provided)
+# Or build the repository's digest-pinned, multi-stage Node 24 image
+docker build -t uhrp-lite:local .
 docker run -d \
   -e SERVER_PRIVATE_KEY=<256-bit-hex> \
   -e HOSTING_DOMAIN=https://uhrp.example.com \
   -e HTTP_PORT=8080 \
   -v uhrp_data:/app/public \
   -p 8080:8080 \
-  node-uhrp-server:latest
+  uhrp-lite:local
 ```
 
-No docker-compose.yml or nginx.conf provided; filesystem-based, no external database. Direct Express server on configured port.
+The container runs as the unprivileged `node` user and probes `/ready` before
+it is considered healthy. The service remains filesystem-based with no
+external database; mount durable storage at `/app/public`.
 
 ## Migrations
 
-None; stateless server with files stored directly on disk with JSON metadata.
+CHIRP session and lease metadata is stored as atomic JSON beside the
+content-addressed filesystem objects. Legacy UHRP wallet outputs with unsigned
+`customInstructions` remain publicly retrievable when advertised on-chain but
+must be re-advertised to acquire authenticated owner metadata before private
+list, find, or renew operations.
 
 ## Health checks
 
-Implicit health via GET / returning HTTP 200. No explicit health endpoint. Monitor disk space and file directory accessibility.
+- `GET /health` and `GET /healthz` report process liveness.
+- `GET /ready` returns 200 only after wallet-backed authentication and payment
+  middleware initialization completes.
+- Monitor disk space and the mounted object directory separately.
 
 ## Spec conformance
 
@@ -140,7 +184,8 @@ Implicit health via GET / returning HTTP 200. No explicit health endpoint. Monit
 
 ## Common pitfalls
 
-- No cleanup mechanism: files persist until manually deleted; monitor disk usage in production
+- CHIRP garbage collection expires staging sessions and leases and deletes
+  unreferenced objects in bounded batches; legacy UHRP objects remain operator-managed
 - Raw object commit is HMAC-authorized; authenticated upload/renew workflows apply payment middleware
 - Single instance only: no built-in replication or load balancing
 - MIME types auto-detected from file extension; unusual extensions may lack proper type

@@ -1,10 +1,10 @@
-> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-1-about-bitcoin-script/05-transaction-breakdown.md).
+> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-1-about-bitcoin-script/05-transaction-breakdown.md). Agents can also search and read this documentation through its [MCP server](https://hub.bsvblockchain.org/~gitbook/mcp).
 
 # 05 - Transaction Breakdown
 
 Now we will break down the serialised transaction into its various components.
 
-<figure><img src="/files/55Yu2jRf8Y8EGjVAJ1tR" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-c851b1c989a52ffa637966ee23319a705858fcfb%2FTx%20Parameters.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 ### Version <a href="#version" id="version"></a>
 
@@ -16,7 +16,7 @@ This indicates that the transaction follows the version 01 of the transaction ev
 
 As usage increases, it is expected this field will be used to signal a variety of different transaction templates which may each be processed by different subsets of the mining network.
 
-<figure><img src="/files/FHTX3ExO9nrgS7e3wqnJ" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-0c77ec59020a3bbca872a19c246a64ed76249cef%2FTx%20Version%20Number.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 ### Quantity of inputs <a href="#quantity-of-inputs" id="quantity-of-inputs"></a>
 
@@ -24,13 +24,13 @@ As usage increases, it is expected this field will be used to signal a variety o
 
 This indicates that there is just 1 input being spent in this transaction.
 
-<figure><img src="/files/RK9J1PJV6gQyWJCeFjjp" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-bf1ad0373d0ac2a7b850e6c201004d006c6e39bf%2FInput%20Counter.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 This value is a 4-byte integer in Little Endian format. This means that if a transaction has more than 0xFFFFFFFF outputs (approx 4.3 billion) those that are created at index locations outside the range are practically unspendable.
 
 ### The Input <a href="#the-input" id="the-input"></a>
 
-<figure><img src="/files/1jzNgiewPixvZTqn8J7w" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-3d57eaf203b4b6887ca1a589b85a761c779a578d%2FDeconstructed%20Inputs.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 As explained previously, the input itself is broken down into 5 elements as follows:
 
@@ -76,7 +76,7 @@ The nSequence value can be used to generate payment channels which allow non-fin
 
 If the nSequence value is not UINT\_MAX then the transaction cannot be processed until the nLockTime (expressed as either block height or UNIX epoch ) has expired.
 
-<figure><img src="/files/jfEGzdEzEXvYYgY4bB2R" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-c75356af995a46b97984fd1e1d6fe566c0af0d79%2Fnlocktimensequence%20(1).gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 ### Number of Outputs <a href="#number-of-outputs" id="number-of-outputs"></a>
 
@@ -84,7 +84,7 @@ If the nSequence value is not UINT\_MAX then the transaction cannot be processed
 
 This tells us that there are two outputs in this transaction.
 
-<figure><img src="/files/bBzwAJmRF9R6DFLDZEgc" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-89a03e59fca76ded67f28f76245b87cb57b09a85%2FOutput%20Counter.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 This value is a Variable Integer (VarInt) of 1-9 bytes meaning that a transaction can have 1.8 x 10^19 outputs. Remember though, only the first 4.3 billion can be referenced as inputs.
 
@@ -96,7 +96,7 @@ However, if the VarInt is going to be greater than `0xfc` (so the number you’r
 
 ### Output 1 Breakdown <a href="#output-1-breakdown" id="output-1-breakdown"></a>
 
-<figure><img src="/files/FE66ACq3oeb7895DlZPA" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-172dc795b24ffef37a11a064f9b75727e9fca761%2FOutput%20Parameters.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 This is the output in which Satoshi sends Hal Finney his Bitcoin.
 
@@ -139,16 +139,16 @@ This lockScript locks the 1,000,000,000 satoshis contained in this output until 
 This documentation is published with GitBook. GitBook is the documentation platform designed so that both humans and AI agents can read, navigate, and reason over technical content effectively. Learn more at gitbook.com.
 
 ## Querying This Documentation
-If you need additional information that is not directly available in this page, you can query the documentation dynamically by asking a question.
+If you need additional information that is not directly available in this page, you can query the documentation by asking a question.
 
-Perform an HTTP GET request on the current page URL with the `ask` query parameter, and the optional `goal` query parameter:
+Perform an HTTP GET request on the following URL with the `ask` and `goal` query parameters:
 
 ```
-GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-1-about-bitcoin-script/05-transaction-breakdown.md?ask=<question>&goal=<endgoal>
+GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-1-about-bitcoin-script/05-transaction-breakdown.md?ask=<question>&goal=<user_goal>
 ```
 
 `ask` is the immediate question: it should be specific, self-contained, and written in natural language.
-`goal` is optional and describes the broader end goal you are ultimately trying to accomplish on behalf of the user. GitBook uses it to tailor the answer towards what is most useful for that goal.
+`goal` is what the user is ultimately trying to achieve, the reason they need the answer. Sharing it helps GitBook give you a better, more relevant answer. A goal is most helpful when it describes the outcome the user wants rather than restating the question. For example, with `ask=how do I create an API token`, a goal like `automate deployments from our CI pipeline` lets GitBook tailor the answer to that use case.
 
 The response will contain a direct answer to the question and relevant excerpts and sources from the documentation.
 

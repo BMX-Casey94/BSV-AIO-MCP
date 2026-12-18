@@ -4,7 +4,7 @@ title: 'Infrastructure'
 kind: meta
 version: '1.0.0'
 last_updated: '2026-04-30'
-last_verified: '2026-07-27'
+last_verified: '2026-08-26'
 review_cadence_days: 30
 status: stable
 tags: [infrastructure, deployment, reference-implementations, ts-stack]
@@ -25,6 +25,7 @@ Infrastructure components are deployed services — not npm packages, but applic
 | [UHRP Server (Cloud Bucket)](uhrp-server-cloud-bucket.md) | Production UHRP storage via Google Cloud Storage                      | Optional Cloud SQL          | stable | Google Cloud Run                |
 | [Wallet Abstraction Backend (WAB)](wab.md)                | Multi-factor user authentication (SMS, ID verification, OTP)          | SQLite (dev) / MySQL (prod) | stable | Docker / Kubernetes / Cloud Run |
 | [Wallet Infrastructure](wallet-infra.md)                  | JSON-RPC wallet UTXO storage and management                           | MySQL 8.0                   | stable | Docker / Kubernetes             |
+| [WebRTPay Signalling Relay](webrtpay-relay.md)            | WebSocket rendezvous and TURN credentials for direct WebRTC payments  | None (stateless)            | beta   | Docker / Kubernetes             |
 
 ## Decision Matrix: Which Services to Deploy
 

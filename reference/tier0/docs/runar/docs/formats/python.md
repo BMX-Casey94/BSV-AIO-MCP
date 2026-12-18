@@ -106,7 +106,41 @@ Special cases:
 - `verify_wots` maps to `verifyWOTS` (not `verifyWots`)
 - All SLH-DSA variants have explicit mappings (e.g., `verify_slh_dsa_sha2_128s` -> `verifySLHDSA_SHA2_128s`)
 
+### Identifier Collision Rule
+
+The snake_case to camelCase conversion is not injective: two different identifiers may convert to the same Rúnar name (e.g., `tmp` and `tmp_` both become `tmp`). A contract that declares two distinct source spellings that map to one Rúnar name is refused with: `identifier collision: '<a>' and '<b>' both convert to '<name>'; rename one of them`. Single use of one spelling, or one identifier that maps to a different name (`sum_` → `sum`), is fine.
+
 ---
+
+## Compiler Directives
+
+```python
+class Directives(SmartContract):
+    pub_key_hash: Addr
+    deploy_tag: EmbedAlways[ByteString]       # @embedAlways
+
+    @public(sighash="SINGLE|FORKID")         # @sighash
+    def spend_single(self, sig: Sig, pub_key: PubKey):
+        ...
+```
+
+- `EmbedAlways[T]` is a wrapper type like `Readonly[T]`, and the two compose in
+  either order (`EmbedAlways[Readonly[T]]` or `Readonly[EmbedAlways[T]]`).
+- `@public(sighash="FLAGS")` takes exactly one keyword argument, a `str`.
+  Anything else inside `@public(...)` is an error.
+- Both are exported by the `runar` package, so the contract still runs as
+  Python.
+
+The flag list is the same as the `.runar.ts` `@sighash` directive: `|`-separated
+names from `ALL`, `NONE`, `SINGLE`, `FORKID`, `ANYONECANPAY`, exactly one base
+type (`ALL`/`NONE`/`SINGLE`), and `FORKID` is mandatory. Every tier refuses — it
+never ignores — a sighash spelling on a non-public method, two on one method, a
+malformed argument, a bad flag set, and either directive on the wrong kind of
+member. A `@sighash` / `@embedAlways` COMMENT is rejected on this surface
+(the parser does not read comments), with an error naming the spelling above.
+See [Compiler Directives](../language-reference.md#compiler-directives) for what
+the two directives do, and `examples/python/compiler-directives/` for a worked
+port of both (N-093).
 
 ## Type Mappings
 
@@ -164,7 +198,20 @@ for i in range(5):           # i = 0, 1, 2, 3, 4
 
 for i in range(a, b):        # i = a, a+1, ..., b-1
     ...
+
+for i in range(b, a, -1):    # i = b, b-1, ..., a+1  (counting DOWN)
+    ...
 ```
+
+The third argument is the step, and it must be `1` or `-1`. `range` is
+half-open at both ends in either direction, so `range(5, 1, -1)` yields
+5, 4, 3, 2 — exactly what it yields in Python.
+
+A non-unit step such as `range(0, 10, 2)` is a **compile error**, not a
+silently-rounded loop. The compiler unrolls a loop by synthesizing iteration
+`k` as `start + k*step`, so there is no representation for a step of 2; every
+tier refuses it with the same message rather than running the loop a different
+number of times than the source says.
 
 ---
 
@@ -174,6 +221,15 @@ for i in range(a, b):        # i = a, a+1, ..., b-1
 data = b'\xde\xad\xbe\xef'           # hex byte string
 data = bytes.fromhex("deadbeef")      # equivalent
 ```
+
+Escapes decode exactly as CPython decodes them, so pytest and the compiled
+script see the same bytes: `\\ \' \" \a \b \f \n \r \t \v`, octal `\0`–`\377`
+and `\xHH` (two hex digits). Any other escape (`\q`, `\u`, a short `\x`, an
+octal escape above `\377`) is a compile error,
+`invalid escape sequence '<escape>'`, where CPython would warn and keep the
+backslash. A non-ASCII character inside `b'..'` is refused as CPython refuses
+it. Only the plain `b` prefix is supported (`rb''`, `br''`, `B''` are refused),
+and a literal cannot continue onto the next line with a trailing backslash.
 
 ---
 

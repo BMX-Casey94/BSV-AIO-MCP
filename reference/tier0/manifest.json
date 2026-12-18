@@ -1,66 +1,122 @@
 {
-  "generated": "2026-10-27",
-  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA when BSV_AIO_ALLOW_REFRESH=1.",
+  "generated": "2026-12-18",
+  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA (or resolves HEAD with --latest for non-archived repos) when BSV_AIO_ALLOW_REFRESH=1.",
   "repos": [
     {
       "repo": "bsv-blockchain/ts-sdk",
       "sha": "9e3ede6b6302480005259ca36cbc73d9b6509d53",
       "package": "@bsv/sdk",
       "language": "ts",
-      "role": "sdk"
+      "role": "sdk",
+      "status": "archived",
+      "successor": "bsv-blockchain/ts-stack (packages/sdk)"
     },
     {
       "repo": "bsv-blockchain/go-sdk",
-      "sha": "e3e82f08217de9f0642ea38cc6cd3ada3c8dffc4",
+      "sha": "95e3222c39be7664fe88b6a19f9dfcd0bb89dbe8",
       "package": "go-sdk",
       "language": "go",
       "role": "sdk"
     },
     {
       "repo": "bsv-blockchain/ts-stack",
-      "sha": "8b074a06481389edfcd4be624960d7849b0da59b",
+      "sha": "9bb8cd0691d0c5037d1e3030f0febbeb2b252fb8",
       "package": null,
+      "workspace_packages": true,
+      "conformance_vectors": true,
       "language": "ts",
-      "role": "specs"
+      "role": "specs",
+      "packages": [
+        "@bsv/402-pay",
+        "@bsv/air-gap",
+        "@bsv/amountinator",
+        "@bsv/amountinator-react",
+        "@bsv/auth",
+        "@bsv/auth-express-middleware",
+        "@bsv/authsocket",
+        "@bsv/authsocket-client",
+        "@bsv/brc100-ui-react-components",
+        "@bsv/btms",
+        "@bsv/btms-permission-module",
+        "@bsv/btms-permission-module-ui",
+        "@bsv/chirp",
+        "@bsv/color-permission-module",
+        "@bsv/did",
+        "@bsv/ecpm-permission-module",
+        "@bsv/epic",
+        "@bsv/eqc",
+        "@bsv/fund-wallet",
+        "@bsv/gasp",
+        "@bsv/group-messaging",
+        "@bsv/identity-react",
+        "@bsv/lch",
+        "@bsv/message-box-client",
+        "@bsv/output-knowledge",
+        "@bsv/overlay",
+        "@bsv/overlay-discovery-services",
+        "@bsv/overlay-express",
+        "@bsv/overlay-topics",
+        "@bsv/paymail",
+        "@bsv/payment-express-middleware",
+        "@bsv/sdk",
+        "@bsv/sigma-permission-module",
+        "@bsv/simple",
+        "@bsv/templates",
+        "@bsv/teranode-listener",
+        "@bsv/uhrp-react",
+        "@bsv/verifast",
+        "@bsv/wallet-helper",
+        "@bsv/wallet-relay",
+        "@bsv/wallet-toolbox",
+        "@bsv/wallet-toolbox-client",
+        "@bsv/wallet-toolbox-mobile",
+        "@bsv/webrtpay",
+        "create-bsv-app",
+        "metanet-apps"
+      ]
     },
     {
       "repo": "bsv-blockchain/ts-templates",
       "sha": "03a96b55e474df36e1b4121a5a882fc95ddb6b72",
       "package": null,
       "language": "ts",
-      "role": "templates"
+      "role": "templates",
+      "status": "archived",
+      "successor": "bsv-blockchain/ts-stack (packages/helpers/ts-templates)"
     },
     {
       "repo": "bsv-blockchain/wallet-toolbox",
       "sha": "320a82b59e7cf0207698cb96b5bfe260a2f9e45a",
       "package": "@bsv/wallet-toolbox",
       "language": "ts",
-      "role": "wallet"
+      "role": "wallet",
+      "status": "archived",
+      "successor": "bsv-blockchain/ts-stack (packages/wallet/wallet-toolbox)"
     },
     {
       "repo": "bsv-blockchain/go-wallet-toolbox",
-      "sha": "27f6cde51b8e73f9cb948d62dcbaafc8df821c3f",
+      "sha": "633344c1eb07ce38801c46b735f802c0a3ef6990",
       "package": "go-wallet-toolbox",
       "language": "go",
       "role": "wallet"
     },
     {
       "repo": "bsv-blockchain/BRCs",
-      "sha": "174e492b475c90aca048f2ecbe12cf77fc696d20",
+      "sha": "cdad35ed6be4c1e8310770ed49f66630b338d4bc",
       "package": null,
       "language": "spec",
       "role": "standards"
     },
     {
       "repo": "bsv-blockchain/universal-test-vectors",
-      "sha": "e9d32e6688ddef63259bae094c1275b63fcb157a",
+      "sha": "9423b0859a1dec6df7c25043a1104cdc2ffc7d27",
       "package": null,
       "language": "spec",
       "role": "vectors"
     },
     {
       "repo": "icellan/runar",
-      "sha": "3e2b839490f1bc5f7165676e6c4f4472f530e01d",
+      "sha": "4f7b36418262359b9927138f1fae467bb30aa7e6",
       "package": "runar",
       "language": "ts",
       "role": "sdk"

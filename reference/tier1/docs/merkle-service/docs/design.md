@@ -83,8 +83,9 @@
   Phase 3: Mining Confirmation (Per-Subtree STUMP Callbacks)
 
   When a block is mined containing tracked transactions, Merkle Service sends one STUMP
-  callback per subtree (not per transaction). This is a key optimization — if a block has
-   100 tracked transactions across 3 subtrees, only 3 callbacks are sent instead of 100.
+  callback per subtree per callback URL (not per transaction), built from that URL's txids
+  only. This is a key optimization — if a subscriber has 100 tracked transactions across
+  3 subtrees, it receives 3 callbacks instead of 100.
 
   STUMP — Subtree Unified Merkle Path for a subtree
   - Payload: {type, blockHash, subtreeIndex, stump} (no txid)

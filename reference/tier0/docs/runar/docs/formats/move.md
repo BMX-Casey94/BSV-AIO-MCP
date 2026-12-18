@@ -182,6 +182,38 @@ contract.highest_bidder = bidder;
 
 Unlike TypeScript Runar, Move syntax does not have `++` and `--` operators. Use explicit assignment. The function must take `contract: &mut ContractName` to mutate state.
 
+### Bounded Loops
+
+Move has no C-style `for`, so a bounded loop is an induction variable declared
+immediately before a `while`, with the step as the **last statement of the
+body**:
+
+```move
+let i: Int = 0;
+while (i < 5) {          // i = 0, 1, 2, 3, 4
+    ...
+    i = i + 1;
+};
+
+let i: Int = 5;
+while (i > 1) {          // i = 5, 4, 3, 2 — counting DOWN
+    ...
+    i = i - 1;
+};
+```
+
+`<` / `<=` count up and `>` / `>=` count down; `<=` and `>=` include their
+bound. The step must be a literal `1`, and its **sign must agree with the
+comparison direction** — `i = i - 1` under `i < N` never terminates, and
+`i = i + 1` under `i > N` never runs.
+
+Any `while` that does not match this shape is a **compile error**, at any
+nesting depth. That includes a non-unit step (`i = i + 2`), a bound that is not
+an integer literal, and a body with no step at all. The compiler unrolls a loop
+by synthesizing iteration `k` as `start + k*step` with a unit step, so none of
+those has a representation; refusing them is the only alternative to compiling
+a loop that runs a different number of times than the source says.
+
 ### add_output
 
 The `add_output` function creates transaction outputs for stateful contracts:
@@ -193,6 +225,37 @@ contract.add_output(satoshis, owner, balance, 0);  // via contract parameter
 Values are positional, matching mutable properties in declaration order. The function is called on the `contract` parameter.
 
 ---
+
+## Compiler Directives
+
+Both directives are attributes, the Move spelling for item annotations:
+
+```move
+struct Directives {
+    pub_key_hash: Addr,
+    #[embed_always]                       // @embedAlways
+    deploy_tag: ByteString,
+}
+
+#[sighash(SINGLE | FORKID)]               // @sighash
+public fun spend_single(contract: &Directives, sig: Sig, pub_key: PubKey) { ... }
+```
+
+- `#[embed_always]` goes on the line before a struct field.
+- `#[sighash(FLAGS)]` goes before a `public fun`. Inside the parentheses only
+  flag names and `|` may appear.
+- These are the only two attributes; any other `#[...]` is an error.
+
+The flag list is the same as the `.runar.ts` `@sighash` directive: `|`-separated
+names from `ALL`, `NONE`, `SINGLE`, `FORKID`, `ANYONECANPAY`, exactly one base
+type (`ALL`/`NONE`/`SINGLE`), and `FORKID` is mandatory. Every tier refuses — it
+never ignores — a sighash spelling on a non-public method, two on one method, a
+malformed argument, a bad flag set, and either directive on the wrong kind of
+member. A `@sighash` / `@embedAlways` COMMENT is rejected on this surface
+(the parser does not read comments), with an error naming the spelling above.
+See [Compiler Directives](../language-reference.md#compiler-directives) for what
+the two directives do, and `examples/move/compiler-directives/` for a worked
+port of both (N-093).
 
 ## Examples
 
@@ -263,7 +326,7 @@ module Escrow {
 ```move
 module Auction {
     use runar::types::{PubKey, Sig};
-    use runar::crypto::{check_sig, extract_locktime};
+    use runar::crypto::{check_sig, extract_amount, extract_locktime};
 
     resource struct Auction {
         auctioneer: PubKey,
@@ -275,6 +338,8 @@ module Auction {
     public fun bid(contract: &mut Auction, sig: Sig, bidder: PubKey, bid_amount: bigint) {
         assert!(check_sig(sig, bidder), 0);
         assert!(bid_amount > contract.highest_bid, 0);
+        // The bid must be paid into the pot (continuation = prior pot + bid).
+        assert!(continuation_amount() >= extract_amount(contract.tx_preimage) + bid_amount, 0);
         assert!(extract_locktime(contract.tx_preimage) < contract.deadline, 0);
 
         contract.highest_bidder = bidder;
@@ -284,6 +349,7 @@ module Auction {
     public fun close(contract: &mut Auction, sig: Sig) {
         assert!(check_sig(sig, contract.auctioneer), 0);
         assert!(extract_locktime(contract.tx_preimage) >= contract.deadline, 0);
+        assert!(extract_locktime(contract.tx_preimage) < 500000000, 0);
     }
 }
 ```
@@ -446,6 +512,29 @@ The parser applies these conversions automatically:
 | Type names | PascalCase | PascalCase (unchanged) |
 
 The snake_case to camelCase conversion handles underscores before both letters and digits: `hash_160` becomes `hash160`, `num_2_bin` becomes `num2Bin` (then the builtin map normalizes it to `num2bin`).
+
+### Identifier Collision Rule
+
+The snake_case to camelCase conversion is not injective: two different identifiers may convert to the same Rúnar name (e.g., `tmp` and `tmp_` both become `tmp`). A contract that declares two distinct source spellings that map to one Rúnar name is refused with: `identifier collision: '<a>' and '<b>' both convert to '<name>'; rename one of them`. Single use of one spelling, or one identifier that maps to a different name (`sum_` → `sum`), is fine.
+
+### `Sha256Digest` is not a type name on this surface
+
+`Sha256Digest` is a TypeScript-ecosystem spelling: `packages/runar-lang/src/types.ts`
+declares `export type Sha256Digest = Sha256`, and every surface that borrows a real
+language's type vocabulary — `.runar.ts`, `.runar.go`, `.runar.rs`, `.runar.py`,
+`.runar.zig`, `.runar.rb`, `.runar.java` — normalizes the alias in its own frontend.
+The Move-style and Solidity-like surfaces deliberately do not. They imitate languages
+that never had the name, so their vocabulary carries only the canonical `Sha256`.
+
+Seven surfaces resolve it, two do not, and that split is a decision rather than an
+artifact of which parser file the alias table happens to live in. Widening the
+Move-style vocabulary would be a language change; it is not one the two imitation
+surfaces need.
+
+Write `Sha256`. All seven compilers must reject the alias here —
+`conformance/negatives/N25-sha256digest-alias-move.runar.move` is the gate, and
+`conformance/subtype-parity/Sha256DigestAlias.runar.ts` is the matching positive
+control for the surfaces that do resolve it.
 
 ---
 

@@ -1,5 +1,3 @@
-> 📣 **Notice:** Discussion underway about consolidating this repository into the [go-stack monorepo](https://github.com/bsv-blockchain/go-stack). No archive decision has been made yet — please weigh in at [bsv-blockchain/roadmap discussion #70](https://github.com/bsv-blockchain/roadmap/discussions/70) before any change is made.
-
 <div align="center">
 
 # 🧰&nbsp;&nbsp;go-wallet-toolbox
@@ -10,7 +8,7 @@
 
 <a href="https://github.com/bsv-blockchain/go-wallet-toolbox/releases"><img src="https://img.shields.io/github/release-pre/bsv-blockchain/go-wallet-toolbox?include_prereleases&style=flat-square&logo=github&color=black" alt="Release"></a>
 <a href="https://golang.org/"><img src="https://img.shields.io/github/go-mod/go-version/bsv-blockchain/go-wallet-toolbox?style=flat-square&logo=go&color=00ADD8" alt="Go Version"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-OpenBSV-blue?style=flat-square&logo=springsecurity&logoColor=white" alt="License"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square&logo=springsecurity&logoColor=white" alt="License"></a>
 
 <br/>
 
@@ -121,22 +119,6 @@ go get -u github.com/bsv-blockchain/go-wallet-toolbox
 
 <br/>
 
-### Consuming as a library
-
-This module's `go.mod` pins three transitive dependencies via `replace` directives:
-
-```
-replace github.com/libp2p/go-libp2p => github.com/libp2p/go-libp2p v0.48.1-0.20260709142922-ec408fcc60c9
-replace github.com/quic-go/webtransport-go => github.com/quic-go/webtransport-go v0.11.1
-replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.60.0
-```
-
-They exist because the latest `go-libp2p` release doesn't build against the latest `quic-go`/`webtransport-go` releases (an upstream API break), and other dependencies in the graph pull in those newer, incompatible versions.
-
-Go only applies `replace` directives from the **main module** being built — they are ignored when this module is imported as a dependency. If you import `go-wallet-toolbox` from your own module, `go build` may fail with an error such as `undefined: webtransport.Dialer` unless you copy the same three `replace` lines above into your own `go.mod`.
-
-<br/>
-
 ### Quick Start: Storage Server
 
 Run a local storage server for development/testing.
@@ -183,6 +165,60 @@ Set `bsv_network` in the config (or `BSV_NETWORK` / `<PREFIX>_BSV_NETWORK` in th
 
 Selecting `tstn` without at least `TSTN_ARCADE_URL` fails startup with an actionable error.
 
+#### Arcade API key
+
+Arcade instances with API-key auth enabled serve unkeyed callers at a small per-IP anonymous
+quota. To use your own key's quota, set `wallet_services.arcade.api_key` (env:
+`INFRA_WALLET_SERVICES_ARCADE_API_KEY`) to the `bsvb_…` key. It is sent as
+`Authorization: Bearer <key>` on every Arcade request (`/tx`, `/tx/{txid}`, `/health`, and
+`/events` on `events_url`), and redacted from debug logs.
+
+A refused key (HTTP 401/403) is a service failure, never a verdict on the transaction: the
+broadcast fails over to the next broadcaster (or stays queued for retry when Arcade is the only
+one), and the error names the key as the cause. A 429 is handled as backpressure and honors
+`Retry-After`.
+
+<br>
+
+### Cache store
+
+Components that repeat expensive lookups keep their results in a shared cache store, configured once
+under the top-level `cache` key (env: `INFRA_CACHE_*`). Each component uses its own namespace and
+picks its own entry lifetime; purging one namespace never touches another.
+
+| `type` | Behaviour |
+|---|---|
+| `memory` (default) | Per-process LRU of `size` entries per namespace. |
+| `redis` | Shared by every instance pointing at the same Redis (`redis.url`, e.g. `redis://user:pass@host:6379/0`, `rediss://` for TLS). Keys live under `redis.prefix`. If Redis is unreachable, lookups miss and a warning is logged (at most once a minute). |
+| `none` | No caching. |
+
+Current users:
+- **Merkle roots** (`validroot:<network>`): confirmed `(merkle root, height)` pairs, so BEEF verification
+  does not ask the header service again for blocks it has already checked. Only positive answers are
+  cached, for 1h, and the namespace is purged on every reorg reported by ChainTracks.
+
+Library users pass a store to `services.New` with `services.WithCacheStore(cachestore.New(logger, cfg))`;
+without it `WalletServices` uses an in-memory store.
+
+### Telemetry
+
+The toolbox records OpenTelemetry metrics and spans. How they are exported depends on how it runs:
+
+- **As its own service** (`cmd/infra`): set `tracing.enabled` and `observability.metrics.enabled`, with
+  `tracing.dialAddr` pointing at an OTLP collector. An `https://` address uses TLS. The standard
+  `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` variables override the reported service identity.
+- **Embedded in a host service** that owns its OpenTelemetry providers: pass them to the toolbox before
+  creating any toolbox component, and do not call `tracing.Enable` or `tracing.EnableMetrics`, which
+  replace the process-wide providers.
+
+```go
+telemetry.SetMeterProvider(meterProvider)
+telemetry.SetTracerProvider(tracerProvider)
+```
+
+Toolbox spans use the `github.com/bsv-blockchain/go-wallet-toolbox` instrumentation scope. Instruments are
+no-ops until a provider is supplied either way.
+
 <br>
 
 ## 📚 Documentation
@@ -194,6 +230,7 @@ Selecting `tstn` without at least `TSTN_ARCADE_URL` fails startup with an action
 - Storage Server: `./docs/storage_server.md`
 - Storage: `./docs/storage.md`
 - Wallet: `./docs/wallet.md`
+- Transaction lifecycle (triggers, sleep points, failure paths): `./docs/tx-lifecycle.md`
 - Throughput Docker live-test (privacy vs 1000 TPS stack): `./docs/throughput-docker.md`
 - Throughput demo dashboard (mainnet compose, fund → FuelKeeper → stream runbook): `./docs/throughput-dashboard.md`
 
@@ -304,7 +341,7 @@ This command ensures all dependencies are brought up to date in a single step, i
 
 ## 🧪 Examples & Tests
 
-All unit tests and [examples](examples) run via [GitHub Actions](https://github.com/bsv-blockchain/go-wallet-toolbox/actions) and use [Go version 1.26.x](https://go.dev/doc/go1.26). View the [configuration file](.github/workflows/fortress.yml).
+All unit tests and [examples](examples) run via [GitHub Actions](https://github.com/bsv-blockchain/go-wallet-toolbox/actions) and use [Go version 1.27.x](https://go.dev/doc/go1.27). View the [configuration file](.github/workflows/fortress.yml).
 
 Run all tests (fast):
 
@@ -359,4 +396,4 @@ The most basic way to show your support is to star :star2: the project, or to ra
 
 ## 📝 License
 
-[![License](https://img.shields.io/badge/license-OpenBSV-blue?style=flat&logo=springsecurity&logoColor=white)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat&logo=springsecurity&logoColor=white)](LICENSE)

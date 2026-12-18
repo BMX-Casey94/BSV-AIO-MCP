@@ -6,7 +6,7 @@ Rúnar is a strict subset of TypeScript designed for compilation to Bitcoin SV S
 
 ## Contract Structure
 
-A Rúnar source file contains exactly one contract class that extends `SmartContract` (stateless) or `StatefulSmartContract` (stateful):
+A Rúnar source file contains exactly one contract class. It extends `SmartContract` (stateless), `StatefulSmartContract` (stateful), or `UnsafeSmartContract` (stateless, plus the raw `asm()` escape hatch — see [Raw script: `UnsafeSmartContract` and `asm()`](#raw-script-unsafesmartcontract-and-asm)):
 
 **Stateless contract** — all properties are `readonly`:
 
@@ -50,9 +50,47 @@ class Counter extends StatefulSmartContract {
 
 `StatefulSmartContract` automatically handles the OP_PUSH_TX pattern: preimage verification at method entry and state continuation at exit for any method that modifies state. Access preimage fields via `this.txPreimage`.
 
+### Raw script: `UnsafeSmartContract` and `asm()`
+
+`UnsafeSmartContract` is `SmartContract` plus one extra builtin, `asm()`, which
+splices verbatim opcode bytes into the emitted script:
+
+```typescript
+import { UnsafeSmartContract, asm } from 'runar-lang';
+
+class Anyone extends UnsafeSmartContract {
+  constructor() {
+    super();
+  }
+
+  public unlock() {
+    asm({ body: '51', in_arity: 0, out_arity: 1 });   // OP_1
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `body` | The opcode bytes, as a hex string (an array form built from opcode helpers is also accepted) |
+| `in_arity` | How many stack elements the span consumes |
+| `out_arity` | How many it produces |
+
+**The compiler does not interpret `body`.** It lowers to a `raw_script` IR node
+(`spec/ir-format.md` §4.19) that is opaque to every analysis:
+
+- dead-code elimination must not remove it, so it is always emitted;
+- the stack model cannot verify `in_arity` / `out_arity` — it trusts them, and a
+  wrong number silently corrupts the stack shape of everything after it;
+- no type information crosses it.
+
+This is the one place where the compiler's guarantees stop and the burden of
+stack-shape correctness moves entirely to the contract author. Use it when you
+need an opcode sequence the language does not express, and check the result with
+`runar debug` or a ScriptVM test rather than by inspection.
+
 ### Rules
 
-- One class per file, extending `SmartContract` or `StatefulSmartContract`.
+- One class per file, extending `SmartContract`, `StatefulSmartContract` or `UnsafeSmartContract`.
 - No decorators, no generics on the class.
 - Imports are restricted to `runar-lang` (or `runar` / `runar/builtins`).
 
@@ -81,6 +119,7 @@ count: bigint;
 - Initialized in the constructor. Can be reassigned in public methods.
 - Changes are propagated across transactions using the OP_PUSH_TX pattern.
 - Having any mutable property makes the contract **stateful**. Use `StatefulSmartContract` as the base class.
+- **A `bigint` state field is a fixed 8-byte word.** The continuation serializes it as 8-byte sign-magnitude, so it holds values in `(-2^63, 2^63)`. A method that writes a value with `|v| >= 2^63` to a `bigint` state field cannot be spent: the covenant aborts when it serializes the continuation, and every SDK refuses to build it ("does not fit the fixed 8-byte sign-magnitude state word"). A counter that can grow past `2^63 - 1` makes its output unspendable once it gets there; bound it with an `assert` before the write, or keep the value as a `ByteString`. Intermediate `bigint` values inside a method are not limited this way.
 
 ### Property Initializers
 
@@ -178,6 +217,14 @@ private square(x: bigint): bigint {
 
 `bigint` literals use the `n` suffix: `0n`, `42n`, `-1n`.
 
+A `boolean` parameter of a public method arrives from the unlocking script,
+where the spender can write any bytes at all. The compiler therefore emits a
+domain check at method entry — `OP_DUP OP_0 OP_EQUAL OP_SWAP OP_1 OP_EQUAL
+OP_BOOLOR OP_VERIFY` over a copy of the parameter — so the only values that
+reach your code are the empty item and `{0x01}`. Anything else aborts the
+script. This is what makes `if (b === true) ... else if (b === false) ...`
+actually exhaustive on-chain; see `spec/type-system.md` § 2 for why.
+
 ### ByteString Types
 
 | Type | Size (bytes) | Description |
@@ -188,10 +235,19 @@ private square(x: bigint): bigint {
 | `Sha256` | 32 | SHA-256 digest |
 | `Ripemd160` | 20 | RIPEMD-160 digest |
 | `Addr` | 20 | Bitcoin address (hash160 of pubkey) |
-| `SigHashPreimage` | variable | Transaction sighash preimage for OP_PUSH_TX |
+| `SigHashPreimage` | variable | Transaction sighash preimage for OP_PUSH_TX. Not allowed as a property, readonly or mutable (see `checkPreimage`) |
 | `Point` | 64 | secp256k1 elliptic curve point (x[32] \|\| y[32], big-endian) |
 
-All domain types (`PubKey`, `Sig`, `Point`, etc.) are representational subtypes of `ByteString` — they share the same runtime encoding as raw bytes and exist for documentation and readability, not for compile-time size enforcement. The type checker accepts assignment in both directions: a domain type value can be widened to `ByteString`, and a `ByteString` value can be passed where a domain type is expected. Cross-subtype assignment within the `ByteString` family is also accepted (e.g., `Ripemd160` assignable to `Addr`). Developers are responsible for any required length or domain checks at runtime — for example `assert(len(pk) === 33n)` for a `PubKey`, or `assert(len(addr) === 20n)` for an `Addr`. See `spec/type-system.md` §2.2 for the full subtyping rule.
+All domain types (`PubKey`, `Sig`, `Point`, etc.) are representational subtypes of `ByteString` — they share the same runtime encoding as raw bytes. The type checker does not enforce their sizes and accepts assignment in both directions: a domain type value can be widened to `ByteString`, and a `ByteString` value can be passed where a domain type is expected. Cross-subtype assignment within the `ByteString` family is also accepted (e.g., `Ripemd160` assignable to `Addr`).
+
+**The sizes in the table ARE enforced on-chain where a value enters the script from outside:**
+
+- **Public-method parameters.** Every `Point` (64), `P256Point` (64), `P384Point` (96), `Sha256` (32), `Ripemd160` (20) and `Addr` (20) parameter is width-checked at method entry (`OP_SIZE <width> OP_NUMEQUALVERIFY` on a copy), so an oversized argument aborts the script instead of carrying extra bytes into an output it is spliced into (#180). This includes the compiler-injected `_changePKH` of a stateful method (#213).
+- **`PubKey` parameters** get the same 33-byte check UNLESS every use of the key, including inside private helpers it is passed to, is an argument of `checkSig`, `checkMultiSig` or `hash160`. That keeps a plain P2PKH on its standard template; a `PubKey` that is concatenated, compared, written to state or put in an output is checked. The rule is conservative: a key returned from a ternary/`if` arm or a private helper (`checkSig(sig, pick ? a : b)`) is also checked, even though it only reaches `checkSig`; write `pick ? checkSig(sig, a) : checkSig(sig, b)` to keep it unchecked.
+- **`Sig` parameters are never checked** (DER signatures are variable-width).
+- **Mutable state fields** of a fixed-width type are width-checked before every continuation write (N-045).
+
+A value computed inside the script (a `split()` half, a `cat` result, a preimage field) is not checked; assert its length yourself when it matters, e.g. `assert(len(x) === 32n)`. See `spec/type-system.md` §2.2 ("Fixed-width parameters") for the exact rule and the subtyping rule.
 
 ### Rabin Types
 
@@ -212,6 +268,54 @@ const first: PubKey = keys[0n];
 - `N` must be a compile-time constant positive integer literal.
 - Represented as N consecutive stack items in Script.
 - Supports index read (`arr[i]`), index write (`arr[i] = val`), and `.length`.
+
+#### Out-of-range indices
+
+A **literal** index outside `0..N-1` is a compile error, in every tier.
+
+A **runtime** index is not bounds-checked, and this is the one place where
+Rúnar's behaviour is not what a TypeScript author expects. Measured on
+`FixedArray<bigint, 4> = [10n, 20n, 30n, 40n]`:
+
+| shape | index | result |
+|-------|-------|--------|
+| read, in an expression (`arr[i] + 0n`) | `0n` | `10n` |
+| read, in an expression | `3n` | `40n` |
+| read, in an expression | `4n` | **`40n`** — the last element |
+| read, in an expression | `99n` | **`40n`** — the last element |
+
+The out-of-range read does not fail. The spend is accepted by the AST
+interpreter, by the `@bsv/sdk` ScriptVM, and by the full-consensus
+`Spend.validate()` leg, so nothing downstream rejects it either: a contract that
+reads past the end silently computes with the last element.
+
+The reason is structural. A runtime-indexed read lowers to a nested ternary
+chain, `(i === 0n) ? a0 : ((i === 1n) ? a1 : ... : a{N-1})`, whose terminal arm
+is the last slot. An expression cannot run `assert(false)`, so there is nowhere
+in the chain to put the refusal.
+
+**Bounds-check runtime indices yourself** when the index can exceed `N-1`:
+
+```typescript
+assert(within(i, 0n, 4n));   // then arr[i] is safe
+```
+
+Two related behaviours, recorded because they are easy to assume otherwise:
+
+- A runtime-indexed read in *statement* position (the direct right-hand side of
+  an assignment, a variable declaration, or an expression statement) lowers to an
+  `if`/`else` chain instead, which the compiler can and does terminate with a
+  refusal.
+- A runtime-indexed **write** out of range does not fail in the AST interpreter
+  either — it silently writes nothing. The source comments in
+  `03b-expand-fixed-arrays.ts` describe the emitted script's write chain as
+  ending in `else { assert(false); }`; that claim is about the Script path and is
+  not what the interpreter does.
+
+This is a v1 limitation, not a design goal — `03b-expand-fixed-arrays.ts` calls
+the clamping read "wrong" in its own comments. Enforcing it would add a bounds
+check to every runtime-indexed read, which moves script bytes, so it is deferred
+rather than papered over.
 
 ### Disallowed Types
 
@@ -261,10 +365,19 @@ Both `==` and `===` have identical semantics in Rúnar (no type coercion). The c
 
 | Operator | Description | Opcode |
 |----------|-------------|--------|
-| `&&` | Logical AND | `OP_BOOLAND` |
-| `\|\|` | Logical OR | `OP_BOOLOR` |
+| `&&` | Logical AND | `OP_IF` / `OP_ELSE` / `OP_ENDIF` |
+| `\|\|` | Logical OR | `OP_IF` / `OP_ELSE` / `OP_ENDIF` |
 
-Both operands are always evaluated (eager evaluation). At the ANF IR level, both sides are lowered as flat `bin_op` nodes -- there is no short-circuit lowering. At the Stack IR/opcode level, these compile to `OP_BOOLAND` and `OP_BOOLOR` respectively.
+**These short-circuit**, exactly as in TypeScript: the right operand is evaluated only when the left does not already decide the result. `a && b` lowers as `a ? b : false` and `a || b` as `a ? true : b`, which become real branches, so the skipped operand's opcodes never run.
+
+This matters because skipping is not merely an optimisation here -- an operand that *would* have run can abort the whole script. Division by zero, an out-of-range `substr` and an undersized `num2bin` all fail on-chain, so the ordinary guard idiom depends on the left operand actually preventing the right from executing:
+
+```typescript
+assert(d === 0n || (100n / d) > 1n);          // safe: no division when d == 0
+assert(len(b) < 4n || substr(b, 4n, 1n) === tail);  // safe: no split when too short
+```
+
+The cost is size: a branch is larger than the single `OP_BOOLAND` / `OP_BOOLOR` byte these used to compile to. If you need the cheap form and both operands are provably total, compute them into locals first and combine the results.
 
 ### Bitwise (operands: `bigint` or `ByteString`)
 
@@ -284,7 +397,7 @@ Bitwise operators work on both `bigint` and `ByteString` operands. When both ope
 | `a << b` | Left shift | `OP_LSHIFT` |
 | `a >> b` | Right shift | `OP_RSHIFT` |
 
-> **Warning: byte-array semantics.** In the BSV runtime (`@bsv/sdk` v2.0.5), `OP_LSHIFT` and `OP_RSHIFT` operate on **raw byte arrays** (big-endian unsigned shift), not on script numbers. They preserve the input byte length. This means that for multi-byte script numbers (which use sign-magnitude little-endian encoding), the result of `OP_RSHIFT` may differ from the expected arithmetic right-shift. If you need numeric right-shift behaviour, prefer `a / pow(2n, b)` (which compiles to `OP_DIV`-based sequences) instead of `a >> b`. The numeric variant `OP_RSHIFTNUM` (opcode 0xb7) is planned for the BSV 2026 CHRONICLE upgrade but is not yet widely available.
+> **Warning: byte-array semantics.** In the BSV runtime (`@bsv/sdk` v2.0.5), `OP_LSHIFT` and `OP_RSHIFT` operate on **raw byte arrays** (big-endian unsigned shift), not on script numbers. They preserve the input byte length. This means that for multi-byte script numbers (which use sign-magnitude little-endian encoding), the result of `OP_RSHIFT` may differ from the expected arithmetic right-shift. If you need numeric right-shift behaviour, prefer `a / pow(2n, b)` (which compiles to `OP_DIV`-based sequences) instead of `a >> b`. The numeric variant `OP_RSHIFTNUM` (opcode 0xb7) arrived with the BSV Chronicle upgrade, live on mainnet since block 943,816 (7 April 2026); it is not reachable from the `>>` operator, but the EC, NIST P-256/P-384 and Merkle primitives emit it internally — see [Chronicle Opcode Policy](./chronicle-opcode-policy.md).
 
 ### Unary
 
@@ -313,6 +426,22 @@ let y = hash160(pubKey);  // mutable, type inferred
 ```
 
 Type annotations can be omitted when an initializer is present (the type is inferred).
+
+**One variable per statement.** A comma-separated declaration list is a
+compile-time error, both on its own line and in a `for` initializer:
+
+```typescript
+let a: bigint = 1n, b: bigint = 2n;              // error
+for (let i: bigint = 0n, k: bigint = f(); ; ) {} // error
+```
+
+This is a spending-condition rule, not a style preference. Every declarator
+after the first used to be discarded before the AST was built, and what is lost
+is not always a value -- a private helper carrying the contract's guard, called
+from a for-initializer's second declarator, compiled to byte-identical output to
+the same loop with the declarator deleted, and the guard was simply absent from
+the locking script. The dropped name is never referenced again, so nothing
+downstream catches it as an undeclared variable. Split the declarations.
 
 ### Assignment
 
@@ -345,14 +474,52 @@ for (let i: bigint = 0n; i < 10n; i++) {
 ```
 
 - The bound (right side of the comparison) must be a compile-time constant.
-- Only simple increment (`++`) or decrement (`--`) is allowed.
+- The **left** side of the comparison must be the loop variable itself.
+  The reversed spelling is accepted and means the same loop: `10n > i` is
+  read as `i < 10n`, `10n >= i` as `i <= 10n`, `0n < i` as `i > 0n` and
+  `0n <= i` as `i >= 0n`. Every compiler rewrites it to that form before
+  checking the rules below, on every input format (N-115).
+- Only simple increment (`++`) or decrement (`--`) is allowed, and the
+  comparison direction must agree with it (`<`/`<=` with `++`, `>`/`>=` with
+  `--`).
 - Loops are unrolled at compile time -- there are no runtime loops in Bitcoin Script.
+- **A computed left-hand side is rejected, and the reason is spending
+  conditions rather than style.** The unroll binds the iterator as
+  `start + k*step` and takes the trip count from the bound alone, so
+
+  ```typescript
+  for (let i: bigint = 0n; i + 1n < 2n; i++) { /* ... */ }
+  ```
+
+  runs ONCE if you read it as TypeScript and TWICE in the emitted script. A
+  contract whose first lap checks a signature and whose second lap overwrites
+  that result spends on an EMPTY signature -- measured through `@bsv/sdk`
+  `Spend.validate()`. Testing anything but the iterator (`j < 3n` where the
+  iterator is `i`) is rejected for the same reason. Write the bound you mean:
+  `i < 1n`.
+- **Output intrinsics may not appear in a loop body.** `this.addOutput`,
+  `this.addRawOutput` and `this.addDataOutput` are rejected inside a loop --
+  directly, nested in an `if`, or reached through a private helper called
+  there. The loop body lowers into its own scope whose declared outputs never
+  reach the method's output list, so the state continuation would commit to
+  fewer outputs than the transaction actually creates: a covenant no shipped
+  SDK can spend, whose successor is permanently unspendable. Declare the
+  outputs at the method's top level instead. Reading state written in a loop
+  and declaring the output afterwards is fine:
+
+  ```typescript
+  let total: bigint = 0n;
+  for (let i: bigint = 0n; i < 3n; i++) {
+    total = total + i;
+  }
+  this.addOutput(1000n, total);   // OK -- outside the loop
+  ```
 
 ### Assert
 
 ```typescript
 assert(condition);            // fails the script if condition is false
-assert(condition, "message"); // message is stripped at compile time
+assert(condition, "message"); // message is stripped at compile time; TestContract reports it when the assert fails
 ```
 
 `assert` compiles to `OP_VERIFY` (or the condition is left on the stack if it is the final statement).
@@ -379,9 +546,9 @@ private helper(x: bigint): bigint {
 | `hash160` | `(data: ByteString) => Ripemd160` | `OP_HASH160` (SHA-256 then RIPEMD-160) |
 | `sha256` | `(data: ByteString) => Sha256` | `OP_SHA256` |
 | `ripemd160` | `(data: ByteString) => Ripemd160` | `OP_RIPEMD160` |
-| `checkPreimage` | `(preimage: SigHashPreimage) => boolean` | Verifies sighash preimage matches current transaction (OP_PUSH_TX pattern). Auto-injected for `StatefulSmartContract`; manually callable for stateless covenants. |
+| `checkPreimage` | `(preimage: SigHashPreimage) => boolean` | Verifies sighash preimage matches current transaction (OP_PUSH_TX pattern). Auto-injected for `StatefulSmartContract`; manually callable for stateless covenants. A public method's `SigHashPreimage` parameter must be passed to `checkPreimage` exactly once, on every path, as an asserted condition (`assert(checkPreimage(p))`, or a conjunct of an `&&` chain inside `assert`), or the method does not compile; a discarded, negated or `if`-tested call does not count, and the compile fails with `public method '<m>' must assert checkPreimage(<p>) on every path` (spec/type-system.md 4.2-4.3). Any property holding a `SigHashPreimage` (readonly or mutable, or a `FixedArray` of them) is refused at its declaration with `property '<name>' cannot hold a SigHashPreimage: ...`: a preimage stored in a property was fixed before the spending transaction existed and can never pass `checkPreimage`, so pass the preimage as a method parameter instead (spec/type-system.md 4.3). |
 | `sha256Compress` | `(state: ByteString, block: ByteString) => ByteString` | One round of SHA-256 compression. Takes a 32-byte intermediate state and a 64-byte message block, returns the updated 32-byte state. Inlines ~3000 opcodes. |
-| `sha256Finalize` | `(state: ByteString, remaining: ByteString, msgBitLen: bigint) => ByteString` | Finalize a partial SHA-256 hash. Applies padding to the remaining bytes (< 64 bytes) and runs 1-2 final compression rounds. Returns the final 32-byte hash. |
+| `sha256Finalize` | `(state: ByteString, remaining: ByteString, msgBitLen: bigint) => ByteString` | Finalize a partial SHA-256 hash. Applies padding to the remaining bytes (< 64 bytes) and runs 1-2 final compression rounds. Returns the final 32-byte hash. Aborts unless `msgBitLen` is in [0, 2^64), the range the 8-byte length field holds; every off-chain implementation refuses the same range. |
 | `blake3Compress` | `(chainingValue: ByteString, block: ByteString) => ByteString` | BLAKE3 single-block compression. Takes a 32-byte chaining value and a 64-byte block, returns the 32-byte hash. Hardcodes blockLen=64, counter=0, flags=11 (CHUNK_START\|CHUNK_END\|ROOT). Inlines ~10,000 opcodes (~11 KB). |
 | `blake3Hash` | `(message: ByteString) => ByteString` | BLAKE3 hash for messages up to 64 bytes. Zero-pads the message to 64 bytes and calls the compression function with the BLAKE3 IV as the chaining value. Returns the 32-byte hash. |
 
@@ -390,11 +557,11 @@ private helper(x: bigint): bigint {
 | Function | Signature | Opcode(s) |
 |----------|-----------|-----------|
 | `len` | `(data: ByteString) => bigint` | `OP_SIZE OP_NIP` |
-| `reverseBytes` | `(data: ByteString) => ByteString` | `OP_SPLIT` / `OP_CAT` loop (bounded) |
+| `reverseBytes` | `(data: ByteString) => ByteString` | `OP_SPLIT` / `OP_CAT` loop, unrolled for at most 520 bytes. A longer input is NOT fully reversed by the compiled script; every SDK interpreter and `TestContract` refuse it |
 | `toByteString` | `(hex: string) => ByteString` | Compile-time literal construction |
 | `cat` | `(a: ByteString, b: ByteString) => ByteString` | `OP_CAT` |
 | `substr` | `(data: ByteString, start: bigint, length: bigint) => ByteString` | `OP_SPLIT` (twice) |
-| `split` | `(data: ByteString, pos: bigint) => ByteString` | `OP_SPLIT` — produces two stack values (left and right). The type checker returns `ByteString` because the language has no tuple type; at the Bitcoin Script level, `OP_SPLIT` pushes two separate items onto the stack. |
+| `split` | `(data: ByteString, pos: bigint) => ByteString` | `OP_SPLIT OP_NIP` — the bytes from `pos` onwards (the RIGHT half). `OP_SPLIT` leaves two items on the stack; `split` is single-valued, so the left half is dropped. Rúnar has no tuple type and no surface accepts array destructuring, so a pair would be unnameable — use `left(data, pos)` for the other side of the same cut. |
 | `left` | `(data: ByteString, n: bigint) => ByteString` | `OP_SPLIT OP_DROP` — returns the leftmost n bytes |
 | `right` | `(data: ByteString, n: bigint) => ByteString` | `OP_SWAP OP_SIZE OP_ROT OP_SUB OP_SPLIT OP_NIP` — returns the rightmost n bytes |
 | `int2str` | `(n: bigint, size: bigint) => ByteString` | `OP_NUM2BIN` |
@@ -440,17 +607,21 @@ private helper(x: bigint): bigint {
 | Function | Signature | Opcode(s) |
 |----------|-----------|-----------|
 | `sign` | `(n: bigint) => bigint` | `OP_DUP OP_IF OP_DUP OP_ABS OP_SWAP OP_DIV OP_ENDIF` — returns -1, 0, or 1 (guards against div-by-zero when n=0) |
-| `pow` | `(base: bigint, exp: bigint) => bigint` | 32-iteration bounded conditional multiply loop |
-| `sqrt` | `(n: bigint) => bigint` | 16-iteration Newton's method: `guess = (guess + n/guess) / 2` |
+| `pow` | `(base: bigint, exp: bigint) => bigint` | 32-iteration bounded conditional multiply loop. **Domain: `0 <= exp <= 32`, enforced.** An exponent outside it makes the script FAIL (`OP_DUP <0> <33> OP_WITHIN OP_VERIFY`) rather than return `base ** 32`. The constant folder and the reference interpreter refuse on the same bound. |
+| `sqrt` | `(n: bigint) => bigint` | 256-round Newton's method with a convergence break: `next = (guess + n/guess) / 2; guess = min(guess, next)`. `OP_MIN` is the break — integer Newton reaches `floor(sqrt(n))` and then oscillates between it and `floor+1`, so clamping to the running minimum makes `floor(sqrt(n))` a fixed point. **Domain: `0 <= n < 2^495`, enforced.** A negative `n`, or one needing more than 62 script bytes, makes the script FAIL rather than return a wrong root (`OP_DUP <0> OP_GREATERTHANOREQUAL OP_VERIFY` and `OP_SIZE <63> OP_LESSTHAN OP_VERIFY`). The constant folder and the reference interpreter refuse on the same bound. |
 | `gcd` | `(a: bigint, b: bigint) => bigint` | 256-iteration Euclidean algorithm |
 | `divmod` | `(a: bigint, b: bigint) => bigint` | `OP_2DUP OP_DIV OP_ROT OP_ROT OP_MOD OP_DROP` — **Warning:** Despite the name, `divmod` only returns the quotient. The remainder is computed internally but discarded. |
-| `log2` | `(n: bigint) => bigint` | 64-iteration unrolled bit-scanning loop using `PUSH 2 OP_DIV` for numeric halving — exact floor(log2(n)) |
+| `log2` | `(n: bigint) => bigint` | Exact floor(log2(n)) for **every** `n > 0`, with no width cap, read off the operand's minimal Script-number encoding (`OP_SIZE` plus a scan of the top byte; branch-free, 46 bytes). **Domain: `n > 0`, enforced.** `n <= 0` makes the script FAIL (`OP_DUP OP_0 OP_GREATERTHAN OP_VERIFY`). The constant folder and the reference interpreter refuse on the same bound. |
 
-> **Note on `pow`:** For compile-time constant exponents (e.g. `pow(x, 3n)`), the constant folder evaluates the result at compile time. For runtime exponents, a bounded 32-iteration loop is emitted, supporting exponents up to 32.
+> **Note on `pow`:** The compiler emits 32 unrolled conditional multiplies, so **32 is the largest exponent it can compute**, and that bound is ENFORCED rather than documented: `pow(base, exp)` with `exp < 0` or `exp > 32` makes the script FAIL. It does **not** return `base ** 32`.
+>
+> That distinction is the whole point of the guard. Until it was added, `pow(2n, 40n)` ran to completion and returned `2 ** 32` with no error anywhere, while the constant folder computed the true `2 ** 40` for any `exp <= 256` — so the same expression meant two different things depending on whether the folder had run. For compile-time constant exponents the folder still evaluates `pow` at compile time, but only inside `0 <= exp <= 32`; outside it the folder declines, leaving the guarded script in place, so a constant and a runtime exponent now fail identically.
+>
+> If you need a larger exponent, compose: `pow(pow(x, 32n), 2n)` is `x ** 64`, and each `pow` costs roughly 280 script bytes.
 >
 > **Note on `sqrt`:** Returns the integer (floor) square root. For `sqrt(10n)`, the result is `3n`.
 >
-> **Note on `log2`:** This computes the exact floor(log2(n)) using a 64-iteration unrolled bit-scanning loop that halves the input (via `PUSH 2 OP_DIV`) until it reaches 1, counting iterations. Uses `OP_DIV` rather than `OP_RSHIFT` because `OP_RSHIFT` has byte-array semantics on BSV that are incompatible with script number halving.
+> **Note on `log2`:** The script normalises `n` (`OP_BIN2NUM`), aborts unless `n > 0`, splits off the top byte `t` of the minimal little-endian encoding of size `s`, and returns `8(s-1) - 1 + #{c in 1,2,4,…,64 : t >= c}`. A top byte of `0x00` is the sign-padding byte, and then the bit length is exactly `8(s-1)`, which the same formula gives. So `log2(1n)` is `0n`, `log2(1024n)` is `10n` and `log2(2n ** 70n)` is `70n`; `log2(0n)` and `log2(-1n)` fail the script. Until N-103 the compiler emitted a 64-iteration halving loop that saturated at 64 (`log2(2n ** 70n)` was `64n`) and returned `0n` for `n <= 0`.
 
 ### Control
 
@@ -460,7 +631,9 @@ private helper(x: bigint): bigint {
 
 ### Preimage (Stateful Contracts)
 
-In `StatefulSmartContract`, `checkPreimage` and state continuation are handled automatically by the compiler. The preimage is available via `this.txPreimage`. Use the `extract*` functions to read specific fields:
+In `StatefulSmartContract`, `checkPreimage` and state continuation are handled automatically by the compiler. The preimage is available via `this.txPreimage`. Use the `extract*` functions to read specific fields.
+
+An extractor reads only a **checked** preimage: its argument must be a `SigHashPreimage` parameter (which a public method must `assert(checkPreimage(...))` on every path), a local declared from one, or the implicit `this.txPreimage` of a `StatefulSmartContract`; an argument passed to a private method's `SigHashPreimage` parameter is held to the same rule. A `ByteString` parameter or property, a laundering local (`const p: SigHashPreimage = x`), a helper's return value or a ternary is a compile error, `<fn>() needs a checked SigHashPreimage: ...` (spec/type-system.md 4.3):
 
 | Function | Signature | Description |
 |----------|-----------|-------------|
@@ -477,6 +650,172 @@ In `StatefulSmartContract`, `checkPreimage` and state continuation are handled a
 | `extractLocktime` | `(preimage: SigHashPreimage) => bigint` | Extract nLocktime (4 bytes) |
 | `extractSigHashType` | `(preimage: SigHashPreimage) => bigint` | Extract sighash type (4 bytes, e.g. 0x41 for ALL\|FORKID) |
 | `extractInputIndex` | `(preimage: SigHashPreimage) => bigint` | Extract prevout index (vout) from the outpoint field |
+| `continuationAmount` | `() => bigint` | Satoshis of the default state continuation output (read-only; see below) |
+
+#### Value of the state continuation
+
+A public stateful method that mutates state (or emits a data output) and does
+**not** call `addOutput` / `addRawOutput` continues through the default
+single-output continuation. Its satoshis come from the compiler-injected
+`_newAmount` witness, which the spender chooses. The compiler therefore also
+injects
+
+```ts
+assert(_newAmount >= extractAmount(this.txPreimage));
+```
+
+before the continuation output is built, so the contract's value may grow (a
+deposit paid by a funding input) but never shrink: a spender cannot keep the
+state chain alive at 1 sat and pay the rest of the input to their own change
+output. Methods that size their outputs with `addOutput` / `addRawOutput`, and
+terminal methods, get no such check — the author owns those amounts.
+
+#### One continuation per input (D25)
+
+The preimage a covenant checks carries no input position, and a covenant that
+commits the whole output list (`hash256(continuation || change) == hashOutputs`)
+rebuilds the same list for every input that reaches the same next state. Two
+UTXOs of one contract spent in one transaction used to be satisfied by ONE
+continuation, and the second input's value left as change: for a contract like
+`Counter`, anyone could take it. The compiler now binds every default
+continuation to the input that made it, per contract:
+
+- **Every continuation method is mutate-only** (no `addOutput` /
+  `addRawOutput` / `addDataOutput`, and no read of `extractHashSequence`,
+  `extractOutputHash`, `extractOutputs`, `extractSigHashType` or
+  `requireOutputP2PKH`): those methods default to `SIGHASH_SINGLE|FORKID`
+  (`@sighash ALL|ANYONECANPAY|FORKID` becomes `SINGLE|ANYONECANPAY|FORKID`).
+  BIP-143 SINGLE commits only output[inputIndex], value included, so each
+  contract input owns the output at its own index, and the floor above pins its
+  value. The methods take no `_changePKH` / `_changeAmount`; the caller may add
+  change anywhere else. **The continuation must sit at the output index equal
+  to the contract's input index.** A transaction with the contract at input 1
+  (a wallet funding input first) lays out `[change, continuation]`. A wrong
+  layout is refused by the node, not a fund loss. Independent instances can now
+  be batched in one transaction, each continuation at its own input's index. An
+  explicit `@sighash ALL|FORKID` on such a method is a compile error: it is the
+  one sibling that would let its input reuse another's output.
+- **The contract mixes a default continuation with `addOutput` methods, data
+  outputs, or a method that cannot run under SINGLE**: every continuation of the
+  contract (default or `addOutput`) carries `sha256(extractOutpoint(txPreimage))`
+  in a hidden last state field, `_spentOutpointHash` (`Sha256`, 32 zero bytes at
+  deploy, not a constructor parameter; the name is reserved). Two inputs can
+  then never rebuild the same output list. Cost: about 54 bytes of script and 32
+  bytes of state on every UTXO. The SDKs fill the field themselves; a caller
+  that builds a continuation script by hand must set it to the sha256 of the
+  spent outpoint (32-byte txid in wire order, then the 4-byte little-endian
+  vout).
+- **Every continuation method sizes its own outputs** (`addOutput` /
+  `addRawOutput` only): no binding is added. Such a method's outputs are the
+  author's to conserve, and so is their aliasing: two UTXOs that reach the same
+  outputs are satisfied by one set of them. `FungibleToken.merge` relies on
+  exactly that many-to-one shape. Where the method checks a signature, the
+  signer consented to the whole transaction; where it checks none and
+  re-creates the contract with `addOutput(extractAmount(...), ...)`, anyone can
+  take the twin's value, and every compiler warns.
+
+UTXOs locked by a script compiled before this change stay unbound; a script
+change cannot fix them.
+
+`continuationAmount()` is a read-only view of that same `_newAmount`, so a
+contract can state a stricter rule, for example a join that must add a bet:
+
+```ts
+public join(bet: bigint) {
+  assert(continuationAmount() == extractAmount(this.txPreimage) + bet);
+  this.count = this.count + 1n;
+}
+```
+
+It is valid only directly in a public method that has a default continuation
+(not in private helpers, terminal methods, or `addOutput` methods, and not in
+`SmartContract`), and it cannot be assigned. Each surface spells it like its
+other builtins: `runar.ContinuationAmount()` (Go), `continuation_amount()`
+(Python, Ruby, Rust, Move), `runar.continuationAmount()` (Zig),
+`continuationAmount()` (TypeScript, Solidity, Java).
+
+#### A contract whose satoshis can never leave (warning, #199)
+
+Because of that floor, a stateful contract none of whose public methods is
+terminal (writes no state and declares no output) or sizes its own outputs
+(`addOutput` / `addRawOutput`, directly or through a private helper) keeps
+every satoshi locked in its instances forever. That is sometimes intended (a
+perpetual counter) and often a mistake (an escrow or vault with no release
+path), so every compiler emits a non-fatal warning:
+
+```
+contract 'X' has no terminal method and no public method that calls addOutput/addRawOutput; its satoshis can never leave instances of 'X'
+```
+
+A contract with no mutable property has only terminal methods and never warns.
+
+#### A state write on a path with no addOutput (error, D18)
+
+Any `addOutput` / `addRawOutput` in a method (on any branch, or in a private
+helper it calls) replaces the default continuation for the whole method: the
+covenant then commits to exactly the outputs the taken path declared, plus
+change. Only `addOutput` carries the contract's state. So in such a method,
+every path that writes state must reach an `addOutput`; otherwise the write
+would be dropped and the contract's remaining value would go to the spender's
+change. Every compiler refuses a path that does not (on the `--ir` path too):
+
+```
+method 'm' writes contract state on a path that reaches no addOutput(): a method that declares its own outputs (addOutput/addRawOutput) gets no auto-injected continuation, so on that path the state write would be lost and the contract's satoshis would leave with the spend. Add this.addOutput(satoshis, ...) on every path that writes state, or stop writing state on a path meant to end the contract
+```
+
+Refused shapes include a write with only raw outputs, a write on a raw-output
+branch beside an `addOutput` branch, and a write before an `addOutput` that only
+one branch reaches. A path that writes nothing ends the contract by design and
+is accepted (for example `if (c) { this.addRawOutput(...) } else {
+this.addOutput(sats, this.count + 1n) }`); `addDataOutput` keeps the default
+continuation and is no trigger.
+
+#### A state write after the last addOutput (error, D27)
+
+In the same kind of method the script commits only the values passed to its
+`addOutput` calls. A write that no later `addOutput` on its path observes (a
+write after the path's last `addOutput`, directly or in a helper) never reaches
+the chain, and an SDK that builds the next state from the final property values
+would build a continuation the script refuses. Every compiler refuses such a
+path (on the `--ir` path too):
+
+```
+method 'm' writes contract state after the last addOutput() on a path: a method that declares its own outputs (addOutput/addRawOutput) commits only the values passed to its addOutput() calls, so on that path the write never reaches the chain and a caller that tracks the final state builds a continuation the script refuses. Pass the new value to addOutput(...) instead, or remove the write
+```
+
+Pass the new value to `addOutput(...)` instead. A write between two
+`addOutput` calls is observed by the second one and is accepted.
+
+#### A locktime gate without a domain pin (error, D26)
+
+Consensus reads an `nLockTime` below 500000000 as a block height and one at or
+above it as a Unix timestamp. A height gate `extractLocktime(p) >= deadline` is
+therefore passed at once by any locktime of 500000000 or more. Every path
+through a public method that compares a locktime read (`extractLocktime`, a
+local or helper parameter bound to it, or a value computed from it) against a
+lower bound must also assert its domain:
+`assert(extractLocktime(p) < 500000000n)` for a height gate, or
+`assert(extractLocktime(p) >= 500000000n)` for a timestamp gate. The pin
+counts only as an asserted condition or a top-level `&&` conjunct of one, on
+a plain read; a pin on a computed value, under `!` or `||`, or on the other
+branch does not count. A lower bound that is itself a timestamp literal
+(`>= 1700000000n`) pins the domain on its own, and a vacuous bound (`>= 0n`)
+is no gate. Every compiler refuses an unpinned path (on the `--ir` path too):
+
+```
+method 'm' compares extractLocktime against a lower bound without pinning the locktime domain: consensus reads an nLockTime of 500000000 or more as a Unix timestamp, so on that path any such locktime passes a block-height gate at once. On every path that compares, assert(extractLocktime(preimage) < 500000000n) for a block-height gate, or assert(extractLocktime(preimage) >= 500000000n) for a timestamp gate
+```
+
+`currentBlockHeight()` needs no pin: every call asserts its own value is below
+500000000, so a comparison on it is a height gate by construction. A lower
+bound on it in the timestamp domain could therefore never pass, and every
+compiler refuses one written against a literal (directly, or through a local
+bound only to `currentBlockHeight()`); use `extractLocktime` for a timestamp
+gate:
+
+```
+method 'm' compares currentBlockHeight() against a Unix-timestamp bound: currentBlockHeight() asserts its value is below 500000000 (a block height), so this compare can never pass and an output gated on it could never be spent. Use extractLocktime(this.txPreimage) for a timestamp gate
+```
 
 ### Oracle
 
@@ -491,12 +830,15 @@ In `StatefulSmartContract`, `checkPreimage` and state continuation are handled a
 | Function | Signature | Description |
 |----------|-----------|-------------|
 | `verifyWOTS` | `(msg, sig, pubkey) => boolean` | WOTS+ verification (w=16, SHA-256). One-time use per keypair. Sig: 2,144 B. |
+| `verifyWOTSPlus` | `(msg, sig, pubkey) => boolean` | RFC 8391 WOTS+ (WOTSP-SHA2_256) against an XMSS leaf; checked against the RFC reference implementation. `msg` is the 32-byte digest (not hashed in-script). Pubkey: 104 B `pubSeed‖otsAddress‖ltreeAddress‖leaf`. Sig: 2,144 B. ~40 KB script. One-time use per key. Use under `assert`: a msg ≠ 32 B, sig ≠ 2,144 B or pubkey < 72 B aborts the script (off-chain: false). |
 | `verifySLHDSA_SHA2_128s` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-128s (FIPS 205). Stateless, multi-use. Sig: 7,856 B. |
 | `verifySLHDSA_SHA2_128f` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-128f. Fast variant. Sig: 17,088 B. |
-| `verifySLHDSA_SHA2_192s` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-192s. 192-bit security. Sig: 16,224 B. |
-| `verifySLHDSA_SHA2_192f` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-192f. Fast variant. Sig: 35,664 B. |
-| `verifySLHDSA_SHA2_256s` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-256s. 256-bit security. Sig: 29,792 B. |
-| `verifySLHDSA_SHA2_256f` | `(msg, sig, pubkey) => boolean` | SLH-DSA-SHA2-256f. Fast variant. Sig: 48,736 B. |
+| `verifySLHDSA_SHA2_192s` | `(msg, sig, pubkey) => boolean` | SHA-256-only variant with SLH-DSA-SHA2-192s shapes; not FIPS 205 (see note). Sig: 16,224 B. |
+| `verifySLHDSA_SHA2_192f` | `(msg, sig, pubkey) => boolean` | SHA-256-only variant with SLH-DSA-SHA2-192f shapes (fast); not FIPS 205 (see note). Sig: 35,664 B. |
+| `verifySLHDSA_SHA2_256s` | `(msg, sig, pubkey) => boolean` | SHA-256-only variant with SLH-DSA-SHA2-256s shapes; not FIPS 205 (see note). Sig: 29,792 B. |
+| `verifySLHDSA_SHA2_256f` | `(msg, sig, pubkey) => boolean` | SHA-256-only variant with SLH-DSA-SHA2-256f shapes (fast); not FIPS 205 (see note). Sig: 49,856 B. |
+
+> **The 192/256 SLH-DSA functions are SHA-256-only, not FIPS 205.** FIPS 205 hashes these four parameter sets with SHA-512, and SHA-512's 64-bit word arithmetic is not expressible in Bitcoin Script (no `OP_SHA512`, issue #137). These four functions use SHA-256 throughout, at the FIPS 205 parameter shapes, in all seven compilers and SDKs. They verify signatures made by the repo's own SDK signers, but a standard `SLH-DSA-SHA2-192s/192f/256s/256f` signature from a FIPS 205 implementation will not verify. FIPS 205 itself specifies SHA-256 for the 128s/128f sets, so this limit does not apply to them (the 128s set is checked against a NIST ACVP vector; see `docs/test-skips.md`).
 
 ### Elliptic Curve (secp256k1)
 
@@ -552,7 +894,9 @@ These can be combined with bitwise OR (e.g., `SigHash.ALL | SigHash.FORKID` = `0
 >
 > This is also why `ecAdd(P, -P)` returns `O` rather than the tangent's `2P`: the answer must agree with the `ec-mulgen-linear` optimizer rewrite, which turns `ecAdd(ecMulGen(k1), ecMulGen(k2))` with `k1 + k2 ≡ 0 (mod n)` into `ecMulGen(0)` — the all-zero point. The same source must not compile to two different answers depending on whether the optimizer fired.
 >
-> **`O` is a sentinel, not a group identity — never feed it back in.** `ecAdd` / `p256Add` / `p384Add` implement the chord-and-tangent formulas, which have no case for an operand at infinity: `ecAdd(O, Q)` compares `0 == Q.x`, takes the chord path, and returns an **off-curve blob**, not `Q`. Likewise `ecMul(O, k)` is meaningless. The all-zero point is only ever a value to *test and reject*, so put the `assert(ecOnCurve(...))` immediately after the operation that could produce it, before the result reaches another EC builtin.
+> **`O` is the identity of `ecAdd`, and it is safe to feed back in** (R-053 / CL-BUG-096). `ecAdd` / `p256Add` / `p384Add` select over an operand at infinity, so on all three curves `P + O = P`, `O + P = P`, `O + O = O` and `P + (-P) = O`; the optimizer's `ec-add-identity-*` rewrites agree with that answer. `ecMul(O, k)` / `p256Mul(O, k)` / `p384Mul(O, k)` is `O`: the scalar-multiply builtins gate their point operand on "on the curve, or exactly `O`" (R-157) and abort on anything else, and `O` passes that gate by design. The identity being well-defined does not make `O` a valid *key*: `ecOnCurve(O)` is still `false`, so where a result must be a real point — a public key, a signature nonce point — keep the `assert(ecOnCurve(...))` above.
+>
+> **The optimizer never weakens an operand check.** Each EC builtin validates its point operands before computing anything: `ecAdd` aborts unless an operand is exactly 64 bytes with both coordinates below `p` (it does NOT require the point to be on the curve), and `ecMul` aborts unless it is on the curve or `O`. When the optimizer folds `ecAdd(q, O)`, `ecAdd(O, q)`, `ecMul(q, 1n)` or `ecMul(q, 0n)` away, it keeps that same validation of `q` in place of the call (N-104), so a malformed or off-curve `q` is rejected whether or not the rewrite fired.
 
 > **Note on `ecOnCurve` / `p256OnCurve` / `p384OnCurve`:** these also reject **non-canonical** coordinates (`x >= p` or `y >= p`). Coordinates decode as unsigned integers and the field arithmetic reduces mod `p`, so `(x + p)‖y` would otherwise be a second accepted encoding of the same point — and `ecAdd` / `pNNNAdd` detect doubling by comparing the *raw* x-coordinates, so two accepted encodings of one point take the chord path and return an off-curve result. Gate every untrusted `Point` on the on-curve check before doing arithmetic with it.
 
@@ -603,6 +947,191 @@ These primitives are synthesized from base opcodes, so they are **large** — la
 The BSV node default is `DEFAULT_MAX_SCRIPT_SIZE_POLICY_AFTER_GENESIS = 500 * ONE_KILOBYTE` (500,000 B), applied **per script** — the locking script and each unlocking script are checked separately (`src/policy/policy.h`). So a single `verifyECDSA_P256` call puts the locking script over the default on its own, before any contract logic; `verifyECDSA_P384` puts it 4× over. Even one `ecMul` plus modest surrounding logic will exceed it. There is no consensus limit in play here (`maxscriptsizepolicy` is unlimited within consensus, and `maxtxsizepolicy` defaults to 10 MB), so acceptance depends entirely on the receiving miner: a node on stock policy rejects the transaction as non-standard, a node running `maxscriptsizepolicy ≥ 2 MB` accepts and mines it. Coordinate with the target pool before the first mainnet broadcast, the same way [`docs/fri-verifier-measurements.md`](fri-verifier-measurements.md) does for the SP1 FRI verifier.
 
 > **The in-tree on-chain evidence does not test this.** `integration/regtest.sh` starts its node with `maxscriptsizepolicy=0` (unlimited), so every regtest broadcast these primitives have ever passed was against a node with the limit **disabled**. Broadcast success in the integration suite is evidence that the script is *valid*, not that it is *relayable*.
+
+---
+
+## Compiler Directives
+
+Three directives change what the compiler emits. A third, `@bindingVariant`,
+exists only on `.runar.ts` and is covered in its own section
+([below](#bindingvariant)); this paragraph and the table describe the other two.
+On the `.runar.ts` surface they
+are comments, shown below. The other eight surfaces spell each one as a native
+modifier that mirrors how that surface spells `readonly` (N-093); every tier
+reads all nine spellings into the same AST, so the bytes are identical:
+
+| Surface | `@embedAlways` (readonly property) | `@sighash` (public method) |
+|---|---|---|
+| `.runar.ts` | `/** @embedAlways */` above the field | `/** @sighash SINGLE\|FORKID */` above the method |
+| `.runar.sol` | property modifier: `ByteString immutable embedAlways deployTag;` | function modifier: `function f(...) public sighash(SINGLE \| FORKID) {` |
+| `.runar.move` | attribute: `#[embed_always]` before the field | attribute: `#[sighash(SINGLE \| FORKID)]` before `public fun` |
+| `.runar.go` | struct-tag option: `` `runar:"readonly,embedAlways"` `` | directive comment directly above the func: `//runar:sighash SINGLE\|FORKID` |
+| `.runar.rs` | attribute: `#[embed_always]` (with `#[readonly]`) | attribute: `#[sighash(SINGLE \| FORKID)]` before `pub fn` |
+| `.runar.py` | wrapper type: `deploy_tag: EmbedAlways[ByteString]` | decorator argument: `@public(sighash="SINGLE\|FORKID")` |
+| `.runar.zig` | type function: `deployTag: runar.EmbedAlways(runar.ByteString)` | return type: `pub fn f(...) runar.Sighash("SINGLE\|FORKID") {` |
+| `.runar.rb` | prop option: `prop :deploy_tag, ByteString, embed_always: true` | class macro before the `def`: `runar_sighash 'SINGLE\|FORKID'` |
+| `.runar.java` | annotation: `@EmbedAlways` | annotation: `@Sighash("SINGLE\|FORKID")` |
+
+The non-TS parsers drop comments, so a COMMENT directive (`// @sighash ...`) on
+one of those eight surfaces is rejected rather than ignored — silently dropping
+it would change signing or dead-code semantics without saying so — and the
+error names that surface's native spelling. Each native spelling is validated
+exactly like the comment: the same flag grammar, and the same errors for a
+directive on a non-public method, two directives on one method, a malformed
+argument, or a directive on the wrong kind of member. See the format guides in
+[`docs/formats/`](formats/) for each surface's details.
+
+### `@embedAlways`
+
+A readonly property that no method body references is eliminated: its
+`load_prop` is dead, so no constructor slot is emitted and the value never
+reaches the locking script. That is usually what you want, and wrong for
+deploy-time metadata you intend to read back off the script later.
+
+```typescript
+class Directives extends SmartContract {
+  readonly pubKeyHash: Addr;
+
+  /** @embedAlways */
+  readonly deployTag: ByteString;
+  ...
+}
+```
+
+Without the directive the compiler emits a warning naming it:
+
+```
+warning: readonly field 'deployTag' is not referenced in any method body
+and may be eliminated by DCE; mark it with the embedAlways directive to preserve
+it in the on-chain script
+```
+
+The wording is the same on every surface; use that surface's native spelling
+from the table above.
+
+The effect is visible in the artifact's `constructorSlots` — the byte offsets
+deploy-time values are spliced into — and **not** in `abi.constructor.params`,
+which lists the declared signature and keeps the parameter either way:
+
+| | `constructorSlots` |
+|---|---|
+| with `@embedAlways` | `["deployTag", "pubKeyHash", "pubKeyHash"]` |
+| without | `["pubKeyHash", "pubKeyHash"]` |
+
+So the constructor still takes the argument; the value just never reaches the
+script.
+
+### `@sighash`
+
+A public method's auto-injected covenant — and the preimage the SDK builds for
+it — commits to `ALL|FORKID` (`0x41`) by default, except in a
+`StatefulSmartContract` whose continuation methods are all mutate-only, where
+those methods default to `SINGLE|FORKID` (`0x43`; see "One continuation per
+input (D25)"). `@sighash` declares a different BIP-143 mode for that method
+alone.
+
+```typescript
+/** @sighash SINGLE|FORKID */
+public spendSingle(sig: Sig, pubKey: PubKey) { ... }
+```
+
+Exactly one base type must appear — `ALL` (`0x01`), `NONE` (`0x02`) or `SINGLE`
+(`0x03`) — and `FORKID` (`0x40`) and `ANYONECANPAY` (`0x80`) are modifiers. The
+combined value is published on the method's ABI entry as `sigHashType`;
+`ALL|FORKID` is omitted rather than written out, so a method that commits under
+it has no `sigHashType` field (a mutate-only continuation defaulted to SINGLE
+carries `sigHashType: 67`).
+
+A method may carry at most one `@sighash` directive, and once the marker is
+present the rest of the line must be a well-formed flag list: whitespace, then
+flag names separated by `|`. Anything else is a compile error in every tier,
+not a silent fall-back to the default. That includes trailing punctuation
+(`@sighash SINGLE|FORKID!`), a missing space (`@sighash:SINGLE`), a `,`
+separator, or an empty flag list. `@sighash` directly followed by any other
+character is refused the same way, so `@sighashSINGLE|FORKID` (no space) and
+`@sighashType` are errors, not prose.
+
+Inside the contract class body, a `@sighash` that is not in a method's leading
+comments, or an `@embedAlways` that is not in a property's, is a compile error
+in every tier (N-199): it would otherwise be silently ignored. That covers a
+comment sharing a line with the preceding code (`foo() {} // @sighash
+SINGLE|FORKID` belongs to `foo`'s closing brace, not to the next method), one
+above the constructor, one at the end of the class, one inside a method body,
+and one on the wrong kind of member. Mentions outside the class braces (file or
+class doc comments) are prose and are not checked.
+
+`SINGLE|FORKID` commits to only the output at the same index as the input being
+signed, which is what lets one party fix their own output and leave the rest of
+the transaction open for a counterparty to complete.
+
+On a `StatefulSmartContract` method, `SINGLE` changes the auto-injected
+continuation too: it hashes only the method's own output, the one SINGLE
+commits, so the method takes no `_changePKH` / `_changeAmount` parameters. A
+caller may still add a change output after the continuation. The covenant does
+not cover it; the funding input's own signature does. Because SINGLE does not
+pin the value of an explicit output, an `addOutput` / `addRawOutput` method
+under SINGLE must emit exactly one output carrying the full protected amount
+(for example `extractAmount(this.txPreimage)`). A mutate-only method's default
+continuation is pinned by the `_newAmount` floor, and is SINGLE by default in a
+contract whose continuation methods are all mutate-only (see "One continuation
+per input" above). See
+[`conformance/sdk-call/SingleCounter.runar.ts`](../conformance/sdk-call/SingleCounter.runar.ts).
+
+Worked example, with both directives and their falsifications:
+[`examples/ts/compiler-directives/`](../examples/ts/compiler-directives/), with a
+port in every other surface under `examples/<format>/compiler-directives/`. The
+conformance fixtures `compiler-directives` and `embed-always-fixed-array` pin
+the bytes across all seven compilers.
+
+### `@bindingVariant`
+
+Every `checkPreimage` — the one auto-injected into a `StatefulSmartContract`
+method, or one a stateless covenant calls itself — compiles to a fixed block of
+Script that ties the pushed preimage to the real spending transaction (the
+OP_PUSH_TX binding). `@bindingVariant` picks which of two such blocks a public
+method gets:
+
+| Directive | Size | Spendable when the spending tx has |
+|---|---|---|
+| none, or `@bindingVariant lowS` | 422 bytes | any nVersion, including 1 |
+| `@bindingVariant all` | 376 bytes | nVersion greater than 1 only |
+
+```typescript
+/** @bindingVariant all */
+public bump() { ... }
+```
+
+Leave it out unless you have a reason. `lowS` is the default and is what every
+method without the directive gets. Its only failure case for an honest spend
+has probability 2⁻²⁵⁶.
+
+`all` saves 46 bytes by skipping the reduction that keeps the derived
+signature canonical. Roughly half of all honest spends then carry a high-S or
+non-minimal signature, which the node refuses when the spending transaction has
+nVersion 1. **Every Rúnar SDK builds nVersion 1 transactions**, so spending an
+`all` output through the SDKs fails unpredictably. Use it only when you build
+the spending transaction yourself with nVersion greater than 1. The compiler cannot see the spending transaction and does not check
+this for you.
+
+Rules:
+
+- **`.runar.ts` only.** The other eight surface parsers have no spelling for
+  it and refuse the marker with an error naming the surface, rather than
+  silently compiling the default.
+- **Public methods only.** On a private method it is a compile error: only
+  public methods are spending entry points.
+- **Exact values.** The value is case-sensitive: `lowS` or `all`. Anything
+  else, or a second `@bindingVariant` on the same method, is a compile error,
+  never a fall-back to the default. The marker follows the same placement rules
+  as `@sighash` above.
+- **Independent of `@sighash`.** A method may carry both; the sighash flag
+  is part of the binding in either variant.
+
+The ABI does not record the choice; the difference is visible only in the
+script bytes. The conformance fixture
+[`conformance/preimage-binding/StatefulBindingAll.runar.ts`](../conformance/preimage-binding/StatefulBindingAll.runar.ts)
+pins the `all` block across all seven compilers, next to `StatefulBinding.runar.ts`
+for the default.
 
 ---
 

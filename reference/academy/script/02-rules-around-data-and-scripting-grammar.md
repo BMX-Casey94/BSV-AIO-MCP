@@ -1,4 +1,4 @@
-> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-2-basic-script-syntax/02-rules-around-data-and-scripting-grammar.md).
+> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-2-basic-script-syntax/02-rules-around-data-and-scripting-grammar.md). Agents can also search and read this documentation through its [MCP server](https://hub.bsvblockchain.org/~gitbook/mcp).
 
 # 02 - Rules Around Data and Scripting Grammar
 
@@ -24,23 +24,23 @@ The Formal Grammar for Bitcoin Script is defined as part of the Bitcoin protocol
 
 The complete script consists of two sections, the unlockScript (scriptSig) and the lockScript (scriptPubKey). The locking script is from the transaction output that is being spent, while the unlocking script is included in the transaction input that is spending the output.
 
-<figure><img src="/files/qIOEzanScTeqbwGqtgFD" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-f1936b14caa6f3d5fa9e833d51bf578bff94cad4%2Fscriptsig.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 #### Valid opcodes for unlockScript elements
 
 Current consensus rules state that an unlockScript can only contain the first 96 opcodes, which allow constants and data to be pushed onto the stack. This requirement is a part of Validity of Script Consensus Rule, defined later.
 
-<figure><img src="/files/z3eN0zJ3DKE3JiakyOLf" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-dc502207803c42d77d34b34c255dd56e4c9b6979%2Funlockingscript.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 #### IF loops
 
 A branching operator (OP\_IF or OP\_NOTIF) must have a matching OP\_ENDIF.
 
-<figure><img src="/files/F6hek0fLnfO2L7ih9lcn" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-6ea1503edbc22539065b68db7b437f83c34aba69%2FIFNOTIF.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 An OP\_ELSE can only be included between a branching operator and OP\_ENDIF pair. There can only be at most one OP\_ELSE between a branching operator and an OP\_ENDIF.
 
-<figure><img src="/files/KaczhTtPuNXWRlT6ogJt" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-3c3f050bcc45164ccfdc881e69177ef0b61286b0%2Fopelse.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 #### OP\_RETURN
 
@@ -60,7 +60,7 @@ Currently, the following 5 opcodes are disabled: OP\_2MUL, OP\_2DIV, OP\_VER, OP
 
 For a byte sequence to validly represent a numeric value, the length of the byte sequence must be less than or equal to 750,000 bytes. A byte sequence that is larger than this is a valid byte sequence but is not a valid numeric value.
 
-<figure><img src="/files/4rZZPZNiqaIuYph26GHk" alt=""><figcaption><p>This animation is INCORRECT and must be fixed both here and in Introduction to Infrastructure</p></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-3559eac509f8e3f62d03c8961e7371d2edf9d4ac%2Fnumericvaluesize.gif?alt=media" alt=""><figcaption><p>This animation is INCORRECT and must be fixed both here and in Introduction to Infrastructure</p></figcaption></figure>
 
 Note that while some operations require parameters to be valid numeric values, they may produce byte sequences which are not valid numeric values (for example, OP\_MUL may produce a byte sequence which is too large to validly represent a numeric value).
 
@@ -81,16 +81,16 @@ There are a multitude of other rules that define usage of the Bitcoin network, w
 This documentation is published with GitBook. GitBook is the documentation platform designed so that both humans and AI agents can read, navigate, and reason over technical content effectively. Learn more at gitbook.com.
 
 ## Querying This Documentation
-If you need additional information that is not directly available in this page, you can query the documentation dynamically by asking a question.
+If you need additional information that is not directly available in this page, you can query the documentation by asking a question.
 
-Perform an HTTP GET request on the current page URL with the `ask` query parameter, and the optional `goal` query parameter:
+Perform an HTTP GET request on the following URL with the `ask` and `goal` query parameters:
 
 ```
-GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-2-basic-script-syntax/02-rules-around-data-and-scripting-grammar.md?ask=<question>&goal=<endgoal>
+GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-2-basic-script-syntax/02-rules-around-data-and-scripting-grammar.md?ask=<question>&goal=<user_goal>
 ```
 
 `ask` is the immediate question: it should be specific, self-contained, and written in natural language.
-`goal` is optional and describes the broader end goal you are ultimately trying to accomplish on behalf of the user. GitBook uses it to tailor the answer towards what is most useful for that goal.
+`goal` is what the user is ultimately trying to achieve, the reason they need the answer. Sharing it helps GitBook give you a better, more relevant answer. A goal is most helpful when it describes the outcome the user wants rather than restating the question. For example, with `ask=how do I create an API token`, a goal like `automate deployments from our CI pipeline` lets GitBook tailor the answer to that use case.
 
 The response will contain a direct answer to the question and relevant excerpts and sources from the documentation.
 

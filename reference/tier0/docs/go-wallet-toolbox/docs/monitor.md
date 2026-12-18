@@ -48,6 +48,27 @@ func main() {
 }
 ```
 
+### Event channels
+
+The daemon (and the storage background broadcaster, via `storage.WithBackgroundBroadcasterChannel`) publish transaction updates on the channels the caller passes in. Events are never dropped: whatever a channel cannot take yet is buffered in memory and delivered in order. Components given the same channel share one ordered queue.
+
+| Channel (option) | Status | Published when |
+|---|---|---|
+| `WithBroadcastedTxChannel` | `waiting` | a delayed-broadcast tx is queued |
+| | `broadcasted` | the POST is accepted, or the Arcade SSE stream moves the tx out of `unsent`/`sending` first (exactly one of the two reports it) |
+| | `doubleSpend`, `invalidTx`, `serviceError` | the POST is rejected or fails |
+| `WithProvenTxChannel` | `mined` | a proof arrives over SSE or `check_for_proofs` finds one |
+| | `doubleSpend`, `invalidTx`, `waiting` | SSE REJECTED is confirmed, or is requeued for rebroadcast; `check_for_proofs` finds a changed state |
+| `WithBroadcasterStatusChannel` | `received`, `sentToNetwork`, `acceptedByNetwork`, `seenOnNetwork`, `seenMultipleNodes`, `stumpProcessing`, `mined`, `immutable`, `invalidTx`, `doubleSpend`, `pendingRetry`, `unknown` | every SSE event for a tx known to the storage, whether or not it changed the stored state. Needs `WithBroadcastEventStream`. |
+
+All three channels carry `wdk.CurrentTxStatus`, so one channel can be passed to all of them: the events then arrive in a single order and the reader filters by `Status`. On the broadcaster status channel the Arcade status is mapped by `BroadcastStatusEvent.StandardizedStatus` (`MINED` → `mined`, `REJECTED` → `invalidTx`, `DOUBLE_SPEND_ATTEMPTED` → `doubleSpend`, …; an unrecognized one → `unknown`). On this channel `invalidTx` and `doubleSpend` are what Arcade reported; the storage re-checks them, and the confirmed outcome comes on the proven channel. The event carries the block hash and height, the merkle path when Arcade sends one, and Arcade's extra info and competing txs in `Error`. The events of one tx are published in stream order.
+
+`broadcasted` comes from whichever path moves the tx first, so a host that wants it must pass the same channel to both `storage.WithBackgroundBroadcasterChannel` and `monitor.WithBroadcastedTxChannel`. A host that wires only the storage option misses `broadcasted` whenever the SSE stream gets there first, which with Arcade is most of the time. Before, that event came on the proven channel.
+
+The same status is stored per tx in `known_txs.broadcaster_status`, next to the stored `status`, whether or not anyone subscribes to the channel. `ListTransactions` returns both: `Status` (the wallet's own state: `waiting`, `broadcasted`, `mined`, …) and `BroadcasterStatus` (the latest Arcade status: `seenOnNetwork`, `immutable`, …; empty when none was received). `ListTransactionsArgs` filters on each separately with `Status` and `BroadcasterStatus`. The stored broadcaster status only moves forward along the lifecycle, so a replayed older event does not change it; `unknown` is not stored. It is cleared when the tx is requeued for rebroadcast or its block is reorged out. The column is local to this storage and is not synced.
+
+`infra.Server` does not expose the broadcaster status channel in its configuration; to use it, set up the monitor yourself.
+
 ### SynchronizeTransactionStatuses
 - Reconciles locally stored transaction records with the latest on-chain state.
 - Updates statuses (for example, pending → confirmed/failed) and stores proofs when available.
@@ -129,3 +150,46 @@ _ = daemon.Start(map[defs.MonitorTask]defs.TaskConfig{
     },
 })
 ```
+
+### Reorg handling
+When chaintracks is enabled, the monitor subscribes to reorg events. Each event lists the hashes of the blocks that are no longer on the main chain. Both modes start the same way:
+
+1. `HandleReorg` clears the merkle proof (path, root, height, block hash) of every known transaction proven in an orphaned block.
+2. Each of those transactions is set to status `reorg` and gets a `reorgInvalidatedProof` history note.
+3. Until a new proof is stored, BEEFs that include such a transaction carry its raw transaction and ancestors instead of a stale proof, so recipients can still verify them.
+
+The state lives in the database, so it survives restarts. With several storage-server instances, each one receives the event; the update is keyed on the orphaned block hash, so running it more than once changes nothing.
+
+`monitor.reorg.mode` only decides **when** the new proof is fetched:
+
+- **`immediate` (default)**: the `check_for_proofs` task (`SynchronizeTransactionStatuses`) re-proves the transactions on its next run, like any other unproven transaction.
+- **`delayed`**: `check_for_proofs` skips them until `age_seconds` have passed since their proof was cleared. This avoids fetching proofs while the chain tip may still be unstable. After that, re-proving and retries follow the usual `synchronize_tx_statuses` rules (`max_attempts`, `blocks_delay`).
+
+```yaml
+monitor:
+  reorg:
+    mode: delayed     # immediate | delayed
+    age_seconds: 600  # how long after the reorg to start re-proving
+```
+
+`synchronize_tx_statuses.blocks_delay` adds a separate, block-based safeguard in both modes: a proof is accepted only once the transaction has at least that many confirmations.
+
+### Where proofs come from
+
+With Arcade enabled, merkle proofs arrive on the Arcade SSE stream (`MINED` events). A chaintracks new-tip event only records the block and the local time it was first seen; it does not poll anything. The `check_for_proofs` task also records the tip it reads, so counting works without chaintracks.
+
+With Arcade, `check_for_proofs` polls the merkle path itself only for transactions still unproven after `synchronize_tx_statuses.proof_check_after_blocks` (default 2) blocks were first seen after the transaction was broadcast. The wallet keeps the newest `proof_check_after_blocks` blocks in the key-value store; a transaction is overdue when it was broadcast before the oldest of them was seen. Transactions this wallet never posted itself (e.g. internalized ones) are overdue at once, since no SSE proof will come for them. A requeue for rebroadcast and a reorg restart the wait. `0` polls every unproven transaction on each run.
+
+The wait applies only when Arcade is enabled **and** has a `callback_token`: without a token, broadcasts carry no `X-CallbackToken` and the SSE stream is not scoped to this wallet, so no proof would arrive. It also assumes the monitor consumes the stream (`monitor.WithBroadcastEventStream`); the infra server wires it. A library user who enables Arcade with a token but does not wire the stream into the monitor should set `proof_check_after_blocks: 0`, or proofs arrive about a block later than they could.
+
+Without Arcade (or without a callback token), `proof_check_after_blocks` is not used: there is no SSE proof push, so `check_for_proofs` polls every unproven transaction on each run, as before.
+
+**Behaviour change (without Arcade).** A new chaintracks tip no longer starts a proof check, so `check_for_proofs` is the only source of proofs without Arcade. Do not disable it in that setup; the server logs a warning at startup if both Arcade and `check_for_proofs` are off. A proof is now picked up on the next `check_for_proofs` run after the block is seen (60 s by default) instead of right on the new-tip event.
+
+Metrics:
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `wallet.proofs.overdue_txs` | gauge | Overdue transactions found in the last `check_for_proofs` run |
+| `wallet.proofs.manual_checks_total` | counter (`result` = `found` \| `not_found` \| `error`) | Manual merkle-path checks |
+| `wallet.proofs.applied_total` | counter (`source` = `sse` \| `manual`) | Proofs applied, by where they came from |

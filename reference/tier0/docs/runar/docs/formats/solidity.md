@@ -249,6 +249,8 @@ contract Auction is StatefulSmartContract {
     function bid(Sig sig, PubKey bidder, bigint bidAmount) public {
         require(checkSig(sig, bidder));
         require(bidAmount > this.highestBid);
+        // The bid must be paid into the pot (continuation = prior pot + bid).
+        require(continuationAmount() >= extractAmount(this.txPreimage) + bidAmount);
         require(extractLocktime(this.txPreimage) < this.deadline);
 
         this.highestBidder = bidder;
@@ -258,6 +260,7 @@ contract Auction is StatefulSmartContract {
     function close(Sig sig) public {
         require(checkSig(sig, this.auctioneer));
         require(extractLocktime(this.txPreimage) >= this.deadline);
+        require(extractLocktime(this.txPreimage) < 500000000);
     }
 }
 ```
@@ -373,7 +376,7 @@ contract FungibleToken is StatefulSmartContract {
 }
 ```
 
-The `mergeBalance` property enables secure cross-input merge verification. Each input places its own verified balance in a position-dependent slot, and `hashOutputs` in BIP-143 forces both inputs to agree on the exact same output, preventing inflation attacks.
+The `mergeBalance` property is the second slot of a two-input merge. `token-ft` authenticates the companion via `otherParentTx` (companion-parent merge, W8). See `packages/runar-testing/src/__tests__/w8-token-ft-solo-merge-known-broken.test.ts`.
 
 ### SimpleNFT
 
@@ -426,6 +429,38 @@ contract SimpleNFT is StatefulSmartContract {
 
 ---
 
+## Compiler Directives
+
+Both directives are modifiers, in any order with the ones they sit beside:
+
+```solidity
+contract Directives is SmartContract {
+    Addr immutable pubKeyHash;
+    ByteString immutable embedAlways deployTag;   // @embedAlways
+
+    function spendSingle(Sig sig, PubKey pubKey) public sighash(SINGLE | FORKID) {   // @sighash
+        ...
+    }
+}
+```
+
+- `embedAlways` is a property modifier, written before the name next to
+  `immutable`. A property NAMED `embedAlways` still works: the word is the name
+  when `;` or `=` follows it.
+- `sighash(FLAGS)` is a function modifier next to `public`. Inside the
+  parentheses only flag names and `|` may appear.
+
+The flag list is the same as the `.runar.ts` `@sighash` directive: `|`-separated
+names from `ALL`, `NONE`, `SINGLE`, `FORKID`, `ANYONECANPAY`, exactly one base
+type (`ALL`/`NONE`/`SINGLE`), and `FORKID` is mandatory. Every tier refuses — it
+never ignores — a sighash spelling on a non-public method, two on one method, a
+malformed argument, a bad flag set, and either directive on the wrong kind of
+member. A `@sighash` / `@embedAlways` COMMENT is rejected on this surface
+(the parser does not read comments), with an error naming the spelling above.
+See [Compiler Directives](../language-reference.md#compiler-directives) for what
+the two directives do, and `examples/sol/compiler-directives/` for a worked
+port of both (N-093).
+
 ## Type Mapping
 
 | Solidity-like type | Rúnar type |
@@ -447,6 +482,25 @@ contract SimpleNFT is StatefulSmartContract {
 | `Point` | `Point` |
 
 Both Solidity-style names (`int256`, `bool`, `bytes`, `address`) and Rúnar-native names (`bigint`, `boolean`, `ByteString`, `Addr`) are accepted. The parser normalizes to Rúnar types.
+
+### `Sha256Digest` is not a type name on this surface
+
+`Sha256Digest` is a TypeScript-ecosystem spelling: `packages/runar-lang/src/types.ts`
+declares `export type Sha256Digest = Sha256`, and every surface that borrows a real
+language's type vocabulary — `.runar.ts`, `.runar.go`, `.runar.rs`, `.runar.py`,
+`.runar.zig`, `.runar.rb`, `.runar.java` — normalizes the alias in its own frontend.
+The Solidity-like and Move-style surfaces deliberately do not. They imitate languages
+that never had the name, so their vocabulary carries only the canonical `Sha256`.
+
+Seven surfaces resolve it, two do not, and that split is a decision rather than an
+artifact of which parser file the alias table happens to live in. Widening the
+Solidity-like vocabulary would be a language change; it is not one the two imitation
+surfaces need.
+
+Write `Sha256`. All seven compilers must reject the alias here —
+`conformance/negatives/N24-sha256digest-alias-sol.runar.sol` is the gate, and
+`conformance/subtype-parity/Sha256DigestAlias.runar.ts` is the matching positive
+control for the surfaces that do resolve it.
 
 ---
 
@@ -486,7 +540,9 @@ Elliptic curve operations on secp256k1 points are available:
 | `verifyWOTS` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | WOTS+ verification (w=16, SHA-256). One-time use per keypair. |
 | `verifySLHDSA_SHA2_128s` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-128s (FIPS 205). Stateless, multi-use. |
 | `verifySLHDSA_SHA2_128f` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-128f. Fast variant. |
-| `verifySLHDSA_SHA2_192s` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-192s. 192-bit security. |
-| `verifySLHDSA_SHA2_192f` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-192f. Fast variant. |
-| `verifySLHDSA_SHA2_256s` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-256s. 256-bit security. |
-| `verifySLHDSA_SHA2_256f` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SLH-DSA-SHA2-256f. Fast variant. |
+| `verifySLHDSA_SHA2_192s` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SHA-256-only variant with SLH-DSA-SHA2-192s shapes; not FIPS 205 (see note). |
+| `verifySLHDSA_SHA2_192f` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SHA-256-only variant with SLH-DSA-SHA2-192f shapes (fast); not FIPS 205 (see note). |
+| `verifySLHDSA_SHA2_256s` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SHA-256-only variant with SLH-DSA-SHA2-256s shapes; not FIPS 205 (see note). |
+| `verifySLHDSA_SHA2_256f` | `(msg: ByteString, sig: ByteString, pubkey: ByteString) => bool` | SHA-256-only variant with SLH-DSA-SHA2-256f shapes (fast); not FIPS 205 (see note). |
+
+> **The 192/256 SLH-DSA functions are SHA-256-only, not FIPS 205.** FIPS 205 needs SHA-512 for those parameter sets, which Bitcoin Script cannot express (issue #137). A standard SLH-DSA-SHA2-192/256 signature will not verify; see [language-reference.md](../language-reference.md).

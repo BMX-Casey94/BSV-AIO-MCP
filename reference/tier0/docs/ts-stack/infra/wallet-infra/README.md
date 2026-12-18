@@ -8,6 +8,20 @@ See [Service Resource Profiles](../../docs/reference/service-resource-profiles.m
 for RPC ceilings, API/monitor role separation, official-image provider settings,
 and Wallet Storage HPA prerequisites.
 
+## Backup and disaster recovery
+
+Wallet users need both recoverable root keys and wallet records/derivation
+metadata. This service stores data; its server identity key does not replace a
+user's root key. Operators must provide consistent encrypted database backups,
+versioned retention, independent restore access and measured recovery objectives.
+Replication and `/healthz` do not prove backup recoverability.
+
+Use [Wallet backup and recovery](../../docs/guides/wallet-backup-recovery.md),
+[BRC-38/39 per-user portability](../../docs/guides/wallet-data-portability.md) and
+[the recovery drill](../../docs/guides/wallet-recovery-drill.md). Include schema,
+required external stores and secret-store access in an isolated operator
+restore test; review background-job side effects before activating the copy.
+
 ## Key Features
 
 1. #### Out-of-the-Box UTXO Management
@@ -179,4 +193,17 @@ If you prefer a serverless, production-grade setup, follow the [**Google Cloud D
 
 ## License
 
-The license for the code in this repository is the Open BSV License. Refer to [LICENSE.txt](./LICENSE.txt) for the license text.
+The license for the code in this repository is the Apache License 2.0. Refer to [LICENSE](./LICENSE) for the license text.
+
+### Optional header and recovery settings
+
+`WALLET_STORAGE_CHAINTRACKS_URL` selects an explicit mainnet Go Chaintracks
+endpoint such as `https://headers.example/chaintracks/v2`. The service rejects
+credentials, query strings, fragments, other networks and non-HTTPS endpoints.
+Omit it to retain the network default. The same client verifies headers and
+consumes reorganization events. After building, run
+`node --test scripts/configuredChaintracks.test.mjs`.
+
+`WALLET_STORAGE_RECOVER_INPUT_PROOFS=true` opts into bounded proof recovery
+on supported Toolbox versions. The default is off. Upgrade the storage provider
+before enabling it. Recovery reads do not authorize broadcast.

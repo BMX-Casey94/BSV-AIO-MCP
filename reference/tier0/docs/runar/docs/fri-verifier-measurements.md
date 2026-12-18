@@ -1,10 +1,21 @@
 # FRI Verifier Measurements
 
+> **v1 (F-007): `verifySP1FRI` is refused by the compiler, and the emitted
+> verifier body is fail-closed (`OP_0 OP_VERIFY`) — it accepts no proof.**
+> Every "accepted" / "accepts" / "compile + execute" statement and every
+> deploy/spend row on this page was measured on the pre-F-007 PoC body,
+> which ended in `OP_1` and never checked the per-query MMCS openings, the
+> FRI fold chain, the final-poly equality or the Steps 6/7 OOD constraint
+> check — so those acceptances are not evidence of verification. Script
+> sizes and op counts remain representative (the fail-closed change moves
+> the body by two opcodes). See `docs/sp1-fri-verifier.md` §8.0 for the
+> missing pieces and the post-v1 plan.
+
 > **⚠ Status — Not production-ready.**
 > SP1 FRI verifier codegen is shipped on the **Go tier only** (`compilers/go/codegen/sp1_fri.go`). The other six tiers (TS / Rust / Python / Zig / Ruby / Java) carry the parser surface but have no Stack-IR codegen — contracts that call `verifySP1FRI` from a non-Go tier will fail at the codegen stage with a clear panic pointing here. The Go-native runtime intrinsic (`packages/runar-go/runar.go::VerifySP1FRI`) is a **simulation mock** that always returns `true` — it does NOT verify the proof off-chain. On-chain enforcement happens only in compiled Bitcoin Script.
 >
 > **Status snapshot:**
-> * **Landed**: Go-tier codegen body + measurements below + the `evm-guest` production preset (`compiler.SP1FriPresetMust("evm-guest")`) compile + execute under the script VM at the natural production tuple (`degreeBits=10, log_blowup=1, log_final_poly_len=0`).
+> * **Landed (pre-F-007; superseded — see above)**: Go-tier codegen body + measurements below + the `evm-guest` production preset (`compiler.SP1FriPresetMust("evm-guest")`) compiled + executed under the script VM at the natural production tuple (`degreeBits=10, log_blowup=1, log_final_poly_len=0`).
 > * **Mocked / deferred**: native off-chain proof verification, codegen ports to TS / Rust / Python / Zig / Ruby / Java, mainnet broadcast validation at scale.
 > * **Next deliverable**: full off-chain native verifier (so SDK simulators can validate proofs without going to chain) — tracked outside this branch.
 
@@ -51,7 +62,7 @@ path with peephole — what gets deployed).
 |---------------------------------|-------------------------|--------------------------|-----------------------------------------------|------------|-----------------------|
 | Proof size (postcard)           | 326,909 B (~319 KB)     | n/a                      | 80-200 KB                                     | -          | over target, under any limit |
 | Compiled script (prelude+body)  | 1,609,627 B (~1.57 MB)  | n/a                      | < 2 MB                                        | 10 MB      | within target          |
-| Compiled locking script (deployed, peephole) | n/a        | 849,054 B (~829 KB)      | < 2 MB                                        | 10 MB      | within target          |
+| Compiled locking script (deployed, peephole) | n/a        | 849,055 B (~829 KB)      | < 2 MB                                        | 10 MB      | within target          |
 | Total emit ops                  | 848,377                 | n/a                      | -                                             | -          | (informational)        |
 | Unlocking-prelude ops           | 164                     | n/a                      | -                                             | -          | (informational)        |
 | Locking-body ops                | 848,213                 | n/a                      | -                                             | -          | (informational)        |
@@ -340,7 +351,7 @@ on 2026-04-25 (post-peephole, deployable artifact bytes):
 
 | Preset             | num_queries | FRI security (bits) | PoW grinding (bits) | Total bits | Locking-script size | vs. BSV default `maxscriptsizepolicy = 500 KB` |
 |--------------------|-------------|---------------------|---------------------|------------|---------------------|----------------------------------------------|
-| `evm-guest` / `production-100` | 100 | ~100 (`num_queries × log_blowup`) | 32 (16 commit + 16 query) | ~132 | 849,054 B (~829 KB) | 1.66× over |
+| `evm-guest` / `production-100` | 100 | ~100 (`num_queries × log_blowup`) | 32 (16 commit + 16 query) | ~132 | 849,055 B (~829 KB) | 1.66× over |
 | `production-64`    | 64          | ~64                 | 32                  | ~96        | 766,182 B (~748 KB) | 1.49× over |
 | `production-16`    | 16          | ~16                 | 32                  | ~48        | 641,916 B (~626 KB) | 1.25× over |
 | `minimal-guest` (PoC) | 2        | ~2                  | 2 (1 commit + 1 query) | ~4   | 248,560 B (~242 KB) | within default (informational only — PoC tuple) |
@@ -362,8 +373,9 @@ fixture regeneration (the `evm-guest/proof.postcard` is pinned at
 locking-script-size measurements above are valid without regen because
 the verifier code path is parameter-determined; only the unlocking
 script (which carries per-query openings) depends on the fixture. A
-follow-up sibling regen target — `tests/vectors/sp1/fri/evm-guest-q64/`
-and `evm-guest-q16/` — is filed if the BSVM team needs end-to-end
+follow-up pair of sibling regen targets alongside the existing
+`tests/vectors/sp1/fri/evm-guest/` — evm-guest-q64 and evm-guest-q16,
+neither of which exists yet — is filed if the BSVM team needs end-to-end
 validation at the fallback tuples; the `regen/src/main.rs` would gain
 a `NUM_QUERIES` const + CLI flag and the existing `make_two_adic_config`
 already parameterises on it.

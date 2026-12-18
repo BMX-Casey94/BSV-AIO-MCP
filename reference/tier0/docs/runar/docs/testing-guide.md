@@ -202,10 +202,13 @@ If you write a rejection assertion, make it name the input and the mechanism.
 
 ## When `TestContract` is enough, and when a real `Spend` is mandatory
 
-`TestContract` is an **AST interpreter with mocked ECDSA**. It walks the parsed
-contract (`RunarInterpreter.executeMethod` over the `ContractNode`), not the
-compiled Bitcoin Script, and `checkSig` / `checkMultiSig` / `checkPreimage` /
-`verifyRabinSig` always return `true`.
+`TestContract` is an **AST interpreter whose crypto is a mixture, not a
+blanket mock** (R-112). It walks the parsed contract
+(`RunarInterpreter.executeMethod` over the `ContractNode`), not the compiled
+Bitcoin Script. `checkSig` and `verifyRabinSig` run the real algorithm;
+`checkPreimage` is stubbed to `true`; `checkMultiSig` refuses outright — it
+throws rather than answer, because it cannot verify a signature set without
+array values.
 
 > **`TestContract` proves business logic. It never proves spendability.**
 
@@ -562,7 +565,15 @@ The full per-tier tooling for Go, Rust, Python, Zig, Ruby, and Java is documente
 
 `TestContract` is the primary test helper. It compiles a contract from source, uses the **interpreter** (not the Script VM) to execute methods, and tracks state changes.
 
-> **Important:** `TestContract` uses mocked ECDSA cryptographic operations — `checkSig`, `checkMultiSig`, and `checkPreimage` always return `true`. This is intentional: it lets you test business logic (state transitions, assertions, arithmetic) without managing real keys or signatures. The post-quantum (`verifyWOTS`, `verifySLHDSA_SHA2_*`) and Schnorr / EC-arithmetic builtins are **not** mocked — they execute the real algorithm in the interpreter. See [Cryptographic verification in tests](#cryptographic-verification-in-tests) below for the full mocked-vs-real list and the escape hatches for exercising real ECDSA / preimage rejection.
+> **Important:** `TestContract`'s crypto is a mixture, not a blanket mock
+> (R-112). `checkSig` and `verifyRabinSig` execute the real algorithm;
+> `checkPreimage` is stubbed to `true`, which is intentional: it lets you
+> test business logic (state transitions, assertions, arithmetic) without
+> managing a real transaction sighash. `checkMultiSig` refuses — it throws
+> rather than answer, because it cannot verify a signature set without array
+> values; use `ScriptVM` for a real `OP_CHECKMULTISIG`. The post-quantum
+> (`verifyWOTS`, `verifySLHDSA_SHA2_*`) and Schnorr / EC-arithmetic builtins
+> are also real. See [Cryptographic verification in tests](#cryptographic-verification-in-tests) below for the full mocked-vs-real list and the escape hatches for exercising real ECDSA / preimage rejection.
 
 > **`TestContract` proves business logic, never spendability.** It is an AST
 > interpreter — it never runs the compiled Bitcoin Script. See
@@ -646,18 +657,29 @@ expect(result.success).toBe(true);
 
 ## Cryptographic verification in tests
 
-`TestContract` runs contracts through the reference **AST** interpreter (`RunarInterpreter`, which walks the parsed `ContractNode`), not a Bitcoin Script VM. The interpreter mocks the ECDSA / preimage builtins so you can write business-logic tests without managing real keys, signatures, or transaction sighashes. The trade-off: a `TestContract` test that "rejects a bad signature" by passing a malformed `sig` value **does not actually exercise ECDSA verification** — `checkSig` returned `true` either way. The rejection in such a test, if there is one, comes from some *other* assertion in the method (a hash mismatch, a state check, etc.), not from the signature being invalid.
+`TestContract` runs contracts through the reference **AST** interpreter (`RunarInterpreter`, which walks the parsed `ContractNode`), not a Bitcoin Script VM. Its crypto is a mixture, not a blanket mock (R-112): `checkSig` and `verifyRabinSig` run the real algorithm, `checkPreimage` is stubbed to `true` (real preimage verification needs a full transaction context, which an off-chain unit test does not have), and `checkMultiSig` refuses — it throws rather than answer, because it cannot verify a signature set without array values. The remaining trade-off: a `TestContract` test that "rejects a bad signature" by passing a malformed `sig` value **does** exercise real ECDSA verification — `checkSig` fails it. What such a test cannot exercise is preimage/sighash validity: a malformed `preimage` field is caught, if at all, by some *other* assertion in the method (a hash mismatch, a state check, etc.), not by `checkPreimage`, which always returns `true`.
 
-This applies symmetrically to every native-tier mock package: `runar` (Go), `runar::prelude` (Rust), `runar` (Python), `runar` (Zig), `runar` (Ruby), and `runar.lang` (Java) all ship `MockSig` / `mock_sig` / `MockPubKey` / `MockPreimage` helpers plus mock `CheckSig` / `CheckPreimage` that always return `true`. Native-tier tests are running the contract as plain code in the host language — they verify business logic, not on-chain cryptographic acceptance.
+This applies to every native-tier package — `runar` (Go), `runar::prelude` (Rust), `runar` (Python), `runar` (Zig), `runar` (Ruby), `runar.lang` (Java) — but the crypto is **not** a blanket mock, and the helper names are not uniform. What is actually true today:
+
+| | Signature-verify | `mock_sig` / `mock_pub_key` helpers |
+|---|---|---|
+| Go | **real** ECDSA over the fixed test message (`CheckSig`, `CheckMultiSig`) | **absent** — use `runar.Alice.PubKey` and `runar.SignTestMessage(runar.Alice.PrivKey)`; `MockPreimage()` is the only `Mock*` function |
+| Rust | **real** (`check_sig`) | `mock_sig()`, `mock_pub_key()`, `mock_preimage()` |
+| Python | **real** (`check_sig`) | `mock_sig()`, `mock_pub_key()` |
+| Zig | **real** (`checkSig`, via bsvz) | `mockPreimage()` only |
+| Ruby | **real** (`check_sig`) | `mock_sig`, `mock_pub_key` |
+| Java | mocked — `MockCrypto.checkSig` is a null check | absent |
+
+`checkPreimage` is stubbed to `true` in every tier: real preimage verification needs a full transaction context, which an off-chain unit test does not have. Native-tier tests run the contract as plain code in the host language — they verify business logic, not on-chain acceptance.
 
 ### What is mocked vs. real in the interpreter
 
 | Builtin | Behavior in interpreter | Notes |
 |---------|------------------------|-------|
-| `checkSig` | **Mocked → always `true`** | Real ECDSA verification requires a transaction sighash that the interpreter does not synthesize. |
-| `checkMultiSig` | **Mocked → always `true`** | Same reason as `checkSig`. |
+| `checkSig` | **Real** | Runs the actual ECDSA verification over the fixed `TEST_MESSAGE`. A bad or malformed signature fails it. |
+| `checkMultiSig` | **Refuses — throws** | Cannot verify a signature set without array values; use `ScriptVM` for a real `OP_CHECKMULTISIG`. |
 | `checkPreimage` | **Mocked → always `true`** | The interpreter does not synthesize a BIP-143 preimage; use `setMockPreimage` to control the *fields* the contract reads. |
-| `verifyRabinSig` | **Mocked → always `true`** | Rabin verification is not implemented in the interpreter. |
+| `verifyRabinSig` | **Real** | Runs the actual Rabin verification: `(sig² + padding) mod n === SHA256(msg) mod n`. |
 | `verifyWOTS` | **Real** | Runs the actual WOTS+ verification (hash-chain replay). A bad WOTS+ signature *does* fail this check. |
 | `verifySLHDSA_SHA2_*` | **Real** (all 6 parameter sets) | Runs the actual FIPS 205 verifier. |
 | `sha256`, `hash160`, `hash256`, `ripemd160` | **Real** | Standard hash functions. |
@@ -665,15 +687,15 @@ This applies symmetrically to every native-tier mock package: `runar` (Go), `run
 | `ecAdd`, `ecMul`, `ecMulGen`, `ecNegate`, `ecOnCurve`, `ecModReduce`, `ecEncodeCompressed`, `ecMakePoint`, `ecPointX`, `ecPointY` | **Real** | secp256k1 field/group arithmetic. Schnorr-ZKP and other EC-arithmetic contracts therefore *do* fail the interpreter when the math is wrong. |
 | All math / bitwise / preimage-extractor builtins | **Real** (or fixed test values for preimage extractors) | See the `TestContract` mock-preimage table for the configurable subset. |
 
-The pattern: **mocked = anything whose real implementation needs an ECDSA / Bitcoin sighash context the interpreter does not own**; **real = anything that's a pure function of its inputs** (hashes, EC arithmetic, hash-based PQ signatures, modular arithmetic). PQ and Schnorr-ZKP contracts are exempt from BUG-005's caveats for exactly this reason.
+The pattern: **stubbed = `checkPreimage` only**, because real preimage verification needs a full transaction context the interpreter does not own; **refuses = `checkMultiSig`**, because it needs array values the interpreter does not have; **real = everything else** — ECDSA (`checkSig`), Rabin (`verifyRabinSig`), hashes, EC arithmetic, and hash-based PQ signatures are all pure functions of their inputs. PQ and Schnorr-ZKP contracts are exempt from BUG-005's caveats for exactly this reason.
 
 ### Escape hatches for real-crypto rejection
 
 If you genuinely need to assert that *the on-chain signature check would reject this input*, `TestContract` is not the right tool. Pick one of:
 
-1. **`ScriptVM` (TypeScript, Go, Rust, Python).** Each of these tiers wraps an upstream BSV SDK's Bitcoin Script interpreter (see CLAUDE.md ⇒ "Off-chain Script VM (`ScriptVM`)" for the exact wrapper and per-tier capabilities). `ScriptVM` executes the *compiled* locking + unlocking scripts and runs real `OP_CHECKSIG` / `OP_CHECKSIGVERIFY` against the supplied signature, pubkey, and sighash. This is the only off-chain path that exercises real ECDSA verification. **Zig, Ruby, and Java have no `ScriptVM`** — by documented project policy, no canonical upstream BSV SDK script interpreter is usable for those tiers (Ruby/Java have no `bsv-blockchain` SDK; the Zig `bsvz` engine does not compile on the repo's Zig 0.16 toolchain).
+1. **`ScriptVM` (TypeScript, Go, Rust, Python).** Each of these tiers wraps an upstream BSV SDK's Bitcoin Script interpreter (see CLAUDE.md ⇒ "Off-chain Script VM (`ScriptVM`)" for the exact wrapper and per-tier capabilities). `ScriptVM` executes the *compiled* locking + unlocking scripts and runs real `OP_CHECKSIG` / `OP_CHECKSIGVERIFY` against the supplied signature, pubkey, and sighash. This is the only off-chain path that exercises real `OP_CHECKSIG` against a transaction sighash. **Zig, Ruby, and Java have no `ScriptVM`** — by documented project policy, no canonical upstream BSV SDK script interpreter is usable for those tiers (Ruby/Java have no `bsv-blockchain` SDK; the Zig `bsvz` engine does not compile on the repo's Zig 0.16 toolchain).
 2. **Regtest integration tests (all 7 tiers).** `integration/{ts,go,rust,python,ruby,zig,java}` ship end-to-end harnesses that deploy the compiled contract to a local BSV regtest node and spend it for real. Real keys, real ECDSA, real preimage. This is the canonical real-crypto rejection path for Zig, Ruby, and Java.
-3. **Conformance byte-parity (all 7 tiers).** The conformance suite verifies all 7 compilers produce byte-identical Stack IR + script hex for every fixture (subject to the per-fixture `compilers` allowlist). If the TS compiler's compiled hex passes a real-crypto ScriptVM test, and the Zig/Ruby/Java compilers produce the same bytes, the on-chain behavior is the same — but byte-parity is *semantic* assurance, not a VM-level rejection test in those tiers.
+3. **Conformance byte-parity (all 7 tiers).** The conformance suite verifies all 7 compilers produce byte-identical canonical ANF IR + script hex for every fixture (subject to the per-fixture `compilers` allowlist). Stack IR is not compared (R-096). If the TS compiler's compiled hex passes a real-crypto ScriptVM test, and the Zig/Ruby/Java compilers produce the same bytes, the on-chain behavior is the same — but byte-parity is *semantic* assurance, not a VM-level rejection test in those tiers.
 
 ### Concrete example: this test does NOT prove signature rejection
 
@@ -683,14 +705,15 @@ import { TestContract } from 'runar-testing';
 const contract = TestContract.fromSource(p2pkhSource, { pubKeyHash });
 
 it('rejects a bad signature', () => {
-  // This test fails for the WRONG reason. `checkSig` is mocked to return true,
-  // so the rejection (if any) comes from the assert(hash160(pubKey) === this.pubKeyHash)
-  // line, not from the signature being malformed.
+  // This passes, but it proves less than its name says. `checkSig` verifies
+  // against the fixed test message, not this transaction: a garbage `sig` fails
+  // here, but so would a perfectly valid signature over the real BIP-143
+  // sighash, and a `signTestMessage(privKey)` signature passes for ANY transaction.
   const result = contract.call('unlock', {
     sig: '00'.repeat(70),       // intentionally garbage
     pubKey: validCompressedPk,  // hash160 still matches pubKeyHash
   });
-  expect(result.success).toBe(false); // FAILS — the interpreter accepts this.
+  expect(result.success).toBe(false); // passes — and says nothing about the on-chain OP_CHECKSIG.
 });
 ```
 
@@ -721,7 +744,7 @@ For Zig, Ruby, and Java contracts, drop the `ScriptVM` step and write the equiva
 
 ## Script VM Testing (Compiled Script Execution)
 
-The `ScriptVM` class can be used directly for lower-level testing without the `TestSmartContract` wrapper. Unlike `TestContract` (which interprets the parsed Rúnar AST with mocked crypto), `ScriptVM` executes actual compiled Bitcoin Script opcodes.
+The `ScriptVM` class can be used directly for lower-level testing without the `TestSmartContract` wrapper. Unlike `TestContract` (which interprets the parsed Rúnar AST, with `checkSig` bound to a fixed test message and `checkPreimage` stubbed), `ScriptVM` executes actual compiled Bitcoin Script opcodes.
 
 ```typescript
 import { ScriptVM, hexToBytes, bytesToHex, disassemble } from 'runar-testing';
@@ -773,7 +796,7 @@ The reason mirrors the [Off-chain Script VM (`ScriptVM`)](../CLAUDE.md) policy: 
 
 1. **ANF interpreter** — write the test against the `runar-testing`-style harness in your tier (the native `runar` package's `CompileCheck` + the contract-as-native-code pattern shown earlier in this guide). The interpreter does not single-step opcodes, but it does evaluate the same ANF IR the compiler emits, so you can pinpoint the *line* of contract logic that fails — just not the *opcode* it lowered to.
 2. **Regtest** — deploy the compiled artifact to a local BSV regtest node via `integration/{zig,ruby,java}`. You can rebuild the locking + unlocking scripts by hand, run them through `bitcoin-cli`'s script-decoding tools, and step the failing path that way. Slower than `runar debug`, but it's the canonical real-VM path for these tiers.
-3. **Cross-tier `runar debug`** — for any contract written in a format the TS / Go / Rust / Python frontends accept (every format does — frontend parity is a hard project invariant), you can compile the contract with the Java/Ruby/Zig frontend, then re-compile the same source with `runar` (TS) and run `runar debug` on the TS-tier artifact. Because all 7 compilers produce byte-identical Stack IR + script hex for non-allowlisted fixtures, stepping the TS artifact tells you what the Java/Ruby/Zig artifact does on-chain.
+3. **Cross-tier `runar debug`** — for any contract written in a format the TS / Go / Rust / Python frontends accept (every format does — frontend parity is a hard project invariant), you can compile the contract with the Java/Ruby/Zig frontend, then re-compile the same source with `runar` (TS) and run `runar debug` on the TS-tier artifact. Because all 7 compilers produce byte-identical script hex for non-allowlisted fixtures, stepping the TS artifact tells you what the Java/Ruby/Zig artifact does on-chain.
 
 ---
 
@@ -958,9 +981,9 @@ import (
 )
 
 func TestP2PKH_Unlock(t *testing.T) {
-	pk := runar.MockPubKey()
+	pk := runar.Alice.PubKey
 	c := &P2PKH{PubKeyHash: runar.Hash160(pk)}
-	c.Unlock(runar.MockSig(), pk)
+	c.Unlock(runar.SignTestMessage(runar.Alice.PrivKey), pk)
 }
 
 func TestP2PKH_Unlock_WrongKey(t *testing.T) {
@@ -969,10 +992,9 @@ func TestP2PKH_Unlock_WrongKey(t *testing.T) {
 			t.Fatal("expected assertion failure for wrong public key")
 		}
 	}()
-	pk := runar.MockPubKey()
-	wrongPk := runar.PubKey("\x03" + string(make([]byte, 32)))
+	pk := runar.Alice.PubKey
 	c := &P2PKH{PubKeyHash: runar.Hash160(pk)}
-	c.Unlock(runar.MockSig(), wrongPk)
+	c.Unlock(runar.SignTestMessage(runar.Bob.PrivKey), runar.Bob.PubKey)
 }
 
 func TestP2PKH_Compile(t *testing.T) {
@@ -1015,7 +1037,7 @@ Contracts that call `AddOutput()` track outputs via the embedded `StatefulSmartC
 ```go
 func TestFungibleToken_Transfer(t *testing.T) {
 	c := newToken(alice, 100)
-	c.Transfer(runar.MockSig(), bob, 30, 1000)
+	c.Transfer(runar.SignTestMessage(runar.Alice.PrivKey), bob, 30, 1000)
 	out := c.Outputs()
 	if len(out) != 2 {
 		t.Fatalf("expected 2 outputs, got %d", len(out))
@@ -1038,10 +1060,10 @@ The `runar` package provides:
 | Category | Functions |
 |----------|-----------|
 | **Types** | `Int`, `Bigint` (`int64`), `Bool` (`bool`), `PubKey`, `Sig`, `ByteString`, `Sha256`, `Addr` (all `string`-backed) |
-| **Mock crypto** | `CheckSig`, `CheckMultiSig`, `CheckPreimage`, `VerifyRabinSig`, `VerifyWOTS` — always return `true` |
+| **Crypto** | `CheckSig`, `CheckMultiSig` — **real** ECDSA over the fixed test message; `VerifyRabinSig`, `VerifyWOTS`, `VerifySLHDSA_*` — **real** verification; `CheckPreimage` — stubbed to `true` (needs a transaction context) |
 | **Real hashes** | `Hash160`, `Hash256`, `Sha256Hash`, `Ripemd160Func` — compute real values |
 | **Math** | `Abs`, `Min`, `Max`, `Within`, `Safediv`, `Safemod`, `Clamp`, `Sign`, `Pow`, `MulDiv`, `PercentOf`, `Sqrt`, `Gcd`, `Log2`, `ToBool` |
-| **Test helpers** | `MockSig()`, `MockPubKey()`, `MockPreimage()` |
+| **Test helpers** | `MockPreimage()`, `SignTestMessage(privKeyHex)`, and the `Alice` / `Bob` / `Charlie` key pairs (`.PubKey`, `.PrivKey`). There is no `MockSig()` or `MockPubKey()` in this package — a real signature over a real key pair is what `CheckSig` needs |
 | **Preimage extractors** | `ExtractLocktime`, `ExtractOutputHash`, `ExtractAmount`, etc. — return fixed test values |
 
 Byte-backed types use `string` (not `[]byte`) so that `==` comparison works naturally in Go.
@@ -1109,18 +1131,18 @@ use runar::prelude::*;
 
 #[test]
 fn test_unlock() {
-    let pk = mock_pub_key();
+    let pk = ALICE.pub_key.to_vec();
     let c = P2PKH { pub_key_hash: hash160(&pk) };
-    c.unlock(&mock_sig(), &pk);
+    c.unlock(&ALICE.sign_test_message(), &pk);
 }
 
 #[test]
 #[should_panic]
 fn test_unlock_wrong_key() {
-    let pk = mock_pub_key();
-    let wrong_pk = vec![0x03; 33];
+    let pk = ALICE.pub_key.to_vec();
+    let wrong_pk = BOB.pub_key.to_vec();
     let c = P2PKH { pub_key_hash: hash160(&pk) };
-    c.unlock(&mock_sig(), &wrong_pk);
+    c.unlock(&BOB.sign_test_message(), &wrong_pk);
 }
 
 #[test]
@@ -1207,7 +1229,8 @@ The `runar::prelude` provides:
 | Category | Functions |
 |----------|-----------|
 | **Types** | `Int`, `Bigint` (`i64`), `PubKey`, `Sig`, `ByteString`, `Sha256`, `Addr` (all `Vec<u8>`) |
-| **Mock crypto** | `check_sig`, `check_multi_sig`, `check_preimage`, `verify_rabin_sig`, `verify_wots` — always return `true` |
+| **Signature verify (real)** | `check_sig`, `check_multi_sig` — real ECDSA verification over the fixed test message; `verify_rabin_sig`, `verify_wots` — real Rabin / WOTS+ verification |
+| **Mocked** | `check_preimage` — always returns `true` (no transaction context off-chain) |
 | **Real hashes** | `hash160`, `hash256`, `sha256`, `ripemd160` — compute real values |
 | **Math** | `safediv`, `safemod`, `clamp`, `sign`, `pow`, `mul_div`, `percent_of`, `sqrt`, `gcd`, `log2`, `bool_cast` |
 | **Byte ops** | `num2bin`, `len`, `cat`, `substr` |
@@ -1341,9 +1364,17 @@ function makePointHex(x: bigint, y: bigint): string {
   return x.toString(16).padStart(64, '0').toUpperCase()
        + y.toString(16).padStart(64, '0').toUpperCase();
 }
+
+// The contract's Fiat-Shamir challenge: e = bin2num(hash256(R || P))
+function deriveChallenge(rHex: string, pubKeyHex: string): bigint { /* ... */ }
 ```
 
 ### Example: Testing a Schnorr ZKP Contract
+
+The contract (`examples/ts/schnorr-zkp/SchnorrZKP.runar.ts`) derives the
+challenge `e` on-chain, so the test computes it the same way and passes only
+`(rPoint, s)`. A verifier that took `e` from the spender would be forgeable for
+any public key (see `docs/contract-patterns.md`).
 
 ```typescript
 describe('SchnorrZKP contract', () => {
@@ -1356,17 +1387,17 @@ describe('SchnorrZKP contract', () => {
     const [rX, rY] = scalarMul(GX, GY, r);
     const rHex = makePointHex(rX, rY);
 
-    const e = 7n;
+    const e = deriveChallenge(rHex, pubKeyHex);
     const s = mod(r + e * privKey, EC_N);
 
     const c = TestContract.fromSource(source, { pubKey: pubKeyHex });
-    const result = c.call('verify', { rPoint: rHex, s, e });
+    const result = c.call('verify', { rPoint: rHex, s });
     expect(result.success).toBe(true);
   });
 
   it('rejects a proof with wrong s value', () => {
     // ... same setup but pass s + 1n ...
-    const result = c.call('verify', { rPoint: rHex, s: s + 1n, e });
+    const result = c.call('verify', { rPoint: rHex, s: s + 1n });
     expect(result.success).toBe(false);
   });
 });

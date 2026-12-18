@@ -1,5 +1,7 @@
 # @bsv/btms
 
+Release candidate `1.2.7`. Refreshes packed Apache-2.0 license, notice, patent and incorporated-material attribution files. No API, wire or data migration is required. Redistributors must retain the included license and notice files.
+
 **Basic Token Management System** - A modular library for managing UTXO-based tokens on the BSV blockchain.
 
 ## Overview
@@ -88,11 +90,11 @@ for (const asset of assets) {
 
 BTMS uses a 3-field PushDrop token format that aligns with the `BTMSTopicManager`:
 
-| Field | Description                               |
-| ----- | ----------------------------------------- |
-| 0     | Asset ID (or `"ISSUE"` for new tokens)    |
-| 1     | Amount (positive integer as UTF-8 string) |
-| 2     | Metadata (optional JSON string)           |
+| Field | Description                                                      |
+| ----- | ---------------------------------------------------------------- |
+| 0     | Asset ID (or `"ISSUE"` for new tokens)                           |
+| 1     | Amount (canonical positive base-10 safe integer as UTF-8 string) |
+| 2     | Metadata (optional JSON string)                                  |
 
 ### Issuance
 
@@ -104,6 +106,14 @@ When transferring tokens, field 0 contains the canonical asset ID. The TopicMana
 
 - Total output amounts cannot exceed input amounts for the same asset
 - Metadata must match across inputs/outputs for the same asset
+
+Amounts must use canonical decimal digits with no sign, decimal point, exponent,
+or leading zero, and must be at most `Number.MAX_SAFE_INTEGER`
+(`9007199254740991`). This is both the per-output and public API ceiling.
+Balance, history, selection, proof, and change calculations fail closed if an
+aggregate would exceed that exact-integer range. Custom change strategies are
+accepted only when every output is a positive safe integer and their exact sum
+equals the requested change.
 
 ## API Reference
 
@@ -374,4 +384,11 @@ For overlay deployment, see the `@bsv/btms-backend` package.
 
 ## License
 
-Open BSV License version 6. See [LICENSE.txt](./LICENSE.txt).
+Apache License 2.0. See [LICENSE](./LICENSE).
+
+## SDK4 hotfix peer requirement
+
+The SDK4 peer alternative starts at `@bsv/sdk ^4.0.1`, which restores numeric
+wallet results and legacy wire compatibility. Existing SDK2/3 alternatives and
+lower bounds remain unchanged. SDK4 users should install the 4.0.1 hotfix; no
+application-wallet wire or data migration is required.

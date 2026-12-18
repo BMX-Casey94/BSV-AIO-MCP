@@ -1,4 +1,4 @@
-> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-5-op_push_tx/02-elliptic-curve-signatures-in-bitcoin.md).
+> For the complete documentation index, see [llms.txt](https://hub.bsvblockchain.org/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-5-op_push_tx/02-elliptic-curve-signatures-in-bitcoin.md). Agents can also search and read this documentation through its [MCP server](https://hub.bsvblockchain.org/~gitbook/mcp).
 
 # 02 - Elliptic Curve Signatures in Bitcoin
 
@@ -12,7 +12,7 @@ This is achieved by making the message from a rigidly defined transaction pre-im
 
 <table><thead><tr><th width="85">Item</th><th width="162">Name</th><th>Description, Length and format</th></tr></thead><tbody><tr><td>1</td><td>nVersion</td><td>The version of the protocol being used to define this transaction - 4 Bytes little-endian integer</td></tr><tr><td>2</td><td>hashPrevouts</td><td>either a SHA256 hash of the transaction's concatenated input source / sources or a 32 byte null string if SIGHASH_ANYONECANPAY is used - 32 Byte hash string</td></tr><tr><td>3</td><td>hashSequence</td><td>the concatenation of the input nSequence value / values or a null string if SIGHASH_ANYONECANPAY is used - 32 Byte hash string</td></tr><tr><td>4</td><td>outpoint</td><td>Outpoint for input being signed - concatenation of input TXID + Vout - 32 Byte transaction hash + 4 Byte little-endian integer</td></tr><tr><td>5</td><td>lockScriptLength</td><td>Locking script length - a <a href="https://wiki.bitcoinsv.io/index.php/VarInt">VarInt</a> - 1, 3, 5 or 9 bytes depending on script length</td></tr><tr><td>6</td><td>lockScript</td><td>Locking script for output being spent - scriptLen byte string</td></tr><tr><td>7</td><td>value</td><td>Value of input - An integer representing the input's satoshi value - 8 Byte little-endian integer</td></tr><tr><td>8</td><td>nSequence</td><td>Then nSequence value for input being signed - 4 byte little-endian integer</td></tr><tr><td>9</td><td>hashOutputs</td><td>If SIGHASH_ALL is used, this value is the SHA256 hash of the concatenation of all transaction outputs in <a href="https://wiki.bitcoinsv.io/index.php/Bitcoin_Transactions#Format_of_a_Transaction_Output">Transaction output format</a>. If SIGHASH_SINGLE is used, this value is the SHA256 hash of only the output corresponding to the input's Vin index. If SIGHASH_NONE is used, this is a null string - 32 Byte hash string</td></tr><tr><td>10</td><td>nLocktime</td><td>The nLocktime value for the transaction - 4 byte little-endian integer</td></tr><tr><td>11</td><td>sighash</td><td>The SIGHASH flags being applied to this signature - 4 bytes, XX000000 where XX is Sighash Flag</td></tr></tbody></table>
 
-<figure><img src="/files/915A3xsPiZ4MMQbWZiAo" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-669e32d2eac7c09ee96681c1bcc09d07f4d891c5%2FBSVA-BitcoinScript_Chapter5-Animation01.gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 To calculate a signature the following mathematical data points are used:
 
@@ -53,7 +53,7 @@ The full signature is a concatenation of r and s in DER format as outlined below
 | s (must be positive) | 32 if positive or if negative, append 0x00 in MS byte to generate absolute value giving length 33 bytes | e.g. df2ccb52c7243c55bde34934bd55efbdac21c74a20bb7b438d1b6de3311f   |
 | Sighash type         | 1                                                                                                       | e.g 41 (SIGHASH\_ALL)                                               |
 
-<figure><img src="/files/c4CG2owrEPJj2TbdurVk" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://3421145409-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FRTEKu4E7Fvtss3GI9CYU%2Fuploads%2Fgit-blob-cd8796fb2dcbd62bdf347f244e2bc3097059a6d7%2FBSVA-BitcoinScript_Chapter4-Animation06%20(1).gif?alt=media" alt=""><figcaption></figcaption></figure>
 
 
 ---
@@ -62,16 +62,16 @@ The full signature is a concatenation of r and s in DER format as outlined below
 This documentation is published with GitBook. GitBook is the documentation platform designed so that both humans and AI agents can read, navigate, and reason over technical content effectively. Learn more at gitbook.com.
 
 ## Querying This Documentation
-If you need additional information that is not directly available in this page, you can query the documentation dynamically by asking a question.
+If you need additional information that is not directly available in this page, you can query the documentation by asking a question.
 
-Perform an HTTP GET request on the current page URL with the `ask` query parameter, and the optional `goal` query parameter:
+Perform an HTTP GET request on the following URL with the `ask` and `goal` query parameters:
 
 ```
-GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-5-op_push_tx/02-elliptic-curve-signatures-in-bitcoin.md?ask=<question>&goal=<endgoal>
+GET https://hub.bsvblockchain.org/higher-learning/bsv-academy/introduction-to-bitcoin-script/chapter-5-op_push_tx/02-elliptic-curve-signatures-in-bitcoin.md?ask=<question>&goal=<user_goal>
 ```
 
 `ask` is the immediate question: it should be specific, self-contained, and written in natural language.
-`goal` is optional and describes the broader end goal you are ultimately trying to accomplish on behalf of the user. GitBook uses it to tailor the answer towards what is most useful for that goal.
+`goal` is what the user is ultimately trying to achieve, the reason they need the answer. Sharing it helps GitBook give you a better, more relevant answer. A goal is most helpful when it describes the outcome the user wants rather than restating the question. For example, with `ask=how do I create an API token`, a goal like `automate deployments from our CI pipeline` lets GitBook tailor the answer to that use case.
 
 The response will contain a direct answer to the question and relevant excerpts and sources from the documentation.
 

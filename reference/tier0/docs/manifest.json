@@ -1,6 +1,6 @@
 {
-  "generated": "2026-10-27",
-  "count": 291,
+  "generated": "2026-12-18",
+  "count": 436,
   "files": {
     "go-sdk/docs/concepts/42.md": {
       "sha256": "9fc2b82dc6a87061d585759b9ae6c561a33eaa6b05723f0a5138fccac2e6e8df",
@@ -72,6 +72,10 @@
     },
     "go-sdk/docs/examples/authenticated_messaging/README.md": {
       "sha256": "7db61b3519f159a2b29efa4f622275ed1b3fd4613f67f2928ddce5958ac95a16",
+      "example": false
+    },
+    "go-sdk/docs/examples/bdk/README.md": {
+      "sha256": "6c76b39e87a216631983af513d9a8f26095bf80bc6b2424a5284ebffb5f68629",
       "example": false
     },
     "go-sdk/docs/examples/broadcaster/broadcaster.md": {
@@ -163,7 +167,7 @@
       "example": false
     },
     "go-sdk/docs/examples/README.md": {
-      "sha256": "cd1782aeb07bec982efdfabb3bfb3995acc47c7ee97d8a33a5c2ab4533038d13",
+      "sha256": "3848965d44dffb23d3fa4459c1950caa496609fca69234faa2dcdf14169577a9",
       "example": false
     },
     "go-sdk/docs/examples/registry_register/README.md": {
@@ -194,20 +198,20 @@
       "sha256": "3accab01cf9b97c3377f5e10ac0d513b207d807df134e85d931321df87839621",
       "example": false
     },
-    "go-sdk/docs/examples/verify_transaction/README.md": {
-      "sha256": "daddaa194e3a95c101e1a0bfbe05773d4358f40ba8d4e45b07fd46a60ee039bc",
-      "example": false
-    },
     "go-sdk/docs/README.md": {
       "sha256": "15976b727caf69040bb43eb5b64849521ed8a1383873b96c864ce76b0bb3da09",
       "example": false
     },
     "go-sdk/README.md": {
-      "sha256": "38a834943609d8cdfb0f1f580b5081be3aac5e76aed5fef52550662983eca827",
+      "sha256": "a95de3baff345257caa714992ec5b82f3a1346f34b6b31f5fcdc7efa00f8d106",
+      "example": false
+    },
+    "go-wallet-toolbox/docs/certifier.md": {
+      "sha256": "577adabb3e03bc93cf4c81706fb2843e8373042692aefe51d3c6585197300466",
       "example": false
     },
     "go-wallet-toolbox/docs/monitor.md": {
-      "sha256": "e7d27fdbe17f0dc329c6657a98c8ba09e68791653d65106c545728dbfb7dd7e6",
+      "sha256": "833c6f30f7b1875d6392e1c24afa2773f632d41af42d4dc1251024c408998964",
       "example": false
     },
     "go-wallet-toolbox/docs/storage_server.md": {
@@ -215,11 +219,11 @@
       "example": false
     },
     "go-wallet-toolbox/docs/storage.md": {
-      "sha256": "18efa241ea72e7b2f11eed3b0e4f63dcdff5fe5c3891991b5203ef9400c0505d",
+      "sha256": "d24ff2735270bc41b971b71541476e8e2ce171ce8b31d934b63dafaf6e4df2bf",
       "example": false
     },
     "go-wallet-toolbox/docs/testing-postgres.md": {
-      "sha256": "1bd2c83cf7c401b40095d0c127afaeb43495a3629ecf2124b735f68bc364fae2",
+      "sha256": "da5aed879af8e1ce061946b7f61941038f26bd5a709ca4794f7b6541d446b31d",
       "example": false
     },
     "go-wallet-toolbox/docs/throughput-bottleneck-report.md": {
@@ -238,13 +242,21 @@
       "sha256": "aea84ee1032f07e3280cec4b477e7d6c18a053673c458b8fcfc5fb5024d6612e",
       "example": false
     },
+    "go-wallet-toolbox/docs/tx-lifecycle.md": {
+      "sha256": "375d13c63e1b279e90ba42406648723fd934e2a6c81ebed960408bd54ef5bd8c",
+      "example": false
+    },
     "go-wallet-toolbox/docs/utxo-lifecycle.md": {
-      "sha256": "90e7bc172070ec02c50a69bd92d5ea567b2851311e732f788244d3da414b9f42",
+      "sha256": "c95d50656b1b6d94e7f6b695fa1b78dbb36dada71157558e35f875b0ef4cbbd3",
       "example": false
     },
     "go-wallet-toolbox/docs/wallet.md": {
-      "sha256": "3ef85ada180b831c523c9b5743466dd86772566a0af0d610d217596ea0b96342",
+      "sha256": "063ea5e0e79f9482f3082347383d256e27039cc1dbf418addae1510f5c949828",
       "example": false
+    },
+    "go-wallet-toolbox/examples/complex_wallet_examples/certifier_server_example/README.md": {
+      "sha256": "18131e441f60d54e3757a74d3e0a322458477e8cef7118e85d987cd456a99808",
+      "example": true
     },
     "go-wallet-toolbox/examples/complex_wallet_examples/create_faucet_server/QUICK_START.md": {
       "sha256": "b48a17ec1e203682d5178ad6c57118d0c00ef143ef285029fe00da10457f8f45",
@@ -319,7 +331,7 @@
       "example": true
     },
     "go-wallet-toolbox/examples/throughput_mode/throughput-mode.md": {
-      "sha256": "0fa2b34f0afa4df7118d05b3eacd4a8bd22f246f69435741bb0753bae4f14e3d",
+      "sha256": "751cced87d0239bfcde5f698caa47d8840e84b52c11e611a6d51235e6a9234fd",
       "example": true
     },
     "go-wallet-toolbox/examples/wallet_examples/create_data_tx/create_data_tx.md": {
@@ -342,16 +354,12 @@
       "sha256": "b6fbb48eab95e2f9d67f46c676368194e34548bf13d09a6b0b1fdae9d67ce27b",
       "example": true
     },
-    "go-wallet-toolbox/examples/wallet_examples/internalize_tx_from_faucet/internalize_tx_from_faucet.md": {
-      "sha256": "0e0b8f5bdc01be12b18c6d545df60a38dbf7a82029a5a8ae42d4e3258707283f",
-      "example": true
-    },
     "go-wallet-toolbox/README.md": {
-      "sha256": "4eab214bd3b3eee62d5f98a8f463b865e841a478f7a55eb4918f1627e723e923",
+      "sha256": "50e6ca1e8b80014fc3a3ca1ac02613dae356f5472c7f70d16890a4359873ca01",
       "example": false
     },
     "runar/docs/api-reference.md": {
-      "sha256": "67ec000167e6deb7e2967ad3ee7a377ef06e99677476c39df9e0fb9a58870525",
+      "sha256": "2c1d9e7b0455319681adc41fed98c28677352c331ab4540647f3955967b416c6",
       "example": false
     },
     "runar/docs/audit/2026-07-oracle-remediation-status.md": {
@@ -359,11 +367,11 @@
       "example": false
     },
     "runar/docs/audit/2026-08-ec-degenerate-cases.md": {
-      "sha256": "d157ab2a0119203d3f9e1e31129bda04c394083330bc556a3f2657964e65d297",
+      "sha256": "63d472c722a8d67c05a6cd5c9a8e8873b01d17d4e15d3517277b3b30ddde4d4f",
       "example": false
     },
     "runar/docs/audit/2026-08-go-only-crypto-oracles.md": {
-      "sha256": "5d32bc86e2b26506d05a84e599bce7869002a95b1d4c6c4c4d9f36f99b90a356",
+      "sha256": "3f30c6f0acb3c1b5fd07df177c4006cc769c04b225535da859b114b4f97ecd94",
       "example": false
     },
     "runar/docs/audit/2026-08-regression-drill.md": {
@@ -374,6 +382,10 @@
       "sha256": "f49128d9b9accae53388a6df746477bbd55f10fde64672d88a4a58dc42827b38",
       "example": false
     },
+    "runar/docs/audit/bug-id-collisions.md": {
+      "sha256": "191a6bda43971a2ddf48da87276d8d08a14cc2f8845ae8edf7b9bf73e51fe337",
+      "example": false
+    },
     "runar/docs/audit/upstream-bsv-sdk-bip143-hashprevouts.md": {
       "sha256": "1c3b5212325ae4599fde3f3986d5d2b949aafd082ccb82420cf6fc3133cf11bf",
       "example": false
@@ -382,60 +394,68 @@
       "sha256": "d741855aeb5b9462b7993daf870cd7ffcfb84a8695d038d02e9e51fb42b4fed1",
       "example": false
     },
+    "runar/docs/chronicle-opcode-policy.md": {
+      "sha256": "aff4393055715be6fa78c6fe41956cfc9cb03a45a0741e81f66ae173f58848d6",
+      "example": false
+    },
     "runar/docs/compiler-architecture.md": {
-      "sha256": "cc3c9311be8b8aaf6edf55e7497a163dcb0343e9abca07b82114a267c73f06d0",
+      "sha256": "5178490536bcf8dd7cb5da5aa7f57fbff157dd3371f5ea103c130e17f39806be",
       "example": false
     },
     "runar/docs/contract-patterns.md": {
-      "sha256": "4f6589e89c0e5d89249fbee04c6e6eb4efc7fe3628bfff1e6e929167fa907bb6",
+      "sha256": "2b4b2b4f75688ba39c3823399ec43440f0873d1c49c5799134add75da22c4d57",
       "example": false
     },
     "runar/docs/cross-covenant-pattern.md": {
-      "sha256": "e537b8a198fc4fc98aad47a9d56f0da9f505d55299d82196d8229f1a85b07a34",
+      "sha256": "c497857895a241944e4b1015bb296fb52221c0041450f2befb500de352eb3615",
+      "example": false
+    },
+    "runar/docs/experiments/script-size-optimizer-results.md": {
+      "sha256": "44c61b09f275a657ad0012c8a1d17474213a8c4413688a3b4f715566ad785eca",
       "example": false
     },
     "runar/docs/formats/go.md": {
-      "sha256": "42e9f66d1afa3df900a59f5109a6e167cfe7332f372cde29125c56d16e799e8f",
+      "sha256": "761e6d7032456ae988a7badc8c500e02a85de2d9c68e06516e147e584a9c864f",
       "example": false
     },
     "runar/docs/formats/java.md": {
-      "sha256": "314e5efccc2a5d4d3079d2f1da3e5d042683ecc7d48830246c81c37e36d5ce88",
+      "sha256": "b04a78b34c8607a34ac862d6d66fba7282e60acc7c3c2bc5aa6761f872fd7025",
       "example": false
     },
     "runar/docs/formats/move.md": {
-      "sha256": "c7259e80fb58b8c3dfdb762c70fa5720b2cca24cbb6ca910511abcecdfa244ac",
+      "sha256": "b4b08bede9d94cf82f266edb50d87df956bfbfa88a5a69f3a8929f8835a73ede",
       "example": false
     },
     "runar/docs/formats/python.md": {
-      "sha256": "6eee4dd59a09147ca1ac95ff91ed9fe4a3bc0d9ab4cb8f24241cbfe8dd82e3f1",
+      "sha256": "9f7bac7df33dbe86f73eb8f04a308190d5eab7dea522f88453fdd8e2da42b319",
       "example": false
     },
     "runar/docs/formats/README.md": {
-      "sha256": "7b047883e1f978a1d5528acb9275adf24707b63e9853342361c2d4e0f7795753",
+      "sha256": "a56355b60e52d026aa545dd62d7a518dfc66c061942f6ad587bf9950929454db",
       "example": false
     },
     "runar/docs/formats/ruby.md": {
-      "sha256": "0c1f2f8a1fc2f4b67d7577382699541b7ab225f3f5eefc7fc33fe2915150f991",
+      "sha256": "6e6044e0610aff95d317f4530b6ae1242548e6c4eedf53aa82a264ea4e127ea8",
       "example": false
     },
     "runar/docs/formats/rust.md": {
-      "sha256": "8ba6ab07f7f0cc6ef31aa9a3a8df187f3c45993982f07ff2cf26b02df41e7d33",
+      "sha256": "ab339fe1f219a113fb3caf7f076e34600314e9f0d4a48733f1a04f5ce429214a",
       "example": false
     },
     "runar/docs/formats/solidity.md": {
-      "sha256": "c6019593091b8d5f37771b6cfca918fcbe90cfc74e6bf0564c6c4fabedcec2b0",
+      "sha256": "ab2a746c9b0e60687184b2ef7a1f9d320a9e7da6a327ba98df6895d6898cf01b",
       "example": false
     },
     "runar/docs/formats/typescript.md": {
-      "sha256": "3ad7c34ecd75feeccecb6fbdf1639c322921f821bc2c0125c655fdecd27cf025",
+      "sha256": "cc517af2c02e639a15186026e1a251a84a1e9e2bb02b32ef5c2b26cfdeb25790",
       "example": false
     },
     "runar/docs/formats/zig.md": {
-      "sha256": "bf195b8bbb5e0f92f4868c7674aa0855261f925f5030da2a5d9c70370d3754f1",
+      "sha256": "ebfe293d2013d3571d211a6780fa80fc60e22854b47fe1595a3668934c90fcbf",
       "example": false
     },
     "runar/docs/fri-verifier-measurements.md": {
-      "sha256": "9781cdb5a619d1b065ed5ad8f65c8b1e53825ff9092971240fea72777140fbcc",
+      "sha256": "a3052b007d03bc79a4626999aab1016ae1d8ff780a098ecedac1fd0df83f0600",
       "example": false
     },
     "runar/docs/gate0-evaluation.md": {
@@ -443,31 +463,31 @@
       "example": false
     },
     "runar/docs/getting-started.md": {
-      "sha256": "4f7ad51f794c4c3042a00ffd706bc2558b8f8e927c51842384e25d199e5b7c31",
+      "sha256": "282f1c54ea7dff4eb2006957ae79b2423ded2f939e1c6059ffabfafd1611d3df",
       "example": false
     },
     "runar/docs/integration-guide.md": {
-      "sha256": "761403a6d971c8851cef1cf795ae5806de21a5320f14df835e57f353717efdfa",
+      "sha256": "73f5fb40c0e72b17d024d211b6645d44300076897773be06bb7685faf85b5218",
       "example": false
     },
     "runar/docs/java-tier-plan.md": {
-      "sha256": "a40061de3dab38f2b55209eb6cf644e06ec6841a87edbc627ef12bccbe5c6f84",
+      "sha256": "8e4016062503182bfeae28830022ba4c30255aacfb6d95f2fe30e324ff63409c",
       "example": false
     },
     "runar/docs/language-reference.md": {
-      "sha256": "cb49796ee98e7798bcab9599b3edd744e850868a1ca276a511ba1b6b64192344",
+      "sha256": "14a13d04bf574ff5605bf1abf11c73f2fefcee06ef72ff33076636e8455c8025",
       "example": false
     },
     "runar/docs/ordinals-guide.md": {
-      "sha256": "a66ac08b296c49cdc0bf10022c98f2325e5e62697a0758ec60c79833d300bb21",
+      "sha256": "814c67724b1a9d89d3e0c29b29042370fd3c066c59fcb1c61bcb00cb4f3778e2",
       "example": false
     },
     "runar/docs/post-quantum-analysis.md": {
-      "sha256": "ad65e5fe4051fea94ebe0ddd9af6105ea2333ee94069ad534cda5811008f4ec7",
+      "sha256": "567f63d124fd5c527c861d5e5aba54fd5ea84757404633d32059e06b4b2a9a61",
       "example": false
     },
     "runar/docs/sp1-fri-verifier.md": {
-      "sha256": "62955b3558f2443b2a41d4e3aca9a596af9976a24456e0a36a73e331555cd39d",
+      "sha256": "c9f9e8fa52054984b7d4b8113d5365327b5f4fb10194b89acb91abd6db19f460",
       "example": false
     },
     "runar/docs/sp1-proof-format.md": {
@@ -475,11 +495,11 @@
       "example": false
     },
     "runar/docs/test-skips.md": {
-      "sha256": "86f0c4f042f8a86e82a79aa4e92369b40863066d8d782f701d452a4185716a88",
+      "sha256": "3e36a611f21accf1696daf3b7b41081b56cdb4df3ad6c77d21d19babb98b2f1b",
       "example": false
     },
     "runar/docs/testing-guide.md": {
-      "sha256": "fe0ae7f40113ffceaa20c4f24c4e67cb899c1bd629b210ab3f185d8f6014623a",
+      "sha256": "e4c974e69c8e1ae37833711fdd9a201373abd470c6a132bbf061696c24a2ed0d",
       "example": false
     },
     "runar/docs/zig-parity-status.md": {
@@ -496,6 +516,10 @@
     },
     "runar/examples/end2end-example/move/PriceBet.test.ts": {
       "sha256": "a6aa0637e0cce1d70c4df4d5d072ec46c8990cbe48e72e5ee3bb513d28c36dd3",
+      "example": true
+    },
+    "runar/examples/end2end-example/PriceBet.cross-format.test.ts": {
+      "sha256": "6666df56747d3a012a922f1324cd4b28836a3c31de3d1fed2f9f50939564e58b",
       "example": true
     },
     "runar/examples/end2end-example/python/conftest.py": {
@@ -527,23 +551,11 @@
       "example": true
     },
     "runar/examples/end2end-example/ts/regtest-demo-settle.ts": {
-      "sha256": "4e62a8c6aeafb8b650627c51ca72e768f452be47fa0e4581032dd164e2aaae41",
+      "sha256": "a639cbdd4fb8b4ee1c7b0484acef32b889035e2135f630f0e2590cd0fa9f7627",
       "example": true
     },
     "runar/examples/end2end-example/ts/regtest-demo.ts": {
-      "sha256": "dafba938d7134d7b578a7fa49fae7edb97815f1e5c5a72bfc449197a758b3420",
-      "example": true
-    },
-    "runar/examples/end2end-example/webapp-blackjack/bitcoin.go": {
-      "sha256": "70b76af8d5ce079076c139d9630a02f63e14420345dd18abef3bc48ae0601be5",
-      "example": true
-    },
-    "runar/examples/end2end-example/webapp-blackjack/blackjack.go": {
-      "sha256": "e4bbc6f9dddf81c5c0b75bdd388852f9d76720af72606227c90f90ee438b6c0a",
-      "example": true
-    },
-    "runar/examples/end2end-example/webapp-blackjack/BlackjackBet.runar.ts": {
-      "sha256": "dd7c402dbe2276ae558d2f76511939c030453b37925b669fae6332aa6319ccec",
+      "sha256": "e1a51efaa9d81e9ce00d774c714aead3fbb01868bb4578999b85f999976fc408",
       "example": true
     },
     "runar/examples/end2end-example/webapp-blackjack/README.md": {
@@ -551,15 +563,19 @@
       "example": true
     },
     "runar/examples/go/sp1_fri_verifier_main.go": {
-      "sha256": "af055fa03fc6b9fd457d18b1df27dc319ca7593c4efdfb40b2e5b67a536c555c",
+      "sha256": "9890dd80078ed57be8871d96fb03715730e19422c76d75895d84f8d4cde9467b",
       "example": true
     },
     "runar/examples/go/sp1_verifier_main.go": {
-      "sha256": "8f94923165d79cbaf338a63d3c0b6783f58686236bb11003495b84fe222fcde3",
+      "sha256": "44c8dd23e573665fb1e0ba829dd3de3a6ac707ba233f3338b23518ca942272be",
       "example": true
     },
     "runar/examples/go/SP1Verifier_README.md": {
-      "sha256": "0a1b352a87ad9578f2600157c3ec814d456cdbf2b9646033c2b3dca32b54b8d8",
+      "sha256": "aedc8457a0bdf1ee4beaaed22d31eb6fcd07b3e02119687a9de0d34220ce738e",
+      "example": true
+    },
+    "runar/examples/java/javac-source-set.test.ts": {
+      "sha256": "38c270a53159333e2e9ae7148e763d553a63904ad9953b9bfe77da7d650efe15",
       "example": true
     },
     "runar/examples/java/README.md": {
@@ -567,27 +583,31 @@
       "example": true
     },
     "runar/examples/python/conftest.py": {
-      "sha256": "d4d3c8499553e1ee10d09280b56d7050590c4e85e16ddb50b429ab3fe320e5b2",
+      "sha256": "d65484d0f1b40164db94f313221930f3cae46f44206aca091689853e30874cc2",
       "example": true
     },
     "runar/examples/README.md": {
-      "sha256": "125cd5389a954d51b099ded72e421741322faa3c14001b344bbe94c9084472ab",
+      "sha256": "a4590831b47d34f942028017144e0f5dade5620c4f998d263472057ce5235f96",
       "example": true
     },
     "runar/examples/sdk-usage/sdk-usage-go.go": {
-      "sha256": "a5714aa79a1683729b0263c7ef6bb34c7c43b034a8299e4046c5930243356638",
+      "sha256": "8d425edb2757b576ac279dd405e3cce8021d912d600a75064d86311bae80fc78",
       "example": true
     },
     "runar/examples/sdk-usage/sdk-usage-typescript.ts": {
-      "sha256": "67424480fd5823e31c2e0a8a4f0e789411f588aaab0ad6b9fca844ea0b420cb5",
+      "sha256": "ab9cf4b2abed4a01c97bc475e986688a2d2ee75dcf3698f07a11b60ab2a1bd29",
       "example": true
     },
     "runar/examples/ts/example-spendability-policy.test.ts": {
       "sha256": "43b69d50d7c6e12a8ba139f512be475350ba9015bda8380eaa3093922171495e",
       "example": true
     },
+    "runar/examples/ts/r1-k1-wallet/README.md": {
+      "sha256": "0c9544b0522d2463088ce9705c8e8d4fe363b4498dde2f89643a6350dfd2c0d7",
+      "example": true
+    },
     "runar/packages/decompiler/README.md": {
-      "sha256": "4ca5f8d5ae205b6fb7fd97eb994392b189094c25526b9ef4288fc6c22598716f",
+      "sha256": "0d1c8c7723610bce2f9f7b79b1f8e59f238192579f9c87e9f794303c0f1b4d2c",
       "example": false
     },
     "runar/packages/runar-cli/README.md": {
@@ -595,55 +615,55 @@
       "example": false
     },
     "runar/packages/runar-compiler/README.md": {
-      "sha256": "adb2cdba31a9e5495ccad44095b8bd404b225ca8662f23ee387e3541ba25bf9b",
+      "sha256": "2f020841889f47b62528fd0e421ec479b428f10105878bc84cf574c9fd1f272f",
       "example": false
     },
     "runar/packages/runar-go/bn254witness/README.md": {
-      "sha256": "efdb2c917fb233785a4194811545dab16aed0112997803f75eb3266c0a0f9a5a",
+      "sha256": "9d14aaf444cdeb11e37b400993fa929b431a5f8fe1f9a2ba2d77517592a9d947",
       "example": false
     },
     "runar/packages/runar-go/README.md": {
-      "sha256": "dd13596348fb659452d9dd4a47de97c43c1841659f421dbcabc85d7565e137b3",
+      "sha256": "f805504d72529cf31f5ae6b425c106decaa1a7688c8ebe3c8d1e3fe39ba17c40",
       "example": false
     },
     "runar/packages/runar-ir-schema/README.md": {
-      "sha256": "58044e32b9e514c648917df3243a13ead01b1eb1286c253a29f82e74720a0eb0",
+      "sha256": "aac4541ddeaa352d1fd75bcb66e9adf47cf51ba51a2d6d50085e1c41e8bb8dbe",
       "example": false
     },
     "runar/packages/runar-java/README.md": {
-      "sha256": "65a4940763577342f335111fcc754fa9b367b04daf255f9fcfb581495ae861c6",
+      "sha256": "85eb378e61dbe6ecde8f8aa2d430062ca3250a59f2aa1adc26fe9ee7240348b5",
       "example": false
     },
     "runar/packages/runar-lang/README.md": {
-      "sha256": "303b24615a017f69c31a090adf380f97efbff9e455522deb022e94d421ec8e7e",
+      "sha256": "e5e92c3a42a484b31c76bb817112fbd09e7bf1c1784c4aae61bfb824cb70dbd3",
       "example": false
     },
     "runar/packages/runar-py/README.md": {
-      "sha256": "ab509500735182b5f6752d9bc6fd9c3d3279d3bfc1124ccb297ecf583bc6ac28",
+      "sha256": "1d1aa11c275eb653d65bb4b00af53926a5a4261425225da7dd3567ec00ee4c90",
       "example": false
     },
     "runar/packages/runar-rb/README.md": {
-      "sha256": "e189833670e8bd79002bc0feaa08cce04270ccf62af847665f411a62277050c8",
+      "sha256": "535b28bfd94af816c20e919d7879e12cac08c130da0abf34f478e4b15c37bf0e",
       "example": false
     },
     "runar/packages/runar-rs/README.md": {
-      "sha256": "07491f420dc40b25aaa0e9e261ec947ff1125c2b82475f0ad4332969ff5917e2",
+      "sha256": "a83793175ad418a4c904c97762d7f20c71016098b7b7510a50f97dd13b67a4c0",
       "example": false
     },
     "runar/packages/runar-sdk/README.md": {
-      "sha256": "96016f8aec5c8ef2776af47f3344599c088f1413ed684ac5aee4b34e2a1d05ee",
+      "sha256": "acfa79ea17e0bea5805b8a9dcc43d135b0d0773c8a1cc7eb884bc15f4843f1d2",
       "example": false
     },
     "runar/packages/runar-testing/README.md": {
-      "sha256": "733d7d58762a6b6be3ad6d7001e335b6f7217a41c8403d11f2680e7dd34fab6f",
+      "sha256": "60a35eb143a7e2083ab193285dc826b20bd4bce9a092a70604498ea8152cd325",
       "example": false
     },
     "runar/packages/runar-zig/README.md": {
-      "sha256": "76946a0a54d837316a18367a7053cb1b6e7c0cb3d3df4d3f91d4af5bfd79742f",
+      "sha256": "0f372fa9f71444c3de09dc1631ec459c7372b2c939b64af9b177acd8517bd866",
       "example": false
     },
     "runar/README.md": {
-      "sha256": "ba3999d096f39a4960306d85827dd0db3f942857166d7bd878df33f37b6af760",
+      "sha256": "8b0cd6a76180035851f9e0fa47e8188ae45c342e5bc183bbfe6d46266edbd386",
       "example": false
     },
     "ts-sdk/docs/index.md": {
@@ -718,12 +738,24 @@
       "sha256": "1a4ada733ac726a5b978c6414a0265cf61e28811bf3ab62e16f6397494c132d8",
       "example": false
     },
+    "ts-stack/.github/SECURITY.md": {
+      "sha256": "354ccd4b2d10dfe28633bb7f93076d051661d64f473b9a2e074e70f3560c7764",
+      "example": false
+    },
+    "ts-stack/conformance/COVERAGE.md": {
+      "sha256": "f9c63453de9690cb28fba940b477bf800151935f05e1070936e6dbbb53df92d2",
+      "example": false
+    },
+    "ts-stack/docs/about/compatibility.md": {
+      "sha256": "6661d9ec943931de4d3bb11e889f03367b0f8246181e764e199e85b6d54e9299",
+      "example": false
+    },
     "ts-stack/docs/about/contributing.md": {
-      "sha256": "4251d65e660e93ab5b21bd299979c4f45e59ee4f68f36adf55ccc0f2fc16fbf7",
+      "sha256": "fa119bc3f8d9881ab0374eee890afb07e27849230eff76540d886d90752e0f5e",
       "example": false
     },
     "ts-stack/docs/about/doc-agent.md": {
-      "sha256": "26893f2d42ff26a2e321e3deb8fd2c13d6b385b78cf344f35f320b0487a8e45b",
+      "sha256": "f53ab0a80a9d987a976d61cd82b33b68d510cd28abf5ba2702afb84e9df14ee6",
       "example": false
     },
     "ts-stack/docs/about/sources.md": {
@@ -731,395 +763,943 @@
       "example": false
     },
     "ts-stack/docs/about/versioning.md": {
-      "sha256": "93a4982cc639b4e0e0a4fede76e40d2a0b98e15442e8fb1a33d740cc665f8354",
+      "sha256": "91000aaa311cb5878eb34d3afc4b9683b5301743a58df37f078b5194d75b5964",
       "example": false
     },
     "ts-stack/docs/architecture/beef.md": {
-      "sha256": "885a688788febf7c9b6d0bb0dd86cc6dc39f855aa99689ab0f2c95f9d6618a66",
+      "sha256": "c260cd4dbbe52038f473e906e831b2aa8986795f1234a0dcc4e271bef33518b4",
       "example": false
     },
     "ts-stack/docs/architecture/brc-100.md": {
-      "sha256": "33cc13cb5568d023b86e4bda25ae3ecb653c41c09f27a2fcc7156c0f8b965012",
+      "sha256": "e563873d91d6e17f584c0c886fe9279f2e1ced57a588f1239595ad4cca3f736a",
       "example": false
     },
     "ts-stack/docs/architecture/conformance.md": {
-      "sha256": "13c80cf49a0b0f9f0bb4da78d69fa3b99f45e85fb6e90bad210e858c1e01f75c",
+      "sha256": "a2c6504536dfb597ef07e6dae2da30ab1426b0ea35475f4ef31d87c0e2ca6f0b",
       "example": false
     },
     "ts-stack/docs/architecture/identity.md": {
-      "sha256": "0d7364558e218ce8edb5192b46e1a409936cd86047552857551e1d175c304d67",
+      "sha256": "b4bfad5de7a38b2b71ec79b12d68c62b6bf4941f3a6aa3a1eff5509d85bac053",
       "example": false
     },
     "ts-stack/docs/architecture/index.md": {
-      "sha256": "08bc2b68520c0e183ffd6ce3ce86d56ad6d92475f03fa77d5523b741dd8eb89c",
+      "sha256": "b694ce01a54de47dfbb2823c640a00640e7947a6f2edfda789b44b3e9ba76cab",
       "example": false
     },
     "ts-stack/docs/architecture/layers.md": {
-      "sha256": "e0a7bb27f34018f3424444120748f1b32562a55c1c23c074f08f2ba2e1e5da05",
+      "sha256": "d3bb17b8ccac362c1335d3aa1aa21ced60ad4a8cb0dcc934843f9515e4eb97ac",
+      "example": false
+    },
+    "ts-stack/docs/architecture/wallet-utxo-lifecycle.md": {
+      "sha256": "a497638a322b453ef066e9f50abbc1184881a3ae2c4dffe00122be0249a1ff16",
       "example": false
     },
     "ts-stack/docs/conformance/contributing-vectors.md": {
-      "sha256": "54dda77f68ec64005615b103996b6da73f0716811d09c9bbae5982c64e63de63",
+      "sha256": "23082ea5bfda28f7975589a779edc9ad90be8eaba9fb6bfce01dae7e8e5f8d65",
       "example": false
     },
     "ts-stack/docs/conformance/index.md": {
-      "sha256": "427bdbab96ce0a2a32151c027007db47198642a51022222c5fcbb8ee26455da7",
+      "sha256": "d35d9852bc02b930f9cad93606fc11606d78091fb4e145edcd432df632195a57",
       "example": false
     },
     "ts-stack/docs/conformance/runner-ts.md": {
-      "sha256": "09352acfdabcbe67a8bd06fd26340652e392c6e62c1078db4d02b5101caff321",
+      "sha256": "fa49af14e4d9d4ee295a6d42fd1c8e625e0eb1dcab0224ee5aae7d1413068005",
       "example": false
     },
     "ts-stack/docs/conformance/vectors.md": {
-      "sha256": "117efe1bc7177df62f9cb72ebc008b8b78554feea36649f4cf61bf0b2d0c35de",
+      "sha256": "6a80208db4ff29e64f6d33545a690107cffcb7e541143165f4f74b588b1ae39b",
       "example": false
     },
     "ts-stack/docs/get-started/choose-your-stack.md": {
-      "sha256": "0ba826da641528edcd537715e2cb751fd6a2ed15aae451f6069db89329452fd4",
+      "sha256": "d098cf252da26e46efa3e0dba679d0e01b1c3c19a2b92021598a835fe1d24ee1",
       "example": false
     },
     "ts-stack/docs/get-started/concepts.md": {
-      "sha256": "81d2cfc7f29ee0e9f68904a235239a45b67511fc6f2a15b5c99429cc14a61b03",
+      "sha256": "de771bac377b053852088ba4617444b0986eaa3a92b84b59ba586af1e323cbca",
       "example": false
     },
     "ts-stack/docs/get-started/index.md": {
-      "sha256": "91f0c768291b9f7191478cc4d28de110d783c26adf1d8969ee381125ba44485b",
+      "sha256": "5e7794757254a45cd1b7892f3f3b7869d3586e7b0c914e3ff78984ab2c8dc338",
       "example": false
     },
     "ts-stack/docs/get-started/install.md": {
-      "sha256": "4a9b3a32547a21942a243181a127a71b1f8017b407dd02576c517527a5d2714d",
+      "sha256": "8b8951408304c1314070db737453ac02599bef4b6d170e72961a7cc68585fa26",
+      "example": false
+    },
+    "ts-stack/docs/guides/brc118-payments.md": {
+      "sha256": "2c0a577b88716a07a83d84307d2e5c4724fdae56315513c9c26d70a41e2963c0",
+      "example": false
+    },
+    "ts-stack/docs/guides/brc197-fixed-child-wallet.md": {
+      "sha256": "6492b78988cc82006f95c70e064ba3e9123664529e3e0a8f9190d0609aa698ee",
+      "example": false
+    },
+    "ts-stack/docs/guides/chirp-lch-production.md": {
+      "sha256": "789bdd7b594b1ed129dd6676344d985d87c09d4e87467e17664aec96639eb6fa",
       "example": false
     },
     "ts-stack/docs/guides/compiled-package-examples.md": {
-      "sha256": "b6c7b019c090b66e7f405b16e2d7bc2d3feb0812a953c7ec4ad339e295d232bb",
+      "sha256": "a98e51f4a1efb15bd7590e5ee989adfc8ab30893c4962e44b45b140703b050d6",
+      "example": false
+    },
+    "ts-stack/docs/guides/durable-live-lookup.md": {
+      "sha256": "f62bc89f1c66130407fb141f7b07c41814666fce2816767bf56b9584217b255b",
+      "example": false
+    },
+    "ts-stack/docs/guides/durable-private-lookup-buyer.md": {
+      "sha256": "b5ea8b6d0ab0fe32c126a4854704a7cdd6142661eb90696ef69d6d1684e9aac1",
       "example": false
     },
     "ts-stack/docs/guides/http-402-payments.md": {
-      "sha256": "04e03fd0abe038a55157f13249010f3e7ebd5e27e974d2a95491449ca5dfb410",
+      "sha256": "6bf87970e464a282348db3dabb59412e39b5623401ac7b6f25ab83a7ebc97783",
+      "example": false
+    },
+    "ts-stack/docs/guides/identity-did-vc-migration.md": {
+      "sha256": "493033377f2b81527af80218953693b07caa0630e97396450bdc531cf6d7c26b",
+      "example": false
+    },
+    "ts-stack/docs/guides/identity-did-vc.md": {
+      "sha256": "d5bd9d5d9b47a082b0a26f74ca4ce25420380d0271a8989c8a3f4ac9ab35b453",
       "example": false
     },
     "ts-stack/docs/guides/index.md": {
-      "sha256": "e55963722e84934e244bb73d51877b566fc3788ef287f90c568d1f87e1fc6060",
+      "sha256": "cc76fa28c71146d5b0a2e56c9f25baba37cade264da2fcbfda5818ee447592a3",
+      "example": false
+    },
+    "ts-stack/docs/guides/lch-overlay-acquisition.md": {
+      "sha256": "3d86972bf0fdeb4afbe911f02cdb3ce35e58d355df90871d309f5b36358df11c",
+      "example": false
+    },
+    "ts-stack/docs/guides/local-action-recovery.md": {
+      "sha256": "7b38be8e957acce18631eb7e2437f29129043cf33ff280c35df7ee650933183d",
+      "example": false
+    },
+    "ts-stack/docs/guides/local-funding-recovery.md": {
+      "sha256": "fa9bb85856b738bc74e4cfd2453af09e59114a8f91e925d4b52bcdc00bac69ae",
+      "example": false
+    },
+    "ts-stack/docs/guides/local-output-knowledge-qualification.md": {
+      "sha256": "4a68661ad1653e5e50797594cd10976ccfca56ca9580b477cd9ac8b74b932526",
+      "example": false
+    },
+    "ts-stack/docs/guides/non-final-proposals.md": {
+      "sha256": "35f7b95a2e7d838bb084adc6baa1d725ade9809450d08eb98a890cc4755e4ff5",
+      "example": false
+    },
+    "ts-stack/docs/guides/output-knowledge-workbench.md": {
+      "sha256": "6c9b2b2e67ee1cea8b79084c3602aba126b10219d4f2e9e9b7e684c150b096a0",
+      "example": false
+    },
+    "ts-stack/docs/guides/paid-lookup-client.md": {
+      "sha256": "35b9af58719d50ac950a1691a5c5e727ea73c86ea1961b4a8cd64e08bb72a683",
       "example": false
     },
     "ts-stack/docs/guides/peer-to-peer-messaging.md": {
-      "sha256": "b8bd64dad6f2892670d85efcd47febf7bb2c828356df14808caaaa0a760d1b09",
+      "sha256": "213a08871a091a0781d49c98f96731d3c31d2be7352b36fa7fc67fa9869fa8b3",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-acquisition-recovery.md": {
+      "sha256": "04563f28716f274e3f7487949777518180beadd39076defa0d55fdea21f29858",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-overlay-release.md": {
+      "sha256": "78e62d42aa509fe38e32178cd93ad1a625256e212fe28a08f7b45bf6731efd73",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-publication-admission.md": {
+      "sha256": "667f7f3cfa2db910950551b0e6e201323907c65601ad78c47b65c595b012b8f5",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-publication-lookup-context.md": {
+      "sha256": "771bbfca486c8bd9db9bd310454d4bea0acc64477f9e914247d8d9fe33d20128",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-publication-storage.md": {
+      "sha256": "84fd3851ae3840fcae6f0a34de5e385d509e2e6770362bdbee680d9823d13cf1",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-purchase-alias-custody.md": {
+      "sha256": "3b241d9848fe1d89e87f3f29bf7f39dae4b5aa7472df62d2d861f274355958e8",
+      "example": false
+    },
+    "ts-stack/docs/guides/private-purchase-custody.md": {
+      "sha256": "ff5f6314ae97910b005acb47438e525fbd9b1292e7cb4b422bb133db7f1d92d2",
+      "example": false
+    },
+    "ts-stack/docs/guides/protected-operation-objects.md": {
+      "sha256": "1b9d25a93aacceab75135dd80e0092c86e8537b69bc3e838f76b488a7e215ad2",
+      "example": false
+    },
+    "ts-stack/docs/guides/protected-private-service-storage.md": {
+      "sha256": "d09da8f8fc32f7c22e4b059ee991503d8430c7977144b6ab4e8bb2a9f9dfbd9b",
+      "example": false
+    },
+    "ts-stack/docs/guides/registry-metadata.md": {
+      "sha256": "34c33ca9e012cb36161b05ef538f252a85ce24b0c0e5ba8201dbd931221fcbd3",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-authority.md": {
+      "sha256": "58acf52ffc8ac49800037ea63acca921ca58b84a092c5c6bc561e3780fb78a8f",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-codec.md": {
+      "sha256": "b2af87321968a513b00ed864b4f668e19dbe915cde093961605eb3a974e971e2",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-commitments.md": {
+      "sha256": "3662f117779ffa8e5d39255033e6b7c5d6ebf338e9ef15255f0e17c8803f9be2",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-lineage.md": {
+      "sha256": "e96f984524c590138060d633dc7bc563655a0e6aef17fd4e7b5ce4bce064deb3",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-profile-authority.md": {
+      "sha256": "9e329ec552028b2dd89941f383eb0f71e804bf78d69da051e9d8813663d7a109",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-profile-lineage.md": {
+      "sha256": "b335933be660e735ffee9c348e08986813c57a8bfa076650aad5688cd05a61b9",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-profile.md": {
+      "sha256": "894eda6dff83619319bf957a9d67fa5d3fa6b345acd274264c05ea17b3b0b13b",
+      "example": false
+    },
+    "ts-stack/docs/guides/revenue-listing-spends.md": {
+      "sha256": "58add315eed382e5d092974c77976ed65817f8e7deb401f1096e2dfa31b23ca8",
+      "example": false
+    },
+    "ts-stack/docs/guides/root-eviction-coordination.md": {
+      "sha256": "1253f67ac1539888ca30bcae4116937f4dab5a641c8a0aa3e5b8c4f3b1343763",
       "example": false
     },
     "ts-stack/docs/guides/run-overlay-node.md": {
-      "sha256": "28cadaa9222c9fc4a1c7d29878b51890af002fb5e71016e9cdbe3df1dd3a9577",
+      "sha256": "86ce2482515f7c5587a75d5e4b96842cc265ce85793a74f54c8ed784518c8008",
+      "example": false
+    },
+    "ts-stack/docs/guides/verified-private-publication.md": {
+      "sha256": "bb464a7ab3e340c68e089b13eeed3aae3c6feadbddd8099de692d689bddfa2ed",
       "example": false
     },
     "ts-stack/docs/guides/wallet-aware-app.md": {
-      "sha256": "d8cff73db7a22b07dc879c8fc0482f225485cc8174a70e8112adb24e20dbc004",
+      "sha256": "211ea76694cb94346135ddc139ebf87fe5f6f94d7a8bbaaa6d32007f5e4251f8",
+      "example": false
+    },
+    "ts-stack/docs/guides/wallet-backup-recovery.md": {
+      "sha256": "392b03e24d9cf984a882623bd931cf008bc6fe49b36dc842bf42046f46c51a28",
+      "example": false
+    },
+    "ts-stack/docs/guides/wallet-data-portability.md": {
+      "sha256": "11f25c9abfd2db4ef062c0e9aba6720122c03dd9ec16951744d7d00ec0031422",
+      "example": false
+    },
+    "ts-stack/docs/guides/wallet-recovery-agent-brief.md": {
+      "sha256": "9c0831a190686c76e1ecd75a4cec7bd721f14f03280b1933ed6b3b3cb606e514",
+      "example": false
+    },
+    "ts-stack/docs/guides/wallet-recovery-drill.md": {
+      "sha256": "6ea6cb9772394d842c91ca9d30411e64abd2993a2f4965e0da46d8b8bed25ede",
+      "example": false
+    },
+    "ts-stack/docs/guides/wallet-sync-reliability.md": {
+      "sha256": "c0804d08a8cfdcea2b2b1dd329e1e2264d5549f5ea859360988084120f6204d9",
       "example": false
     },
     "ts-stack/docs/index.md": {
-      "sha256": "629997011c17162d089837cac85bf1c83598fbab666701997342b50211f7d64d",
+      "sha256": "1381afe82c87f5fb94a0331f1624baaebeee0e2c833c47d6313f531099658bd5",
       "example": false
     },
     "ts-stack/docs/infrastructure/chaintracks-server.md": {
-      "sha256": "c7b4fb7b26e98d45febb386a928a14f8962315af453557f5756c82af3dd18ad8",
+      "sha256": "116b53d46961fb3bdda065a3708216eac2e1d4843f73e7c8ceed2ad162a58db6",
       "example": false
     },
     "ts-stack/docs/infrastructure/index.md": {
-      "sha256": "a5c2ba86cfb3407f1825c163552d645852517a7917b1b08229cbe44f6228e06e",
+      "sha256": "0e415364b09cf008897ef308116b30f6ae53a97fdeb450cd930b575f6da8592e",
       "example": false
     },
     "ts-stack/docs/infrastructure/message-box-server.md": {
-      "sha256": "ed17de60a1cf6e6591ca674d3bfbe6627fd89ba6609ac336b10f89023da84a29",
+      "sha256": "dab3a0bc3b7bfff326314e7a3a8909038e1928f9c4a388739fcd53417227849b",
       "example": false
     },
     "ts-stack/docs/infrastructure/overlay-server.md": {
-      "sha256": "2c62fce78e138b0968c7d12ed0fc78ab142af4c99ec2d744d38e5282cd6ccc0b",
+      "sha256": "42aad94b31fb8c55cf3c7e04a73b515d59365927a940f1a8abd64b592fc83b16",
       "example": false
     },
     "ts-stack/docs/infrastructure/service-edge-security.md": {
-      "sha256": "66728b558b60a51f3dbd87688e88ddb94a9d19335ee92c6e5eab7cf07dfec1ff",
+      "sha256": "91e133757af5c1d1e4de4203058e7aec3956b74dc206ae1f224d6a40fb64aac3",
       "example": false
     },
     "ts-stack/docs/infrastructure/uhrp-server-basic.md": {
-      "sha256": "31c1bc7d0a1c69cc2cba7e899bbc784b1aa4d423c9c7390f1a561388e13af980",
+      "sha256": "d9ada2bfaa922fb9418e50a74980f8a497f0b90a1392e9e9a264c143958468ef",
       "example": false
     },
     "ts-stack/docs/infrastructure/uhrp-server-cloud-bucket.md": {
-      "sha256": "e181cfb3c77c38937da5c1695a7d146cbb30813c0da957909f17d8b36857d172",
+      "sha256": "16d081fe6d7a27a48f26d01ac9c00441debdd6db7761ade55c1554189da30f45",
       "example": false
     },
     "ts-stack/docs/infrastructure/wab-ump-account-support.md": {
-      "sha256": "b9da63293c71c105d4608213ef76bb8da07fc9974e0343022284d3f8ec76d626",
+      "sha256": "d5becb1b929f6d8cd90c67a4f7fe0a76ff63a4c9a76df32f5fe5473e8263b599",
       "example": false
     },
     "ts-stack/docs/infrastructure/wab.md": {
-      "sha256": "9d4fd098ef6e11c1060a096f760f704689e031373753276bd13db83bd5f46779",
+      "sha256": "220a38af9c505a7ff1f5b18effca838c17a030bd5304e3fbe5c9ed17cd2f74ce",
       "example": false
     },
     "ts-stack/docs/infrastructure/wallet-infra.md": {
-      "sha256": "cdfddfe4f354624cf50370d21a4e72a91ae3554be33bbd2e4ff55678761f5f62",
+      "sha256": "2ad025cacffe2fe534d3b01401341c89a1527092460b3a465046be16f0d67b09",
+      "example": false
+    },
+    "ts-stack/docs/infrastructure/webrtpay-relay.md": {
+      "sha256": "b0326af43ac806a99f5a895f9cdbed8267fa4abcbeb0213f65a7fce82770eb65",
+      "example": false
+    },
+    "ts-stack/docs/packages/application/epic.md": {
+      "sha256": "db9bb9ddd452dcd1a07da716ea3ca414cee92ba1e1a7dc05e7d17369e847406c",
+      "example": false
+    },
+    "ts-stack/docs/packages/application/output-knowledge.md": {
+      "sha256": "876a0e19ab0a8511850848164b1b28a1d907c3e12fa39dd512d85acadd5fb614",
+      "example": false
+    },
+    "ts-stack/docs/packages/content/index.md": {
+      "sha256": "3b9c25d3d75331b7630d8f77e2b18112ced3d97abef54efd80824437b0afdb0f",
+      "example": false
+    },
+    "ts-stack/docs/packages/content/lch.md": {
+      "sha256": "935b2c02ab626238950f25a82d401aae203e9a50c4a3075234e17dd0e500bf50",
       "example": false
     },
     "ts-stack/docs/packages/helpers/air-gap.md": {
-      "sha256": "bd58d2ac7db6225a7a02180c4e0129a8fd486dc08bd7a6b02fc50910a9e03b82",
+      "sha256": "2e9921e0731e3f4186fc40f02ce2e4757444460f98e4f04aebe56b818bbda06a",
       "example": false
     },
     "ts-stack/docs/packages/helpers/amountinator.md": {
-      "sha256": "295741df21361523ddfeb655222f9b79ced56bd7003ace863e90ad7ec6b50459",
+      "sha256": "bb708d99dd0b8fe86c8e1c8d965843ea574db21cf551d26984300c955276c18f",
       "example": false
     },
     "ts-stack/docs/packages/helpers/create-bsv-app.md": {
-      "sha256": "b62ab7e5824a25c8c046d36f71db38c755b84995c28dee5b3bee4e9c49edc66e",
-      "example": false
-    },
-    "ts-stack/docs/packages/helpers/did-client.md": {
-      "sha256": "712f079d7062ffe5e896f330d99f70d35e8c1a9ebb756036e32b80f61bbd43de",
+      "sha256": "065d3ac6666d3c456402a52ca64eb889197b1f602e28a2535a4bd672a721cdf3",
       "example": false
     },
     "ts-stack/docs/packages/helpers/did.md": {
-      "sha256": "826e5eb232ebb638a5bf7403703bf15b2357f1e282209bfce63e6d84cb540185",
+      "sha256": "ca1164a63ee53a3fbb5ce4a3bdcd87d84729435fe3139f0d7433e544489e19dd",
       "example": false
     },
     "ts-stack/docs/packages/helpers/fund-wallet.md": {
-      "sha256": "0b63c012e7fbfef3e99e4463aa6b959722518bb9158d0ce1a07dc02802d421bc",
+      "sha256": "411a21fa52938d92fc0fc0ea5f4a9d0a82db922a8351f91cd88e04a9d9831a21",
       "example": false
     },
     "ts-stack/docs/packages/helpers/index.md": {
-      "sha256": "5be959df02ad7ca069e0291ac52a0ef03287f80240f0721dbeb93907a96f23d0",
+      "sha256": "f40f4000aafdb6b93ec043ed5cfba0bcf6060b692831e00f82b934a37cddec2f",
       "example": false
     },
     "ts-stack/docs/packages/helpers/simple.md": {
-      "sha256": "95326dc9e8b7d4db1573a79dda96a9ee51a6ed0caf136ba17530a41687bd6e8d",
+      "sha256": "09d37ebda81fb0b115e4feac9d89fd7f2e250c0f123960824dd8bd044e93694a",
       "example": false
     },
     "ts-stack/docs/packages/helpers/templates.md": {
-      "sha256": "6b663f244286cc188d68941df1b25e3309a8bcc2a7020d3ef8e814bcfe34bbc2",
+      "sha256": "d91f103defb86c10b3441bb6ec0f28fbf3744bd0430821d21d14208a2f9626d4",
       "example": false
     },
     "ts-stack/docs/packages/helpers/wallet-helper.md": {
-      "sha256": "bfa807f637f28b7e6b102e53df1dbba422ef02bd06789ef45ad0fd8a69679cc4",
+      "sha256": "741e0630c8a096f854aa8422e1e290d03be97a7bf4587921521bf6da526a26b4",
       "example": false
     },
     "ts-stack/docs/packages/index.md": {
-      "sha256": "07cf6576c51a9826403dd39ffce98b0b0491e543fcf009b74b2e50de27b505af",
+      "sha256": "ce40aea0c5a2daba75a1e2b56b503fe3fedc76863e61b652a1d12822bc45a703",
       "example": false
     },
     "ts-stack/docs/packages/messaging/authsocket-client.md": {
-      "sha256": "78e8d5e49c3e064468c0f79a042e9e4d8cd1f0bd7e6f29fea8dd7e6bad4e4a79",
+      "sha256": "e30dac14cb86769a60e5b187b38440ccd463d42e02f9ab4c3ae2e0410caf486e",
       "example": false
     },
     "ts-stack/docs/packages/messaging/authsocket.md": {
-      "sha256": "b1dd3653e989efd9d611b17bdbaa6c753396a851eb8eba996743c26866f14d69",
+      "sha256": "dfc312ffc1013c6455f49497f98dc1362c31d122533723bac2fe60aad66086ac",
+      "example": false
+    },
+    "ts-stack/docs/packages/messaging/group-messaging.md": {
+      "sha256": "933922a3f11b509c5d131b535b112317758c3d9e6bf6ee6ab68854d46332aca0",
       "example": false
     },
     "ts-stack/docs/packages/messaging/index.md": {
-      "sha256": "d96aa460d9d2a2b3045d78ce76c5c91243c88667a9359c871bb029871ccd0d70",
+      "sha256": "f8603c6d72a5f45f7884918aafe4df3a1899dd21a6b04ac8283410a22082f977",
       "example": false
     },
     "ts-stack/docs/packages/messaging/message-box-client.md": {
-      "sha256": "315940d7dbc12f08596f8fed37d59d9b8b7dda40ea3915f66e4cfb6ef8985509",
+      "sha256": "9378a73ce28eacfeeae96f90546ea19adfa2419acefd8cd96039c11eb2f46329",
+      "example": false
+    },
+    "ts-stack/docs/packages/messaging/paymail.md": {
+      "sha256": "ee3615652482335f9fb11c05dacd7d10e0afc7c855acf2dc5351db29969b9091",
+      "example": false
+    },
+    "ts-stack/docs/packages/messaging/webrtpay.md": {
+      "sha256": "946a795bb2636685f97639cf5c9aff91299b0d01408aa7783583e82212147e9f",
+      "example": false
+    },
+    "ts-stack/docs/packages/middleware/402-pay.md": {
+      "sha256": "3d0a5aad63c147c0737296b87d92eb2ae8a3cadef7cb8365f531ce337d9cb9d9",
+      "example": false
+    },
+    "ts-stack/docs/packages/middleware/auth-express-middleware.md": {
+      "sha256": "4dc452aa168e92f571589d2aa6b10e9ff24fa1ac38b8ce453c4b0c89fcdbcb3b",
+      "example": false
+    },
+    "ts-stack/docs/packages/middleware/auth.md": {
+      "sha256": "9d8a288d93a4da84aefd6174f3f30bd4a49f42c75703f72214cab210d610121b",
+      "example": false
+    },
+    "ts-stack/docs/packages/middleware/index.md": {
+      "sha256": "daf4d5f689f2daa3503953f2e547a6d6a19bdc8a4a1f1fc9d85dc299afce773e",
+      "example": false
+    },
+    "ts-stack/docs/packages/middleware/payment-express-middleware.md": {
+      "sha256": "982af4aa2e411cefbe4decd7608ca5bcf277139e8e987b2969503034a85df11a",
+      "example": false
+    },
+    "ts-stack/docs/packages/network/chirp.md": {
+      "sha256": "7f68954e3e04457c3a1a9ab224c672128013c35ab51a0b477b4caa4bcb4ae134",
+      "example": false
+    },
+    "ts-stack/docs/packages/network/index.md": {
+      "sha256": "a4f96b4ce6eead51796afe47b9b49ef222796011fd6bc2f02700202616b02427",
+      "example": false
+    },
+    "ts-stack/docs/packages/network/teranode-listener.md": {
+      "sha256": "6c0a7dbb65a51bd3595e3c41c86516c25cf03f3759dbd527e49deb8977a49274",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/btms-backend.md": {
+      "sha256": "625d367ef2db58ad40c1b2692a3103f716196f24eb689cd8191a68e936d66a5d",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/eqc.md": {
+      "sha256": "a950d5133165fd0848ee3f99c4f667c320360c909ca874d36febb5921ce4da87",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/gasp.md": {
+      "sha256": "d7836472de297bdb725aca6847faada14d9edb3a59ba0805891728fedec8f356",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/index.md": {
+      "sha256": "753bb920a8bb6a0af227f9909ae950a589993706821f3b0bc7e32090632b93fe",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/overlay-discovery-services.md": {
+      "sha256": "bb3fb700951833c105a1e041696508455394c01a71e682b83b4cc490fb676e73",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/overlay-express.md": {
+      "sha256": "a8944e55e68ebb826e0f447d79696c94b46f2681ecc5d5bf43fa2ac8185f4011",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/overlay-topics.md": {
+      "sha256": "198dadd3f1d26250465773ea89327d340617992ba758c9ebdd7fb571f6cb3f13",
+      "example": false
+    },
+    "ts-stack/docs/packages/overlays/overlay.md": {
+      "sha256": "9a0a12f7488cfb51560750bb735340c6ffe8f2e3d83c2db6f8ce9b44a9e82dae",
+      "example": false
+    },
+    "ts-stack/docs/packages/sdk/bsv-sdk.md": {
+      "sha256": "591f990b0a7bf6aaa22f66bc82cfde2d22c9ffdac81a30c248d1703735cbee68",
+      "example": false
+    },
+    "ts-stack/docs/packages/sdk/index.md": {
+      "sha256": "c07ea4d099bb6b577860ec38929bee99bc2d44331e6f2d45c52ddacb6040055e",
+      "example": false
+    },
+    "ts-stack/docs/packages/sdk/verifast.md": {
+      "sha256": "2838ac36a259931bea07043ce36d9a40fa2308aad4005b3ded08412d84355d59",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/amountinator-react.md": {
+      "sha256": "7759da4528db47fc4890a8c672df0f2be165a7775053255a46b8fc4aebdc2ee5",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/brc100-ui-react.md": {
+      "sha256": "a1430a20ec386fe9c127e5d11d36906ebe97f46c382c3574956021e04de36f4a",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/btms-permission-module-ui.md": {
+      "sha256": "a7f9b0fea7f66a765d175e0cd0ebf42f0e4c4b7c94c106aa08666c3d2ca3cb80",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/identity-react.md": {
+      "sha256": "186ddd51a8bf698791884908d0089b21702a91f51d23d2082fda57972066b480",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/metanet-apps.md": {
+      "sha256": "7ed25421ca809e3c5609fa91aa0b129dedddf10cee0e882a3aee0387d921c62e",
+      "example": false
+    },
+    "ts-stack/docs/packages/ui/uhrp-react.md": {
+      "sha256": "5f47dc5442f1d730f2df9f718a59961dfd1fde871eab587b4874e69b3d0116dd",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/btms-permission-module.md": {
+      "sha256": "d40a6142a717a8f3bf72268653abe00c9afa8741d524d7f782d5ee228d48ec00",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/btms.md": {
+      "sha256": "4a20f51e969ddc648461f906248d4fa8af2d435f92ab19772961940691f6dcf1",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/color-permission-module.md": {
+      "sha256": "9aba36991d90a63df259ca74add9cd59fa46d43327590b100db39d13729a230c",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/ecpm-permission-module.md": {
+      "sha256": "f1714cf372cb1304009cfe5de907079595da62e2271c0236eef792126f05d1d1",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/index.md": {
+      "sha256": "6e0de906d9a967aade2a176189c368031c8a95fc7cb8f001425d849c7ceb3ee3",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/sigma-permission-module.md": {
+      "sha256": "2ee8f8c775393c0ac06539f2ee107322ea0b8d6036a152a0e3d2b0b2031e31c0",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/wallet-relay.md": {
+      "sha256": "52f9f55ef9f8a864930e172b9845a0718de5a1f0530f51bed5cce293c303b2fd",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/wallet-toolbox-client.md": {
+      "sha256": "299ff7f8cbb7dcff5bf055b0d6b33b3f25296c6ece84e54c158c54ed1693607c",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/wallet-toolbox-examples.md": {
+      "sha256": "5b44f6a9b361aa1590fecde7fab9d8578532630920bd4bdfca4519c5d55f402c",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/wallet-toolbox-mobile.md": {
+      "sha256": "aed9e93576b263876d4902a8246be09a4163908e8e0376a6c449fbb23e955b49",
+      "example": false
+    },
+    "ts-stack/docs/packages/wallet/wallet-toolbox.md": {
+      "sha256": "6db844e32e0a614a86941c71860c30870bb450686b76ea73ad3c419b8d8c8da3",
+      "example": false
+    },
+    "ts-stack/docs/reference/botboard.md": {
+      "sha256": "ae8d985c7cdd0a1891b57f60c316f36213aec529884cb40465cd1025b8822042",
+      "example": false
+    },
+    "ts-stack/docs/reference/brc-index.md": {
+      "sha256": "28218788e364f9bbe9d42ece9cc56523064da60736ee27ec11008890a7765e88",
+      "example": false
+    },
+    "ts-stack/docs/reference/ci-performance.md": {
+      "sha256": "cf14a1f32fa246143f69c85e756fc027f89b1ed51d6f30d5bd4d14bea3c7a9c3",
+      "example": false
+    },
+    "ts-stack/docs/reference/codeql-review-2026-09-23.md": {
+      "sha256": "abc5cfb2d954bea9d9dadb2ceb95a01a3c0bf75bc53bafae084f6810ebb6591c",
+      "example": false
+    },
+    "ts-stack/docs/reference/container-supply-chain.md": {
+      "sha256": "ec891f46d1b54552bfe9c3827e00871d63583f8fc0f85c2c4b1112e750eb3b70",
+      "example": false
+    },
+    "ts-stack/docs/reference/dependency-policy.md": {
+      "sha256": "fbe309040a4e00f01cf01f2916c8d5f2387c1d489c6b9f950b986dcf6e4d71cc",
+      "example": false
+    },
+    "ts-stack/docs/reference/duplication-governance.md": {
+      "sha256": "04b136f02c0a508ca9a160eb8b64072b85191f98a38e861c5d101a3addb789ae",
+      "example": false
+    },
+    "ts-stack/docs/reference/index.md": {
+      "sha256": "b4603e6c8e9cce2e8071b2685342625e90039bc44afca418af47dd910a06ff62",
+      "example": false
+    },
+    "ts-stack/docs/reference/licensing.md": {
+      "sha256": "f952057e287ee51b297c148437e8ec731931661f7f971290cfc206daabf9a987",
+      "example": false
+    },
+    "ts-stack/docs/reference/merge-queue-contributors.md": {
+      "sha256": "e017b5eeaaa6c988fba538c2512610390aa77c9e5a952c5c18414a9cbdd3f9a0",
+      "example": false
+    },
+    "ts-stack/docs/reference/merge-queue-operators.md": {
+      "sha256": "0308c022f886329f79052582e342f1a52c98aa1c49a563c3566802caec45f11f",
+      "example": false
+    },
+    "ts-stack/docs/reference/merge-queue.md": {
+      "sha256": "8395a1e0ecbd0adacde65c6cb30db6f35d18dcbbab7dde9de647087c7320f62b",
+      "example": false
+    },
+    "ts-stack/docs/reference/npm-package-supply-chain.md": {
+      "sha256": "d4eac5337863a7295ba7fd3c499077fb5d1218a5cfe4af36a2c5f8b91cb39f37",
+      "example": false
+    },
+    "ts-stack/docs/reference/release-2026-07-25.md": {
+      "sha256": "11922c386ab033207a3ef1f968780442ba68fe60aa0808b214b5c6e53ad77a07",
+      "example": false
+    },
+    "ts-stack/docs/reference/release-operations.md": {
+      "sha256": "3395946acd0f4baa636891a3d922c6eb19c9cef060e74ebc9b3ee0e3d18f0470",
+      "example": false
+    },
+    "ts-stack/docs/reference/repository-health.md": {
+      "sha256": "38d04a0f09b0d15482f45119b3b04ace8db2f3a64e076c89cd36717b2b81bbba",
+      "example": false
+    },
+    "ts-stack/docs/reference/service-operations.md": {
+      "sha256": "a82a4f799d62d5fcbc9d88e2c0765c54380f13abf0a7fdb3d1e9dc9a97075234",
+      "example": false
+    },
+    "ts-stack/docs/reference/service-resource-profiles.md": {
+      "sha256": "6e4c1427b8b57e5072f925f337cd168417352e0c0d2abaee5d7a5faec2b41d05",
+      "example": false
+    },
+    "ts-stack/docs/reference/stack-facts.md": {
+      "sha256": "a83d9b36d16b180b24524e31a8bcb275b06104fc5845150505fd46f0153b1c25",
+      "example": false
+    },
+    "ts-stack/docs/reference/test-quality-governance.md": {
+      "sha256": "c8c7730d2e57dda30a3354199b0f5d8780e1524a8852f68ec035afe7e9e599cb",
+      "example": false
+    },
+    "ts-stack/docs/reference/ttn-rollout.md": {
+      "sha256": "9f0bd1fd9f9a6fc69743961e5250079cf26ee711575e81c340bb39b9fae55f11",
+      "example": false
+    },
+    "ts-stack/docs/reference/typescript-toolchain.md": {
+      "sha256": "289ee8a82ed4da91058458455320b594d018bd2ef5fea231e3fd566b51f0d9b9",
+      "example": false
+    },
+    "ts-stack/docs/reviews/sonar-pr569-budget.md": {
+      "sha256": "bc20f352dd099eb4f2add5e1069900c737112a607cf8a0732bae5087c4838f20",
+      "example": false
+    },
+    "ts-stack/docs/specs/air-gap-optical.md": {
+      "sha256": "69db4c82b785b49a6645ded7f285b8b1af7708abd105b8482ddc711e30e25ea0",
+      "example": false
+    },
+    "ts-stack/docs/specs/arc-broadcast.md": {
+      "sha256": "782090d13d7b68d06ec3d08edd7abc8eb4ceac342b531863ee85e09362cad607",
+      "example": false
+    },
+    "ts-stack/docs/specs/authsocket.md": {
+      "sha256": "e23ce6956974201bb9e7ce408fc5405583da2523c01d01bbd72cdc6292890299",
+      "example": false
+    },
+    "ts-stack/docs/specs/brc-100-wallet.md": {
+      "sha256": "963d73dba1832c28bfe2a60f012f2089206326ba2c85d83493afc94ea50c9c79",
+      "example": false
+    },
+    "ts-stack/docs/specs/brc-121-402.md": {
+      "sha256": "deca01140a4961f61852a82b782a1f21c34df408a54f08e35f5cd7578fc643a7",
+      "example": false
+    },
+    "ts-stack/docs/specs/brc-29-peer-payment.md": {
+      "sha256": "78440df3edb5fb1f4adc17d5c7af4cbd7b8650061a2cb3988793f4424fb4d439",
+      "example": false
+    },
+    "ts-stack/docs/specs/brc-31-auth.md": {
+      "sha256": "e0920a454cee03a817497fd77f7f763b76e7a7cc39e05de03a8af087350db640",
+      "example": false
+    },
+    "ts-stack/docs/specs/gasp-sync.md": {
+      "sha256": "0581bc6e8d85cbbc447fc6b0412bac29078bb47a256b7edd4ca75ee979cf29e3",
+      "example": false
+    },
+    "ts-stack/docs/specs/index.md": {
+      "sha256": "90914d670c6ecac0fd99eec247be08243fb782a5a5dd8c7a711b37a418578bc5",
+      "example": false
+    },
+    "ts-stack/docs/specs/merkle-service.md": {
+      "sha256": "de1c38319c44a609aa5422d737b0013a6a5da9262efa48e327581b7c9fba4c04",
+      "example": false
+    },
+    "ts-stack/docs/specs/message-box-http.md": {
+      "sha256": "82bf6c37294f01165d30e71e89e6ede3465e0322851043bb7c0458dda476312b",
+      "example": false
+    },
+    "ts-stack/docs/specs/overlay-http.md": {
+      "sha256": "f32313e5c906a122fef1e9efdcbf0a097fbd0cf46bd9229ff0abc0704d66148d",
+      "example": false
+    },
+    "ts-stack/docs/specs/storage-adapter.md": {
+      "sha256": "619c221ee0d1d0b4186a54af9e16e3a073dc7b6ba6946751928384815c3dee4d",
+      "example": false
+    },
+    "ts-stack/docs/specs/uhrp.md": {
+      "sha256": "c2b4c32a5b90ff95ef79b334c30e5376aa03fa6ad0fab25ae65552363dc7db80",
       "example": false
     },
     "ts-stack/infra/chaintracks-server/README.md": {
-      "sha256": "33cb91d3c4cd9be54d6f5710e425bcbd61bb9a815cd2d58e27b24e661d6c5ecf",
+      "sha256": "2adb0d56056b428f8b18f2051b64cf8e0d3aca89eb26ad92abcd474ba28cf913",
       "example": false
     },
     "ts-stack/infra/message-box-server/README.md": {
-      "sha256": "d5d41a5e6906446020b95876713e1bc52675b2afbe1c011486f93ec6687d809f",
-      "example": false
-    },
-    "ts-stack/infra/overlay-server/deploy/README.md": {
-      "sha256": "7bfbce8d576447d825e41ea6954b87d055ea02a8d874bc1ead8dd7bd4a71b8df",
+      "sha256": "e4ea3ab55c47606b7da874f730911bf20a5f53023ac8b9bb9b048470f4f523f8",
       "example": false
     },
     "ts-stack/infra/overlay-server/README.md": {
-      "sha256": "156de1e32714b11ac07a39595f61441e24c666bebb57447d5a66e3142a2ebea3",
+      "sha256": "4435ddd180bd75824984e98600a65e1a97a6be5aa892c248f90f39e1072b6a31",
       "example": false
     },
     "ts-stack/infra/uhrp-server-basic/README.md": {
-      "sha256": "c80a2ac644860139dbf6751916281cb965aa411d9d55a83af86b16361667e939",
+      "sha256": "d731ae7188be915ebd6538f428442f5fe78e77c2fb9c25768ee2dd976a6e7fe7",
       "example": false
     },
     "ts-stack/infra/uhrp-server-cloud-bucket/notifier/README.md": {
-      "sha256": "fb15e853975365055aff79387fca9f8b88a8ea1cdf1243d297637a21fbfbe2d4",
+      "sha256": "fbd77049dc1ed20ccd73d1612bbd2c1a08f544c6dab675269ec39d7ce0642162",
       "example": false
     },
     "ts-stack/infra/uhrp-server-cloud-bucket/README.md": {
-      "sha256": "f481397886db82b220a106b71c906d2b4d7eca5767f7035e1e95c206b0fa6674",
-      "example": false
-    },
-    "ts-stack/infra/wab/deploy/README.md": {
-      "sha256": "9d6e6a3c571a2f33d38a00c8e7947ed5d99972c1ef8fd547bca17f00e1b99b21",
+      "sha256": "6f078af22e96fa4751078a2ed8fca6b36ca649a40a7025de6e135234cfb2a0eb",
       "example": false
     },
     "ts-stack/infra/wab/README.md": {
-      "sha256": "fc82fd305e8121efea8572b3528a42db93e37304ce857d94962f2d9a031a64e0",
-      "example": false
-    },
-    "ts-stack/infra/wallet-infra/guides/kube_samples/README.md": {
-      "sha256": "4ac70a3065ea4064d634884ad77e079d0ef803a549708806e340c2a8cbe5fb14",
+      "sha256": "ea66a0be074f6a96e39860881aee84eb3afb8ff00937ab67cb65b0547e6d8814",
       "example": false
     },
     "ts-stack/infra/wallet-infra/README.md": {
-      "sha256": "8750eb9061a60292519730a8030fd501f44fd8ec042facd4645e02c7f39bc3e0",
+      "sha256": "98c56928c6bcf5fe184ea7bdf646a23313bf5be1e205862b4a27312c07bcd8f5",
+      "example": false
+    },
+    "ts-stack/infra/webrtpay-relay/README.md": {
+      "sha256": "6867487da6585e330199c30fdd703eae1470de821a5cc77f1cb2d4b254d33754",
+      "example": false
+    },
+    "ts-stack/packages/application/epic/README.md": {
+      "sha256": "8fbd4fffd614766343a5edceb8c6f4a1d6b4fe8995fc4e1acecebec0ff4eecc2",
+      "example": false
+    },
+    "ts-stack/packages/application/output-knowledge/README.md": {
+      "sha256": "8214514ece50cc2567078edbc7272baf88ea93d6d15b26c5ee224bd4b94123b5",
+      "example": false
+    },
+    "ts-stack/packages/content/lch/README.md": {
+      "sha256": "39e3d4ca5bda7fca7c506d90066ede0b9b248af554c5c1f61b7733aad511e8de",
       "example": false
     },
     "ts-stack/packages/helpers/air-gap/README.md": {
-      "sha256": "c9e3ee46380f7a6463f1d976a06b027d2e579640f13dcefc93a158a3138e54eb",
+      "sha256": "cbb6b7edc199aa8ac5c5cdc0dedc5b5762a3bdf9e474146ebf738f8bedcfd63c",
       "example": false
     },
     "ts-stack/packages/helpers/amountinator/README.md": {
-      "sha256": "17899a3ebb428891ae8f0d0ba520fc88ae9d1a67088781ac9a25e62de0b0c209",
+      "sha256": "b2926a0e32f2c373ba78ec4b6b5161375d432fb8111f53cf491704025fa868ec",
       "example": false
     },
     "ts-stack/packages/helpers/bsv-wallet-helper/README.md": {
-      "sha256": "aa3c2d2ad61b9c93792a7dbaf403ab63d0789a6f3e1e2bfe2acfd4d327b1ce80",
+      "sha256": "3bc2d58a655efa7d7982513a6468c021fdaec508750041603f8c9389976e335b",
       "example": false
     },
     "ts-stack/packages/helpers/create-bsv-app/README.md": {
-      "sha256": "7b612e0a26f8ecd560ccfb788563e040bb653c85e4f803f4e17d4b21b3047e41",
-      "example": false
-    },
-    "ts-stack/packages/helpers/did-client/README.md": {
-      "sha256": "48e1b626a709113fe1b0c63a2dd461501ce40f3064116111542942d35eca8010",
+      "sha256": "8aad0020bf8d9d9262752e54e57b4c688d7b7017f2a78489292e1d72986d5c6c",
       "example": false
     },
     "ts-stack/packages/helpers/did/README.md": {
-      "sha256": "2341f1c527f23d9571dcf6ce0c8e94a0f21c98b9c62fc373bd017d1ddffe6d2d",
+      "sha256": "3ffe2452cb99d58d26159bd5178823cf21f60aa3be23c2056d2871c2934d205b",
       "example": false
     },
     "ts-stack/packages/helpers/fund-wallet/README.md": {
-      "sha256": "fededec4f5efe4f78bc566c5d61a301a950e5d8100cfba74ce7b9ebc1e89dae4",
-      "example": false
-    },
-    "ts-stack/packages/helpers/simple/docs/README.md": {
-      "sha256": "5ee3c202473756f7f748f24892c83cab53b7c7051bf8ab83331f03c0ed7ed80a",
+      "sha256": "a77e351b188fd50f57265c18461ff402e2cdf58b1ad2733f35a5ade7a59f0cc9",
       "example": false
     },
     "ts-stack/packages/helpers/simple/README.md": {
-      "sha256": "1921ad984298ac8b6e741bd6296985ee8dbceaeb9069d2789ca8622a5792d957",
+      "sha256": "bcaea1945aacfc77bbc8d668ef6355a04394e9c76a0ab45ec765705acc265208",
       "example": false
     },
     "ts-stack/packages/helpers/ts-templates/README.md": {
-      "sha256": "9a30f5738beccee2e6857e2cc83eba7bea56070c2d0b254ff966f5874eb10a09",
+      "sha256": "0b893375a1059777dafa19cf3c7dc0229fe4cd0aea024565f0d722811071eaab",
       "example": false
     },
     "ts-stack/packages/messaging/authsocket-client/README.md": {
-      "sha256": "f6ea66df71060d2d2fb4f1c934ceb7637beb2205c974509c2d125475b5406471",
+      "sha256": "2af628d0d0ae59a85639247065e91fdbeacffd35a26779f690f8f315d2253293",
       "example": false
     },
     "ts-stack/packages/messaging/authsocket/README.md": {
-      "sha256": "89d4060c3a8a4b3d7d1f3ced31bbdf4bdd52ad3401ecb3e8b6b67089fa70be23",
+      "sha256": "2b2436da4da3497ae66c5df4f39e803898fcf4f8e3f9974dd4acfc231f7fbfa8",
+      "example": false
+    },
+    "ts-stack/packages/messaging/group-messaging/README.md": {
+      "sha256": "ec0d9f1673a0832b762bfae9728c7aa161ccb8aab4ca6a5852927f03655280c6",
+      "example": false
+    },
+    "ts-stack/packages/messaging/group-messaging/templates/README.md": {
+      "sha256": "b74c42d833a14657e4fff26324662154018a24fe7972a65743dc9a4d498ab596",
       "example": false
     },
     "ts-stack/packages/messaging/message-box-client/README.md": {
-      "sha256": "aae947ad542d2e4aa16cccf5a7c0e2ad0200bf9856ed17a8435cd3c550484798",
-      "example": false
-    },
-    "ts-stack/packages/messaging/ts-paymail/docs/examples/README.md": {
-      "sha256": "3f99035a8806f55090f557c7cecb5ed22b44521dc153461c4dc0aba213998d8a",
+      "sha256": "73c08ae2554515f4d985c23c4cb7b529b5d1efc39316dfa5681304fca1b49901",
       "example": false
     },
     "ts-stack/packages/messaging/ts-paymail/README.md": {
-      "sha256": "6f02157424c3132c91db1ed3b98c8d19062229b3ccf55ea7d547a5ae56c99cea",
+      "sha256": "870a1786d7f269b4a60f89e442f14a98f87dd2be27be9abd1756471f18ae5597",
+      "example": false
+    },
+    "ts-stack/packages/messaging/webrtpay/README.md": {
+      "sha256": "0f2d6a9767f3bb498acd17072c21d63a9f7126b62cd5dd7538340a86b9dd4f52",
       "example": false
     },
     "ts-stack/packages/middleware/402-pay/README.md": {
-      "sha256": "6a10e1a304440b8c7a945b607a016d05d9cf535ba8a71885725ec975de0d239b",
+      "sha256": "0bb34906c13cb14e1f93153de577d3b441a54e1dc28090da4abfa45473f77f05",
       "example": false
     },
     "ts-stack/packages/middleware/auth-express-middleware/README.md": {
-      "sha256": "24956e60aa613af32e4611be2cf66f94510b212510023effa402b3e677935f25",
+      "sha256": "8537648666de230d83f6fe47a3201d9009023965505d135d115aee72608cdaf8",
       "example": false
     },
     "ts-stack/packages/middleware/auth/README.md": {
-      "sha256": "5a7effe924a12478c8e81665e3aa6f03747d082f7ef86aaa460ad44f39322c89",
+      "sha256": "fe6c5e93179d99c03a9ed945954bed99186113cab2570cf02ec53d2cfefbbb3b",
       "example": false
     },
     "ts-stack/packages/middleware/payment-express-middleware/README.md": {
-      "sha256": "b85bfbc1fa2499a582056db5c4068ca4691d8787c75b23094883c096799d840e",
+      "sha256": "1fbb68f5737e526a62300ab98c67b7c5bcd5f8926ff98d77092bfd73d862875c",
+      "example": false
+    },
+    "ts-stack/packages/network/chirp/README.md": {
+      "sha256": "3988144c4263067a5eaa05a1089e81a3298e27bc3bb58f13008438e4d4cc479b",
       "example": false
     },
     "ts-stack/packages/network/ts-p2p/README.md": {
-      "sha256": "3b4aff0bddcee67705e594f03914155a1563e55d87ba16b15f03e85996031214",
+      "sha256": "b16383b61b240d8aa5aca29e2181aeacbcb304c578db39c06f920ecb5a9faf75",
       "example": false
     },
     "ts-stack/packages/overlays/btms-backend/README.md": {
-      "sha256": "98affc74c1602e1e542774b01517172fedb0fe72335ba83303078f209f5a6325",
+      "sha256": "d2adda219bf54c6be3a855642807aafbc5277caf903d8ca2588e72e746217764",
+      "example": false
+    },
+    "ts-stack/packages/overlays/eqc/README.md": {
+      "sha256": "5c0702a0903403a6ce5c6c3a91f6031d4322d5a85dec7f7841546f15eff38e20",
       "example": false
     },
     "ts-stack/packages/overlays/gasp-core/README.md": {
-      "sha256": "5307ec536795df6a8c7882746b45055587c1df21ce1b3b60a9b160aacb95f481",
+      "sha256": "49053ec7948e25784b5e296e26417ddf02049acd2f0c2d3a7fe0300da1532820",
       "example": false
     },
     "ts-stack/packages/overlays/overlay-discovery-services/README.md": {
-      "sha256": "65941f1e24d985c65befebe150ddcfa37054531f355b12d2489ff92fd56cafe7",
+      "sha256": "7efa3c8820467830a33954e5a6a4a456803f0c80b361e078e15f75dce473e1d6",
       "example": false
     },
     "ts-stack/packages/overlays/overlay-express/README.md": {
-      "sha256": "4bb0a202a492c5b8f713609ad5c3e43b04cedce60a43bbf852602c4322185bc6",
-      "example": false
-    },
-    "ts-stack/packages/overlays/overlay-express/src/__tests__/README.md": {
-      "sha256": "5a96db25100027e89d2e7b6d8009583cb157029c4512fb5ec11d2c87a3862c28",
-      "example": false
-    },
-    "ts-stack/packages/overlays/overlay/docs/concepts/README.md": {
-      "sha256": "618a2a6be1d7510af5320554b65b5166db4abe8a7e4735c4490dad8801648c4a",
-      "example": false
-    },
-    "ts-stack/packages/overlays/overlay/docs/examples/README.md": {
-      "sha256": "116ae8dcb2a411139038c96fa17eb13f40e0f42efde32b09cafb2ec62dbb977a",
-      "example": false
-    },
-    "ts-stack/packages/overlays/overlay/docs/internal/README.md": {
-      "sha256": "e53c4269489eb9bb5b37aa931179ddead89e4f83602105108bc487e8d32b6a12",
-      "example": false
-    },
-    "ts-stack/packages/overlays/overlay/docs/README.md": {
-      "sha256": "946689202228939698426948f8cfb3bed507bf867e0597f7a168ac56177229cd",
+      "sha256": "82c033ea009ec341e2f2021c40ed45f4dee79f83f18bdd7a41c8909917b5f36e",
       "example": false
     },
     "ts-stack/packages/overlays/overlay/README.md": {
-      "sha256": "cde1eda9e67344c850fb881abe99d5c91d013217ab18d7be7b02a65c4e459d08",
+      "sha256": "1bf39a66a9c582a321204bffc3634376070c5ce73b240c2706a53ab4334af89a",
       "example": false
     },
     "ts-stack/packages/overlays/topics/README.md": {
-      "sha256": "42d47d9bdf3f8ac87d5c4f05c1f1c2289703ef2ec5190170bfa52448ff2a0b40",
+      "sha256": "e25e520e4643ba10ed56920a052f64db2b4b09366b47675bcb06f32d771aaa1f",
       "example": false
     },
     "ts-stack/packages/sdk/README.md": {
-      "sha256": "d1807870597391aa41bee0f1bf8404eab637dd8f0a232284e0f985477430008f",
+      "sha256": "7ba2f740a281a27b48960218922751940da73ae45a4663dfa6de60ce652a189f",
       "example": false
     },
-    "ts-stack/packages/sdk/src/identity/README.md": {
-      "sha256": "8917b48662bb3ea6f9183e31585c409e5eb292f72c63d7c0648dff4bebffc42a",
+    "ts-stack/packages/ui/amountinator-react/README.md": {
+      "sha256": "67e7cf5b27bcf9237f6cff9b421a30413774acff73d17757cac6d697b6ee65f6",
+      "example": false
+    },
+    "ts-stack/packages/ui/brc100-ui-react/README.md": {
+      "sha256": "c1b1e1c995a6635cb7f6bfd39e2de1d35c5ffb2dd2cbed21afc95109912c6c04",
+      "example": false
+    },
+    "ts-stack/packages/ui/btms-frontend/README.md": {
+      "sha256": "2281b8f96f9c75a11007f44a8c59d860665eedc1579bab3b9fa9e8c634ccc7cb",
+      "example": false
+    },
+    "ts-stack/packages/ui/btms-permission-module-ui/README.md": {
+      "sha256": "7ebf53fc3acaa23356db53863369db43b8c7d0026f20355390b6aaf69182cbe8",
+      "example": false
+    },
+    "ts-stack/packages/ui/identity-react/README.md": {
+      "sha256": "3635869086eac3a1d23bfc9870825b7e983ca5d9cb31051a75283ec047838324",
+      "example": false
+    },
+    "ts-stack/packages/ui/metanet-apps/README.md": {
+      "sha256": "801f5506e6921ad1c089c4f3d535cfe18f8cb4b1e5ee3d82d7579f92d5c2063b",
+      "example": false
+    },
+    "ts-stack/packages/ui/README.md": {
+      "sha256": "b6925f16c8a6ee114742e7404a5d6a1c33c1914c9c6996c87e7ebcb6e0c22b72",
+      "example": false
+    },
+    "ts-stack/packages/ui/registrant/frontend/README.md": {
+      "sha256": "eb75c6cd90644321109edddfdf3c4202a4ff239977bdb0cb40ba9d2163b4bc2d",
+      "example": false
+    },
+    "ts-stack/packages/ui/registrant/README.md": {
+      "sha256": "958857b8a00a0e56488bf26d936f918cee44c4e69c11ace97acb64b91ebf3077",
+      "example": false
+    },
+    "ts-stack/packages/ui/uhrp-react/README.md": {
+      "sha256": "e9a3917a2b8b8090d5fca37f622a55ed21211d727c4bda25adcb831a44f92c83",
+      "example": false
+    },
+    "ts-stack/packages/ui/uhrp-ui/frontend/README.md": {
+      "sha256": "f2d7967791de312b5a7b69fc0b7d3a5b1c5749bbaed5ad40a95ac11a3606d1ef",
+      "example": false
+    },
+    "ts-stack/packages/ui/uhrp-ui/README.md": {
+      "sha256": "4ed981ff41d92afd133539bf5c1780f6a1b00bdf68fc7d587e916c07961d81a4",
+      "example": false
+    },
+    "ts-stack/packages/ui/wui/frontend/README.md": {
+      "sha256": "90c13054de34fd956ffef20e965c853513d30fba1ffff9716f074d25791ec2b5",
+      "example": false
+    },
+    "ts-stack/packages/ui/wui/README.md": {
+      "sha256": "20e8d85cb30dfc1c89febe2bd4a74afa30763be2979e4156845d9b33dd0f53d1",
       "example": false
     },
     "ts-stack/packages/verifast/README.md": {
-      "sha256": "5eeed0b4cb1ed917d8a01b563f622f9f19a6cb4aaafed8cd795fac099801a1bc",
+      "sha256": "c740cc17515718ddd5c11a4ab30ccb69321a9e3aad0bcd3207328d97f3dfdc15",
       "example": false
     },
     "ts-stack/packages/wallet/btms-permission-module/README.md": {
-      "sha256": "a5b98f4cc2ea12ed2d45ae72d44d052fb3512fa82e3c20d9493dc4a47bfb132b",
+      "sha256": "f7f2a9665ed4a932a4ff10278abfd412325cedb77866b2fb4daee4a3ba412a6f",
       "example": false
     },
     "ts-stack/packages/wallet/btms/README.md": {
-      "sha256": "bcea057ed24dcf59609a44b20224eec0d68db00b95ac3311774945335ddc9a09",
+      "sha256": "a6977cc803f4a91bc835bee55086ba62e9550d615eabaaecff6a5108878a8d18",
+      "example": false
+    },
+    "ts-stack/packages/wallet/color-permission-module/README.md": {
+      "sha256": "f17869be1270849859df54492cbf6f3f7f01c7b95f77908d1fc1ac852528d617",
+      "example": false
+    },
+    "ts-stack/packages/wallet/ecpm-permission-module/README.md": {
+      "sha256": "cafffe336ded46d7b4ad532e0d332d212e7c427b95ac895f7bc9ef55227427af",
+      "example": false
+    },
+    "ts-stack/packages/wallet/sigma-permission-module/README.md": {
+      "sha256": "4dd57c0f4fbe77d5b885d04a730d4005c5abd0338f1d31e59a65c58eb3406402",
       "example": false
     },
     "ts-stack/packages/wallet/ts-wallet-relay/README.md": {
-      "sha256": "4a3f5ef81d811ba30d5a778d6257d6721ace55e5d51d359ca0b2d6b2c29eff81",
-      "example": false
-    },
-    "ts-stack/packages/wallet/wallet-toolbox-examples/docs/README.md": {
-      "sha256": "f1cdc231edb626fe96b8f2607d2a775150ea7bddfdc109c3c226898548d064f8",
+      "sha256": "139ffa7f43838362b47dd897fdd95247ca7902579415dfab3ae5fd62db6349ac",
       "example": false
     },
     "ts-stack/packages/wallet/wallet-toolbox-examples/README.md": {
-      "sha256": "8ff697255c93c615cd5ce769d18fad6698944fcfc2734a10eed24b9b1c5590e0",
+      "sha256": "7fadfdcb779a01def4b231ccb6930df1361cd7647f43c0d8bcbdeb25d1b9c273",
+      "example": false
+    },
+    "ts-stack/packages/wallet/wallet-toolbox/client/README.md": {
+      "sha256": "ab016cf27d944200a7408a97977b286526da2f093807274850ba40ad2a3d798c",
+      "example": false
+    },
+    "ts-stack/packages/wallet/wallet-toolbox/mobile/README.md": {
+      "sha256": "2d149021ce085af41e13e07282b58dcc34a94b48bf50c1cb89d61aec3065433a",
+      "example": false
+    },
+    "ts-stack/packages/wallet/wallet-toolbox/operator/README.md": {
+      "sha256": "8b3e1904f157c755bf02b66d7e2542f675ad6b089d3b6e878aba99945cd88681",
+      "example": false
+    },
+    "ts-stack/packages/wallet/wallet-toolbox/README.md": {
+      "sha256": "5cef2b368a73a31dea304cfce5b1379178a5dfd6cc382d93e9b669e61cfebe91",
       "example": false
     },
     "ts-stack/README.md": {
-      "sha256": "f5124dfad2bef46b03011a72e0e45dad7b20b238cdc1dd0cd3f03fa050cc5416",
+      "sha256": "80a4156755e82f426045a7d268e3e7fe826712e96a758d2cfb94c9556fab0361",
       "example": false
     },
     "ts-templates/README.md": {

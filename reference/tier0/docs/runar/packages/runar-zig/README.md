@@ -230,9 +230,11 @@ pub fn main() !void {
 ```
 
 Replace `MockProvider`/`MockSigner` with `RPCProvider`+`LocalSigner`,
-`WhatsOnChainProvider`, or `WalletProvider`+`WalletSigner` to talk to a
-real network. The `RunarContract` API is identical across providers and
-signers because both are vtable-based interfaces.
+`WhatsOnChainProvider`+`LocalSigner`, or `WhatsOnChainProvider`/`RPCProvider`/
+`GorillaPoolProvider`+`WalletSigner` to talk to a real network
+(`WalletProvider` cannot broadcast — see Section 9c). The `RunarContract`
+API is identical across providers and signers because both are
+vtable-based interfaces.
 
 The Counter source lives at
 [examples/zig/stateful-counter/Counter.runar.zig](../../examples/zig/stateful-counter/Counter.runar.zig);
@@ -284,8 +286,9 @@ Implementations: `LocalSigner` (raw key in memory), `MockSigner`
 the three-method `Signer.VTable`.
 
 **WalletClient.** A BRC-100 wallet client (vtable struct). Backs both
-`WalletProvider` (for UTXO lookup and broadcast) and `WalletSigner` (for
-key derivation and signing). `MockWalletClient` is shipped for tests.
+`WalletProvider` (for UTXO lookup — its `broadcast` always refuses; see
+Section 9c) and `WalletSigner` (for key derivation and signing).
+`MockWalletClient` is shipped for tests.
 
 **HttpTransport.** The HTTP-using providers (`WhatsOnChainProvider`,
 `GorillaPoolProvider`, `RPCProvider`) each declare an `HttpTransport`
@@ -734,8 +737,11 @@ will mirror the Go and Rust shapes:
 
 When the SDK can't hold raw private keys (browser extensions, OS
 keychains, hardware wallets exposing a BRC-100 surface), use
-`WalletProvider` + `WalletSigner` to delegate UTXO management and
-signing to the wallet. Both are backed by a `WalletClient` vtable struct.
+`WalletSigner` to delegate signing to the wallet. `WalletProvider` is
+also backed by the same `WalletClient` and can look up the wallet's
+tracked UTXOs, but — see the note after the example below — it cannot
+broadcast, so an actual deploy/call pairs `WalletSigner` with a
+broadcast-capable `Provider` instead.
 
 ```zig
 pub const WalletClient = struct {
@@ -796,28 +802,21 @@ const wallet = mock.walletClient();
 const protocol = runar.ProtocolID{ .level = 2, .name = "runar-counter" };
 const key_id = "1";
 
-var wallet_provider = runar.WalletProvider.init(
-    allocator,
-    wallet,
-    "runar-funding",        // wallet basket name
-    .{
-        .funding_tag = "funding",
-        .network = "testnet",
-        .fee_rate = 50,
-    },
-);
-defer wallet_provider.deinit();
-
 var wallet_signer = runar.WalletSigner.init(allocator, wallet, protocol, key_id);
 defer wallet_signer.deinit();
 
-// One-shot deploy convenience that sets up the expected-script filter
-// for funding UTXOs and forwards everything to contract.deploy().
-const deploy_txid = try runar.deployWithWallet(&contract, wallet, .{
+// WalletProvider's broadcast always refuses (see note below), so the
+// provider half of the pair is a broadcast-capable one — here,
+// WhatsOnChainProvider — while WalletSigner still does the signing.
+var woc = runar.WhatsOnChainProvider.init(allocator, .testnet);
+defer woc.deinit();
+var http = try runar.CurlHttpTransport.init(allocator);
+defer http.deinit();
+woc.setTransport(http.wocTransport());
+const prov = woc.provider();
+
+const deploy_txid = try contract.deploy(prov, wallet_signer.signer(), .{
     .satoshis = 5000,
-    .basket = "runar-funding",
-    .protocol_id = protocol,
-    .key_id = key_id,
 });
 defer allocator.free(deploy_txid);
 
@@ -826,17 +825,32 @@ defer allocator.free(deploy_txid);
 const inc_txid = try contract.call(
     "increment",
     &.{},
-    wallet_provider.provider(),
+    prov,
     wallet_signer.signer(),
     null,
 );
 defer allocator.free(inc_txid);
 ```
 
-`WalletProvider.setExpectedScript` lets you scope `getUtxos` to outputs
-whose locking script matches a specific P2PKH template (used internally
-by `deployWithWallet` to filter the wallet basket down to funding
-UTXOs).
+**`WalletProvider` cannot broadcast.** It still implements `getUtxos`
+against the wallet's tracked basket, and `setExpectedScript` still
+scopes that lookup to a specific P2PKH template — but its `broadcast`
+always refuses. BRC-100's `createAction` builds and submits a *new*
+wallet-composed action from outputs the wallet itself picks; it has no
+"relay this exact, already-signed transaction" primitive, so
+`WalletProvider` cannot safely forward the bytes `contract.deploy()` /
+`contract.call()` built. It fails closed (R100): it records
+
+> raw broadcast unsupported by BRC-100; use an ARC/WhatsOnChain provider
+
+and returns `error.BroadcastFailed`, which surfaces as
+`error.DeployFailed` / `error.CallFailed` from `contract.deploy()` /
+`contract.call()`. `deployWithWallet` is a thin convenience wrapper
+around `WalletProvider` + `WalletSigner` + `contract.deploy()`, so it
+inherits the same refusal: it clears the funding and R-062 gates and
+then fails at the broadcast step every time. Use the pairing above
+(`WalletSigner` with `WhatsOnChainProvider`, `RPCProvider`, or
+`GorillaPoolProvider`) for an actual on-chain deploy/call.
 
 A custom `WalletClient` implementation is wired exactly the same way as
 a custom `Provider` (Section 14): write a struct, declare a `vtable`
@@ -1169,9 +1183,22 @@ rpc.setTransport(http.rpcTransport());
 const prov = rpc.provider();
 ```
 
-`initRegtest` enables `auto_mine` so a `generatetoaddress` 1 block
-follows every broadcast. Use `RPCProvider.init` for testnet/mainnet
-nodes that already have a confirmation path.
+`initRegtest` enables `auto_mine`: every accepted broadcast is followed by
+one mined block (`generate`, falling back to `getnewaddress` +
+`generatetoaddress`, as the Go RPCProvider does). A failed mine after an
+accepted broadcast is `error.MineFailed`, not a silent success; the tx is in
+the mempool and `rpc.lastError()` names its txid and the mine failure. Use
+`RPCProvider.init` for testnet/mainnet nodes that already have a
+confirmation path.
+
+`getUtxos` reads `listunspent` (amount in BTC, rounded to satoshis; each
+script held to the MAX_SCRIPT_BYTES bound) and `getRawTransaction` /
+`getTransaction` read `getrawtransaction`. The node's JSON-RPC `error` reply
+is `error.RPCError` with its code and message in `rpc.last_error_code` /
+`rpc.lastError()`; through the `Provider` interface a `-5` (no such
+transaction) is `NotFound` and anything else `NetworkError` /
+`BroadcastFailed`. A transport must hand back the body of an HTTP 500 reply,
+since that is how a node sends a JSON-RPC error; both bundled transports do.
 
 `HttpTransport` is a small struct with one `post` callback:
 
@@ -1574,10 +1601,15 @@ pub const RPCProvider = struct {
     pub fn buildRequestBody(self: *RPCProvider, allocator: std.mem.Allocator, method: []const u8, params_json: []const u8) RPCError![]u8;
     pub fn rpcCall(self: *RPCProvider, allocator: std.mem.Allocator, method: []const u8, params_json: []const u8) RPCError![]u8;
     pub fn broadcast(self: *RPCProvider, allocator: std.mem.Allocator, tx_hex: []const u8) RPCError![]u8;
+    pub fn mine(self: *RPCProvider, allocator: std.mem.Allocator, n: u32) RPCError!void;
+    pub fn getUtxos(self: *RPCProvider, allocator: std.mem.Allocator, address: []const u8) RPCError![]UTXO;
+    pub fn getRawTransaction(self: *RPCProvider, allocator: std.mem.Allocator, txid: []const u8) RPCError![]u8;
+    pub fn lastError(self: *const RPCProvider) []const u8;
+    pub fn provider(self: *RPCProvider) Provider;
     pub fn deinit(_: *RPCProvider) void;
 };
 
-pub const RPCError = error{ TransportError, ProtocolError, RPCError, OutOfMemory, InvalidResponse };
+pub const RPCError = error{ TransportError, ProtocolError, RPCError, OutOfMemory, InvalidResponse, MineFailed, ScriptSizeExceeded };
 
 pub const WhatsOnChainProvider = struct {
     pub const Network = enum { mainnet, testnet };
@@ -1769,11 +1801,17 @@ pub fn deployWithWallet(
         funding_tag: ?[]const u8 = null,
         network: ?[]const u8 = null,
         fee_rate: ?i64 = null,
+        acknowledge_unsound: []const []const u8 = &.{},
     },
 ) ![]u8;
 ```
 
 [src/sdk_wallet.zig](src/sdk_wallet.zig).
+
+R-062: this tier never had the wallet-path bypass the other SDKs did — it
+delegates to `contract.deploy`, which runs the gate — but it had no way to
+SUPPLY an acknowledgement, so a legitimate acknowledged deploy was refused.
+`acknowledge_unsound` is forwarded to `DeployOptions.acknowledge_unsound`.
 
 ### 15.7 HTTP transports
 
@@ -2327,3 +2365,35 @@ They now register the spent outpoint, so the structural, non-vacuity and
 value-conservation layers really run. The fabricated signature itself remains
 unjudgeable in this tier — which is exactly why the claim above is limited to
 what it is.
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`src/sdk_envelope.zig`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `canonicalJson(allocator, value) ![]u8` |
+| envelope shape | `pub const SignedEnvelope` |
+| sign | `signEnvelope(allocator, opts)` / `signEnvelopeWithKey(allocator, opts)` |
+| verify | `verifyEnvelope(allocator, opts)` |

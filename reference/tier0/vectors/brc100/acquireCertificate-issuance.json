@@ -1,7 +1,7 @@
 {
   "domain": "brc100",
   "case": "acquireCertificate-issuance",
-  "source": "bsv-blockchain/universal-test-vectors@e9d32e6688ddef63259bae094c1275b63fcb157a",
+  "source": "bsv-blockchain/universal-test-vectors@9423b0859a1dec6df7c25043a1104cdc2ffc7d27",
   "args": {
     "json": {
       "type": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZXN0LXR5cGU=",

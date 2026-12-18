@@ -1,7 +1,7 @@
 {
   "domain": "user",
   "case": "charlie",
-  "source": "bsv-blockchain/universal-test-vectors@e9d32e6688ddef63259bae094c1275b63fcb157a",
+  "source": "bsv-blockchain/universal-test-vectors@9423b0859a1dec6df7c25043a1104cdc2ffc7d27",
   "body": {
     "private_key": "e4023a1f494c0e27984013f5c40eaae4c4823be847ebb0abc096bd978a0430e6",
     "public_key": "02561fc133e140526f11438550de3e6cf0ae246a4a5bcd151230652b60124ea1d9",

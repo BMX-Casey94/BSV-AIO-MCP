@@ -22,6 +22,7 @@ The SDK does not compile contracts. Source compilation lives in `runar-compiler`
    - [9a. Single-signer (`call`)](#9a-single-signer-call)
    - [9b. Multi-signer (`prepareCall` / `finalizeCall`)](#9b-multi-signer-preparecall--finalizecall)
    - [9c. BRC-100 wallet signing](#9c-brc-100-wallet-signing)
+   - [9e. Post-quantum WOTS+ wallet (`spendWotsPlusWallet`)](#9e-post-quantum-wots-wallet-spendwotspluswallet)
 10. [Stateful contracts](#stateful-contracts)
 11. [UTXO and fee management](#utxo-and-fee-management)
 12. [Typed contract bindings](#typed-contract-bindings)
@@ -122,7 +123,7 @@ These terms are used throughout the rest of the README and across all seven Rún
 - **Contract** (`RunarContract`, [src/contract.ts](src/contract.ts)): the runtime wrapper that binds an artifact to constructor args, tracks current state and UTXO, and produces transactions for deploy, call, prepare, and finalize.
 - **Provider** (`Provider` interface, [src/providers/provider.ts](src/providers/provider.ts)): blockchain access. Reads transactions and UTXOs, broadcasts new ones, exposes a fee rate.
 - **Signer** (`Signer` interface, [src/signers/signer.ts](src/signers/signer.ts)): key management. Derives a compressed public key, derives a Base58Check address, and produces BIP-143 ECDSA signatures over given subscripts.
-- **Wallet** (BRC-100 `WalletClient` from `@bsv/sdk`): a browser- or extension-resident wallet that owns its keys and creates its own actions. Backs `WalletProvider` and `WalletSigner`.
+- **Wallet** (any BRC-100 `WalletInterface` from `@bsv/sdk`, such as a `WalletClient`): a browser-, extension- or in-process wallet that owns its keys and creates its own actions. Backs `WalletProvider` and `WalletSigner`.
 - **Call**: a method invocation. Spends the contract UTXO; for stateful contracts, creates a continuation UTXO with updated state; can produce additional data outputs and terminal outputs; broadcasts.
 - **PreparedCall** (`PreparedCall` type, [src/types.ts](src/types.ts)): the output of `prepareCall`. A built-but-not-fully-signed transaction plus the BIP-143 sighash for external signers, packaged with opaque internals that `finalizeCall` consumes.
 - **State**: the mutable Bitcoin Script payload that follows the last `OP_RETURN` in a stateful contract's locking script. Ordered by `StateField.index`. Encoded as raw `OP_NUM2BIN` bytes for ints, single bytes for bools, fixed-size raw bytes for `PubKey`/`Addr`/`Ripemd160`/`Sha256`/`Point`, and length-prefixed push data for variable types.
@@ -160,7 +161,7 @@ class Counter extends StatefulSmartContract {
 }
 ```
 
-For a complete tour of the language (types, builtins, the stateful vs stateless distinction, multi-output methods, OP_PUSH_TX semantics, and the language subset rules) see <https://runar.build>.
+For a complete tour of the language (types, builtins, the stateful vs stateless distinction, multi-output methods, OP_PUSH_TX semantics, and the language subset rules) see <https://runar.build> (a hosted site, not in this git tree — see the note under Links).
 
 ---
 
@@ -306,7 +307,13 @@ const { txid } = await contract.finalizeCall(prepared, signatures);
 
 `prepareCall` already signs P2PKH funding inputs and any additional contract inputs (when `additionalContractInputs` is set). It only leaves the primary contract input's `Sig` parameters as 72-byte placeholders for the external signer.
 
-`prepared.sighash` is `SHA256(prepared.preimage)` — the inner SHA-256 of the BIP-143 double-hash. Most wallets expect the unhashed sighash; `WalletSigner.signHash` accepts it directly. If your signer expects the raw preimage (to recompute and verify the sighash itself), use `prepared.preimage`.
+**State tracking.** `prepareCall` never changes `contract.state` or the tracked UTXO, whether it returns or throws. The post-call state travels inside the `PreparedCall`, and `finalizeCall` commits it (together with the new UTXO) only after the broadcast succeeds. A failed `finalizeCall` leaves the contract exactly as it was. So an abandoned `PreparedCall` (the co-signer declined) needs no cleanup, and when several `PreparedCall`s are outstanding only the one that is broadcast moves the object. The same rule holds in every SDK tier.
+
+`finalizeCall` refuses locally, before broadcasting, when the inputs do not cover the outputs plus the fee at the provider's fee rate ("insufficient funds"), so an underfunded call never reaches the node.
+
+`prepared.sighash` is `hash256(prepared.preimage)` — `sha256(sha256(preimage))`, the BIP-143 digest `OP_CHECKSIG` verifies against. External signers ECDSA-sign it **directly**, with no further hashing: that is exactly what `WalletSigner.signHash` does (it forwards the value as BRC-100 `hashToDirectlySign`). Do not hash it again — a signature over `sha256(prepared.sighash)` is a signature over the wrong message, and the node rejects the spend. If your signer wants to recompute and verify the digest itself, hand it `prepared.preimage` instead.
+
+**Late arguments.** A byte-string argument whose value is only known after signing (for example a signature computed over the ECDSA signature) can be passed to `prepareCall` as a hex placeholder of the right byte length and supplied as `finalizeCall(prepared, signatures, { [argIndex]: hex })`. The value must have the same byte length as the placeholder, so the transaction size and fee are unchanged; `Sig`/`SigHashPreimage` slots and non-byte-string params are refused, before the `PreparedCall` is consumed. The WOTS+ wallet helper (9e) uses this.
 
 For complete examples, see `packages/runar-sdk/src/__tests__/external-signer.test.ts`.
 
@@ -356,6 +363,54 @@ await counter.call('increment', []);
 ```
 
 `WalletProvider` broadcasts in EF (Extended Format) via ARC, caching parent transactions for child-tx EF assembly. If you also pass `overlayUrl` and `overlayTopics`, every broadcast is fire-and-forget submitted to the overlay for indexing.
+
+### 9d. Unlocking a covenant input of a transaction built elsewhere (`buildContractUnlock`)
+
+When a wallet builds and funds the transaction (it adds its own funding inputs and change), the app only has to supply the unlocking script of its covenant input. `buildContractUnlock` is the per-input step `assembleMultiContractCall` performs, exported for that case:
+
+```typescript
+import { buildContractUnlock, buildContractUnlockSkeleton, dryRunMultiContractInput } from 'runar-sdk';
+
+// Fee sizing before the tx exists (e.g. BRC-100 createAction `unlockingScriptLength`):
+const input = { contract, method: 'bump', args: [null, 2000n], signer, changePKH, changeAmount: 1000n };
+const { length } = buildContractUnlockSkeleton(input);   // upper bound, never below the real unlock
+
+// `tx` is the wallet's final transaction (contract input at index 1, wallet funding input at 0):
+const { unlockingScript, preimage } = await buildContractUnlock(tx, 1, input, { dryRun: true });
+```
+
+The tx you pass is only read (version, lockTime, input outpoints and sequences, outputs); it is never mutated. Inputs need `sourceTXID` or `sourceTransaction`, and every output needs a final `satoshis`.
+
+**Wallet-funding caveat: a wallet-built tx verifies only if its outputs are exactly what the covenant hashes.** That is the contract's continuation output(s), raw outputs and data outputs in the contract's own order, followed, when the method declares `_changePKH`, by change at exactly `_changeAmount` to `_changePKH`. The wallet's own change output must therefore equal the declared change; otherwise declare `changeAmount: 0n` and make sure the wallet adds no change output. A mismatch cannot verify on-chain and strands the covenant UTXO, so the API refuses instead of building:
+
+- a non-zero `changeAmount` whose P2PKH(`changePKH`) is not the tx's last output at exactly that amount throws;
+- `changeAmount` 0 with a tx that still ends in a P2PKH to `changePKH` is validated through Spend and throws if it fails (it may be a legitimate raw output, so it is not refused blindly);
+- the `changePKH` must be exactly 20 bytes (the #213 gate), and every fixed-width public-method argument is width-checked (`Sha256`, `PubKey`, ... as on `call()`), as on the `call()` path;
+- the input at `inputIndex` must spend the UTXO you pass;
+- `{ dryRun: true }` replays the built unlock through @bsv/sdk's `Spend` against the tx's exact outputs and throws on failure. Use it whenever you hold the wallet's final tx; the wallet must not alter inputs' outpoints/sequences or outputs afterwards.
+
+There is no pre-sign preimage hook: the preimage is returned next to the unlock.
+
+### 9e. Post-quantum WOTS+ wallet (`spendWotsPlusWallet`)
+
+The SDK ships a compiled hybrid ECDSA + RFC 8391 WOTS+ wallet output (`WOTS_PLUS_WALLET_TEMPLATE`, also published as `templates/post-quantum-wots-plus-wallet.json` for other wallets) and a stateless helper. ECDSA with `SIGHASH_ALL|FORKID` binds the spend to the transaction; a one-time WOTS+ key signs `sha256` of that ECDSA signature. The output commits to `hash160(ECDSA pubkey)` and `sha256(WOTS+ public key)`. Its locking script is 39,619 bytes.
+
+```typescript
+import { wotsPlusWalletKey, wotsPlusWalletContract, spendWotsPlusWallet } from 'runar-sdk';
+
+// One XMSS tree: skSeed is secret, pubSeed public. Each leaf index is one key.
+const key = wotsPlusWalletKey({ skSeed, pubSeed, index: 0 });
+
+// A new output locked to (ECDSA key, WOTS+ key 0).
+const wallet = wotsPlusWalletContract(ecdsaPubKeyHash, key);
+wallet.connect(provider, fundingSigner);
+await wallet.deploy(provider, fundingSigner, { satoshis: 50_000 });
+
+// Spend it. ecdsaSigner holds the key behind ecdsaPubKeyHash.
+await spendWotsPlusWallet(wallet, key, ecdsaSigner);
+```
+
+**One-time keys.** Each WOTS+ key must sign exactly one digest, ever, and the helper does not track that for you. Re-signing a spend after any change to the transaction (a fee bump, a different change output) produces a new ECDSA signature and so a second WOTS+ signature under the same key, which weakens it. Use a fresh index for every output, record an index once it has signed, and do not re-sign a changed transaction with it.
 
 ---
 
@@ -407,9 +462,31 @@ console.log(counter.state.count); // decoded from the on-chain script
 
 `fromUtxo` is synchronous; `fromTxId` only adds the provider round-trip to fetch the transaction.
 
+#### Several continuations in one call (raw and data outputs interleaved)
+
+A method may emit more than one state continuation, interleaved with raw outputs, e.g. `this.addOutput(a, ...); this.addRawOutput(fee, payee); this.addOutput(b, ...)`. `call()` builds the transaction from the ANF interpreter's source-ordered output list: state and raw outputs in the order the method writes them, then data outputs (`addDataOutput`), then change, whatever the source order of the `addDataOutput` call. Each state continuation's locking script is built from **its own** state. There is no caller-supplied output plan: the interpreter's order is authoritative.
+
+`call()` / `finalizeCall()` report every continuation, by output index:
+
+```typescript
+const { txid, continuations } = await splitter.call('split', [null, payeeScript]);
+// continuations: [
+//   { outputIndex: 0, satoshis: 1000, state: { owner, count: 1n } },
+//   { outputIndex: 2, satoshis: 1000, state: { owner, count: 100n } },
+// ]
+```
+
+`continuations` is in output-index order, and is empty for a terminal call or one that emits no continuation. After the call:
+
+- `splitter.getUtxo()` and `splitter.state` track the **index-ordered first** continuation (here output 0, `count` 1n). The UTXO is chosen by output index, never by comparing scripts, so a raw output whose script equals a continuation's cannot capture the tracking.
+- a call that emits no continuation clears the tracked UTXO (`getUtxo()` is `null`).
+- to spend any other continuation, build a contract for it: `RunarContract.fromUtxo(artifact, { txid, outputIndex: continuations[1].outputIndex, satoshis: continuations[1].satoshis, script })` (the state is decoded from the script).
+
+`CallOptions.newState` is refused for a method with two or more continuations (it cannot say which one it overrides), and `CallOptions.outputs` cannot be combined with a method that calls `addRawOutput`. This surface is TypeScript-only for now: the other six SDKs keep their fail-closed refusal of this shape.
+
 ### OP_PUSH_TX
 
-The OP_PUSH_TX pattern lets a script verify the transaction it's part of without OP_CHECKSIGVERIFY of an external signature. The SDK uses private key `k = 1` (public key = generator point `G`), computes the BIP-143 preimage that the on-chain script will rebuild, signs the preimage with low-S enforcement, and pushes both onto the unlocking stack as `<opPushTxSig> <preimage>`. The on-chain `checkPreimage` opcode recomputes the preimage from the spending tx and verifies it against the signature.
+The OP_PUSH_TX pattern lets a script verify the transaction it's part of without OP_CHECKSIGVERIFY of an external signature. The SDK computes the BIP-143 preimage that the on-chain script will rebuild and pushes only that preimage onto the unlocking stack; the on-chain `checkPreimage` opcode recomputes the preimage from the spending tx and derives the authenticating signature itself (against the well-known `k = 1` generator-point key `G`), so no spender-supplied signature is pushed.
 
 `computeOpPushTx(tx, inputIndex, subscript, satoshis, codeSeparatorIndex?)` is exported for advanced use; you almost never need to call it manually because `RunarContract.call` invokes it as part of `prepareCall`. The `codeSeparatorIndex` argument is required for stateful contracts because the BIP-143 `scriptCode` for the OP_PUSH_TX sig must start *after* the contract's `OP_CODESEPARATOR`.
 
@@ -543,7 +620,7 @@ Two layers, depending on what you're verifying.
 
 ### 13a. Off-chain runtime simulation
 
-`runar-testing` ships a `TestContract` API that runs the contract through Rúnar's reference interpreter (not the script VM). Crypto is mocked: `checkSig` always returns true, `checkPreimage` always returns true, mock signatures and pubkeys are deterministic placeholders. This is the right tool for unit-testing business logic without dealing with transactions.
+`runar-testing` ships a `TestContract` API that runs the contract through Rúnar's reference interpreter (not the script VM). Its crypto is a mixture, not a blanket mock: `checkSig` and `verifyRabinSig` verify for real — ECDSA over a fixed test message (sign it with `signTestMessage(privKey)` from `runar-testing`), real Rabin — `checkPreimage` is stubbed to `true`, and `checkMultiSig` refuses rather than answer (use `ScriptVM` for the real `OP_CHECKMULTISIG`). This is the right tool for unit-testing business logic without dealing with transactions; it proves nothing about spendability.
 
 ```typescript
 import { describe, it, expect } from 'vitest';
@@ -672,7 +749,7 @@ import { WhatsOnChainProvider } from 'runar-sdk';
 const provider = new WhatsOnChainProvider('mainnet'); // 'mainnet' | 'testnet'
 ```
 
-WoC's UTXO endpoint does not return locking scripts, so `getUtxos` populates `script: ''`. If you need the script, fetch the source transaction with `getTransaction(txid)` and read it from the `outputs[outputIndex]`.
+WoC's UTXO endpoint does not return locking scripts, so `getUtxos` fetches each UTXO's transaction from `/tx/{txid}/hex`, checks that it hashes to the txid and that the listed output and value exist, and returns the real `script`. It throws rather than return an empty script (F-040).
 
 ### GorillaPoolProvider
 
@@ -720,6 +797,8 @@ class MyProvider implements Provider {
 }
 ```
 
+A provider that holds `@bsv/sdk` `Transaction` objects (from BEEF, raw hex or its own cache) can answer `getTransaction` with `txToTransactionData(txid, tx)`, the same conversion the built-in providers and `deploy()` / `finalizeCall()` use. It reads each input's txid from `sourceTXID` or, failing that, from the attached source transaction.
+
 ---
 
 ## Full API reference
@@ -763,10 +842,12 @@ Builds a deploy transaction, signs all P2PKH inputs, broadcasts, and updates `cu
 ##### `contract.deployWithWallet(options)`
 
 ```typescript
-deployWithWallet(options?: { satoshis?: number; description?: string }): Promise<{ txid: string; outputIndex: number }>
+deployWithWallet(options?: { satoshis?: number; description?: string; acknowledgeUnsound?: readonly string[] }): Promise<{ txid: string; outputIndex: number }>
 ```
 
 BRC-100 path. Requires the connected provider to be a `WalletProvider`. Calls `wallet.createAction(...)` so the wallet itself signs the deploy transaction. Throws `'deployWithWallet requires a connected WalletProvider...'` otherwise.
+
+R-062: `acknowledgeUnsound` must name every primitive the artifact's `unsoundPrimitives` declares, or the deploy is refused before the wallet is ever asked for coins — the same gate, and the same error, as `deploy()`.
 
 ##### `contract.call(methodName, args, options?)` / `contract.call(methodName, args, provider, signer, options?)`
 
@@ -789,7 +870,6 @@ Multi-signer flow. See [9b](#9b-multi-signer-preparecall--finalizecall). Pass `n
 
 - `sighash` (hex): BIP-143 sighash for external signers.
 - `preimage` (hex): full preimage if you need to re-derive the sighash.
-- `opPushTxSig` (hex): OP_PUSH_TX DER signature + sighash byte. Empty when not needed.
 - `tx`: `@bsv/sdk` `Transaction` with funding inputs already signed.
 - `sigIndices`: argument indices that need external signatures.
 - Opaque internal fields (prefixed `_`) consumed by `finalizeCall`.
@@ -934,7 +1014,7 @@ Issues JSON-RPC calls (`getrawtransaction`, `sendrawtransaction`, `listunspent`,
 new WhatsOnChainProvider(network?: 'mainnet' | 'testnet') // default 'mainnet'
 ```
 
-UTXO entries returned by `getUtxos()` have empty `script` strings (WoC API limitation). `getFeeRate()` returns the BSV standard 100 sat/KB.
+UTXO entries returned by `getUtxos()` carry the locking script read from the verified `/tx/{txid}/hex` (one extra request per distinct txid). `getFeeRate()` returns the BSV standard 100 sat/KB.
 
 #### `GorillaPoolProvider` ([src/providers/gorillapool.ts](src/providers/gorillapool.ts))
 
@@ -953,14 +1033,15 @@ getBSV21Utxos(address: string, id: string): Promise<UTXO[]>
 #### `WalletProvider` ([src/providers/wallet-provider.ts](src/providers/wallet-provider.ts))
 
 ```typescript
-new WalletProvider(options: WalletProviderOptions)
+new WalletProvider<W extends WalletInterface = WalletClient>(options: WalletProviderOptions<W>)
 
-interface WalletProviderOptions {
-  wallet: WalletClient;            // BRC-100 client (from @bsv/sdk)
+interface WalletProviderOptions<W extends WalletInterface = WalletClient> {
+  wallet: W;                       // any BRC-100 WalletInterface (from @bsv/sdk), e.g. a WalletClient; walletClient returns it
   signer: Signer;                   // typically a WalletSigner backed by the same wallet
   basket: string;                   // wallet basket holding funding outputs
   fundingTag?: string;              // default 'funding'
-  arcUrl?: string;                  // default 'https://arc.gorillapool.io'
+  arcUrl?: string;                  // ARC endpoint; default: BSV Broadcaster for `network`
+  broadcaster?: Broadcaster;        // injected @bsv/sdk Broadcaster; overrides arcUrl
   overlayUrl?: string;              // optional overlay service for tx submission
   overlayTopics?: string[];         // overlay topics, e.g. ['tm_myapp']
   network?: 'mainnet' | 'testnet'; // default 'mainnet'
@@ -1028,7 +1109,7 @@ new WalletSigner(options: WalletSignerOptions)
 interface WalletSignerOptions {
   protocolID: [SecurityLevel, string]; // BRC-100 protocol identifier
   keyID: string;                        // BRC-100 key derivation identifier
-  wallet?: WalletClient;                // optional pre-existing client
+  wallet?: WalletInterface;             // optional; default: a new WalletClient
 }
 
 signHash(sighash: string | number[]): Promise<string>  // DER signature hex (no sighash byte)
@@ -1175,7 +1256,7 @@ Produces a P2PKH locking script. Accepts:
 extractConstructorArgs(artifact: RunarArtifact, scriptHex: string): Record<string, unknown>
 ```
 
-Reads the constructor arg values back out of an on-chain script using `artifact.constructorSlots`. Useful when you discover a UTXO and want to know what its constructor args were.
+Reads the constructor arg values back out of an on-chain script using `artifact.constructorSlots`. Useful when you discover a UTXO and want to know what its constructor args were. It throws `MalformedScriptError` when a constructor slot holds a non-push opcode, but does not otherwise check that the script is an instance of the artifact; call `matchesArtifact` first.
 
 #### `matchesArtifact` ([src/script-utils.ts](src/script-utils.ts))
 
@@ -1183,7 +1264,7 @@ Reads the constructor arg values back out of an on-chain script using `artifact.
 matchesArtifact(artifact: RunarArtifact, scriptHex: string): boolean
 ```
 
-Checks whether `scriptHex` was produced from `artifact` (regardless of the constructor args used).
+Checks whether `scriptHex` was produced from `artifact` (regardless of the constructor args used). Beyond the template bytes, every constructor slot must hold a push or small-integer opcode, a param referenced more than once must hold the same bytes at each reference, and a slot with `fixedValueByteLength` must push exactly that many bytes. For a stateful artifact (one with `stateFields`) pass the full locking script: it must have an OP_RETURN after its code part, so the code part alone does not match.
 
 ### Tokens
 
@@ -1199,6 +1280,8 @@ getUtxos(): Promise<UTXO[]>
 ```
 
 Convenience wrapper for fungible-token contracts that expose `transfer(sig, to)` and `merge(sig, otherSupply, otherHolder)` methods and a `supply` / `balance` / `amount` state field. For more flexible token flows, use `RunarContract` directly.
+
+> **Deprecated and unsafe (N-239):** `transfer` and `merge` drive a `transfer(sig, to: Addr)` / `merge(sig, otherSupply, otherHolder)` ABI that cannot be made sound. `merge` cannot authenticate its companion input, so a holder can call it on one input with a made-up `otherSupply` (supply inflation); `transfer` cannot re-key the `PubKey` holder from an `Addr`, so the token does not move to the recipient. Each warns once at runtime on first use. They are kept, not removed. For a real token use the token-ft example (`FungibleTokenExample`, `examples/ts/token-ft/`); `examples/ts/token-wallet-naive-INSECURE/` is the documented counter-example these methods target.
 
 ### Ordinals
 
@@ -1327,7 +1410,7 @@ interface DeployOptions { satoshis?; changeAddress? }
 interface CallOptions { satoshis?; changeAddress?; changePubKey?; newState?; outputs?;
                         additionalContractInputs?; additionalContractInputArgs?;
                         terminalOutputs?; fundingUtxos?; dataOutputs? }
-interface PreparedCall { sighash; preimage; opPushTxSig; tx; sigIndices; ... }
+interface PreparedCall { sighash; preimage; tx; sigIndices; ... }
 
 // Re-exported from @bsv/sdk
 type Transaction        // @bsv/sdk Transaction class
@@ -1337,7 +1420,7 @@ type Transaction        // @bsv/sdk Transaction class
 
 ## Error handling
 
-The TypeScript SDK throws native `Error` objects with descriptive messages. There are no exported error classes; check `error.message` if you need to discriminate.
+The TypeScript SDK throws native `Error` objects with descriptive messages. Four exported subclasses can be caught by type: `ScriptSizeExceededError`, `InvalidConstructorArgError`, `AssertionFailureError` (thrown by the ANF interpreter when an `assert` fails), and `MalformedScriptError`, which `deserializeState`, `extractStateFromScript`, `RunarContract.fromUtxo` and `fromTxId` throw for a malformed script or state section. Otherwise, check `error.message` if you need to discriminate.
 
 Common patterns:
 
@@ -1412,14 +1495,98 @@ The SDK follows semver. Pre-1.0 minor versions may include breaking changes; che
 
 The `_`-prefixed fields on `PreparedCall` are explicitly internal — `prepareCall` and `finalizeCall` round-trip them; do not depend on their shape.
 
-The cross-SDK `conformance/sdk-output/` suite verifies that the TypeScript SDK produces byte-identical locking scripts to the Go, Rust, Python, Zig, Ruby, and Java SDKs for the same artifact + constructor args. As of this writing, 27 fixtures pass on all seven SDKs.
+The cross-SDK `conformance/sdk-output/` suite verifies that the TypeScript SDK produces byte-identical locking scripts to the Go, Rust, Python, Zig, Ruby, and Java SDKs for the same artifact + constructor args. As of this writing, 83 fixtures pass on all seven SDKs.
 
 ---
 
 ## Links
 
 - Project README: <https://github.com/icellan/runar/blob/main/README.md>
-- Language and contract authoring guide: <https://runar.build>
-- Hosted contract gallery and playground: <https://runar.run>
+- Language and contract authoring guide: <https://runar.build> (hosted; not in this git tree)
+- Hosted contract gallery and playground: <https://runar.run> (hosted; not in this git tree)
+
+> **Hosted, not in this repository.** `runar.build` and `runar.run` are sites
+> operated outside this git tree — no source for either is checked in, so their
+> behaviour cannot be verified against this repository and does not move with it.
+> The webapp under `examples/end2end-example/webapp/` is a DIFFERENT thing: a
+> PriceBet demo whose playground pane compiles a pasted snippet to script hex and
+> ASM. It has no gallery, no share links, no source-map view and no debugger.
+> (R-228)
 - Examples (TypeScript, Go, Rust, Python, Solidity-like, Move-style, Java, Ruby, Zig): <https://github.com/icellan/runar/tree/main/examples>
 - Issues and discussions: <https://github.com/icellan/runar/issues>
+
+## Wire-protocol primitives
+
+Two things in this SDK are not ergonomics: their **bytes cross a tier boundary**,
+so all seven SDKs must produce the same ones. A signature produced here is
+verified by a process running another tier's SDK, and a one-byte difference makes
+every such signature fail — at runtime, in someone else's process.
+
+**Canonical JSON** is an RFC 8785 (JCS) serializer. Payloads are hashed through
+it before signing. Reaching for the language's own JSON encoder instead is the
+mistake this section exists to prevent: object key order, number formatting and
+string escaping all differ between stdlib encoders, and any of them changes the
+hash.
+
+##### Integers beyond 2^53: pass a `bigint`, not a `number`
+
+`canonicalJson` serializes values it is *given*. How large an integer survives
+to reach it is a property of the calling tier's number type, not of
+canonicalJson — and the seven tiers do not agree. Measured, same JSON input,
+same primitive:
+
+| input integer | TypeScript | Go · Rust · Zig | Python · Ruby · Java |
+| --- | --- | --- | --- |
+| `9007199254740993` (2^53+1) | `9007199254740992` | `9007199254740993` | `9007199254740993` |
+| `123456789012345678901234567890` | `1.2345678901234568e+29` | `1.2345678901234568e+29` | `123456789012345678901234567890` |
+
+Three behaviours, not two. A JS `number` is always a double, so **TypeScript is
+the only tier that cannot represent 2^53+1 at all** — it rounds before
+canonicalJson ever sees it. Go, Rust and Zig are exact through the int64 range
+(~9.22e18) and fall back to a double beyond it. Python, Ruby and Java use
+arbitrary-precision integer types and are exact at any magnitude.
+
+The cause is a structural difference between the tiers' number types, which is
+why the cross-tier differential fuzzer deliberately confines generated integers
+to ±2^53 (`conformance/fuzzer/canonical-json-differential.ts`). The
+*consequence* is not confined to anything: two services handing their
+respective SDKs what their authors consider the same 64-bit identifier produce
+different canonical payloads, therefore different SHA-256 digests, therefore
+signatures that fail to verify across the tier boundary — at runtime, in
+someone else's process, with a `bad-sig` that points nowhere near the actual
+problem.
+
+**In TypeScript, pass a `bigint`.** It is serialized as a bare JSON integer at
+any magnitude and matches the arbitrary-precision tiers exactly:
+
+```ts
+canonicalJson({ id: 9007199254740993n });  // {"id":9007199254740993}
+canonicalJson({ id: 9007199254740993 });   // {"id":9007199254740992}  <- rounded
+```
+
+For a value that must round-trip identically through all seven tiers, the
+durable options are a `bigint` (or the tier's arbitrary-precision integer) or a
+decimal **string**. A plain JSON number above 2^53 is not portable, and nothing
+in the protocol will tell you so at signing time.
+
+This is documented rather than enforced on purpose: rejecting or re-encoding
+out-of-range integers would change the bytes existing callers already sign.
+
+**The signed envelope** is the wire shape used by overlay apps (the
+`runar-overlay-express` server, the `runar-react` hooks, and any non-TS overlay
+backend). Every SDK must accept the same envelope, produce signatures every other
+tier verifies, and return the SAME rejection reason for the same bad envelope —
+the reason code is part of the protocol, not a local diagnostic.
+
+Cross-tier interop is pinned by `conformance/sdk-envelope/`: one TS-signed
+envelope replayed against every tier's verifier, plus a known-bad envelope per
+rejection reason. Any change to envelope code has to round-trip through it.
+
+This tier's API (`src/envelope.ts`):
+
+| primitive | symbol |
+| --- | --- |
+| canonical JSON | `canonicalJson(value)` (re-exported from `runar-ir-schema`) |
+| envelope shape | `interface SignedEnvelope` |
+| sign | `await signEnvelope(opts)` |
+| verify | `verifyEnvelope(opts) -> VerifyEnvelopeResult` |
