@@ -113,4 +113,33 @@ describe("web-sourced cards", () => {
       expect(doc?.era).toBe("craigwright-net");
     }
   });
+
+  it("ingests the INTEGYRS programme card at authority 3 and serves web://integyrs", async () => {
+    const doc = store.getByLocator("web://integyrs");
+    expect(doc).toBeDefined();
+    expect(doc?.id).toBe("web:integyrs");
+    expect(doc?.kind).toBe("doc");
+    expect(doc?.authority).toBe(3);
+
+    const opened = await callToolJson(client, "get_resource", { uri: "web://integyrs" });
+    expect(String(opened.text)).toContain("integyrs.com");
+    expect(String(opened.text)).toContain("US12367468B2");
+    expect(String(opened.text)).toContain("ElGamal");
+
+    const search = await callToolJson(client, "search_knowledge", { query: "Integyrs digital scarcity" });
+    const hits = search.hits as TypedHit[];
+    expect(hits.some((h) => h.id === "web:integyrs")).toBe(true);
+
+    const whatIs = await callToolJson(client, "investigate", { question: "What is Integyrs?" });
+    const whatClaims = whatIs.claims as Array<{ support: string[]; status: string }>;
+    expect(whatClaims[0]?.status).toBe("supports");
+    expect(whatClaims[0]?.support).toContain("web:integyrs");
+
+    const voting = await callToolJson(client, "investigate", {
+      question: "How does Integyrs voting work with BSV Script?",
+    });
+    const votingClaims = voting.claims as Array<{ support: string[]; status: string; text: string }>;
+    expect(votingClaims[0]?.status).toBe("supports");
+    expect(votingClaims[0]?.support).toContain("web:integyrs");
+  });
 });

@@ -398,6 +398,20 @@ function ingestCuratedCards(root: string, fetchedAt: string, revision: string): 
       fetchedAt,
       revision,
     }),
+    // INTEGYRS experimental BSV digital-ownership / voting programme documentation
+    // (https://integyrs.com). Authority 3 (project/vendor documentation band): searchable and
+    // citable for Integyrs questions, never able to outrank BRCs or Tier 0/1 SDKs.
+    markdownDoc({
+      root,
+      rel: "reference/web/integyrs.md",
+      id: "web:integyrs",
+      locator: "web://integyrs",
+      fallbackTitle: "INTEGYRS",
+      authority: 3,
+      language: "prose",
+      fetchedAt,
+      revision,
+    }),
   ].filter((doc): doc is StoredDocument => doc !== undefined);
 }
 

@@ -109,6 +109,7 @@ See `evidence-package.schema.json`. Return type of `investigate` / `design_revie
 | `svc://gorillapool-broadcaster` | `reference/web/gorillapool-broadcaster.md` (authority 3) |
 | `svc://gorillapool-arc` | `reference/web/gorillapool-arc.md` (authority 3) |
 | `dir://bsvradar` | `reference/web/bsvradar.md` (kind `web`, authority 5; third-party app directory, never a spec source) |
+| `web://integyrs` | `reference/web/integyrs.md` (authority 3; INTEGYRS experimental BSV digital-ownership and verifiable-voting programme documentation from `integyrs.com`) |
 | `patent://index` | `reference/patents/patent_index.json` |
 | `patent://concept-map` | `reference/patents/concept-map.md` (served from disk; not ingested) |
 | `patent://family/{KEY}` | `reference/patents/summaries/{KEY}.md` summary card (ingested, kind `patent`) |

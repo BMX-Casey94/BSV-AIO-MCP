@@ -102,8 +102,8 @@ attributed analysis card on Bitcoin's 2014–2017 direction change (documented /
 unproven kept separate); a patent prior-art domain covering all 272 Craig-Wright-named-inventor
 patent families (96 full specification texts, 272 summary cards, a concept map, and per-family
 licensing advisories — no BSV licensing programme coverage was found for any family); pinned
-service cards for BSV Broadcaster and the GorillaPool broadcaster hosts, plus a BSV Radar
-directory card; and 498 summarised Craig Wright essays
+service cards for BSV Broadcaster and the GorillaPool broadcaster hosts, a BSV Radar
+directory card, and a pinned INTEGYRS programme card (`integyrs.com`); and 498 summarised Craig Wright essays
 (Medium 2018–2022, Substack 2025–2026, and 22 October 2026 research articles from
 craigwright.net) with a curated contradiction map. See
 [CORPUS.md](CORPUS.md) for the full corpus documentation.
@@ -132,7 +132,7 @@ diff, commit, bump the patch version, and `npm publish`.
 ```bash
 npm install          # install workspace deps
 npm run build        # bundle server/dist
-npm test             # 243 tests: goldens (A–D), tools, composition, ingest, advisories
+npm test             # 247 tests: goldens (A–D), tools, composition, ingest, advisories, cache
 npm run typecheck    # tsc --noEmit
 node server/probe-full-battery.mjs   # adversarial smoke battery against the built server
 ```
