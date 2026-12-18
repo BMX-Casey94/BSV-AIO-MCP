@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { resolve } from "node:path";
-import { checkDependency, networkGuard } from "../src/tools/policyTools.js";
+import {
+  checkDependency,
+  compareSemver,
+  networkGuard,
+  parseSemver,
+  versionSatisfiesRange,
+} from "../src/tools/policyTools.js";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 
@@ -19,16 +25,54 @@ describe("checkDependency", () => {
     expect(checkDependency(ROOT, "bitcoin-sv/lars").status).toBe("denied");
   });
 
-  it("allows confirmed Tier 0 packages, including scoped version pins", () => {
+  it("allows confirmed Tier 0 packages, flags vulnerable version pins, and allows patched versions", () => {
     const sdk = checkDependency(ROOT, "@bsv/sdk");
     expect(sdk.status).toBe("allowed");
     expect(sdk.source).toContain("reference/tier0/packages.json");
     expect(sdk.note).toContain("GHSA-qp3j-h5xf-p2p7");
-    expect(checkDependency(ROOT, "@bsv/sdk@2.0.0").status).toBe("allowed");
+    expect(sdk.minimum_patched_version).toBe("2.8.8");
+
+    // Patched releases are allowed cleanly.
+    const sdkPatched = checkDependency(ROOT, "@bsv/sdk@4.3.0");
+    expect(sdkPatched.status).toBe("allowed");
+    expect(sdkPatched.version).toBe("4.3.0");
+    expect(sdkPatched.advisories).toEqual([]);
+
+    const toolboxPatched = checkDependency(ROOT, "@bsv/wallet-toolbox@2.19.1");
+    expect(toolboxPatched.status).toBe("allowed");
+    expect(toolboxPatched.advisories).toEqual([]);
+
+    // Vulnerable pinned versions are flagged explicitly as "vulnerable" with patched floor.
+    const sdkOld = checkDependency(ROOT, "@bsv/sdk@2.7.0");
+    expect(sdkOld.status).toBe("vulnerable");
+    expect(sdkOld.source).toBe("advisory://index");
+    expect(sdkOld.minimum_patched_version).toBe("2.8.8");
+    expect(sdkOld.advisories?.some((a) => a.ghsa_id === "GHSA-2qqx-463q-2qhq")).toBe(true);
+    expect(sdkOld.advisories?.some((a) => a.ghsa_id === "GHSA-qp3j-h5xf-p2p7")).toBe(true);
+
+    const toolboxVuln = checkDependency(ROOT, "@bsv/wallet-toolbox@2.1.21");
+    expect(toolboxVuln.status).toBe("vulnerable");
+    expect(toolboxVuln.minimum_patched_version).toBe("2.13.2");
+    expect(toolboxVuln.advisories?.some((a) => a.cve_id === "CVE-2026-56744")).toBe(true);
+    expect(toolboxVuln.advisories?.some((a) => a.ghsa_id === "GHSA-qp3j-h5xf-p2p7")).toBe(true);
+
+    const toolboxPrerelease = checkDependency(ROOT, "@bsv/wallet-toolbox@2.1.21-parity-fix.2");
+    expect(toolboxPrerelease.status).toBe("vulnerable");
+    expect(toolboxPrerelease.advisories?.some((a) => a.cve_id === "CVE-2026-56744")).toBe(true);
+
     expect(checkDependency(ROOT, "go-wallet-toolbox").status).toBe("allowed");
     expect(checkDependency(ROOT, "@bsv/wallet-toolbox-client").status).toBe("allowed");
     expect(checkDependency(ROOT, "@bsv/wallet-toolbox-client").note).toContain("CVE-2026-56744");
     expect(checkDependency(ROOT, "@bsv/message-box-client").status).toBe("allowed");
+  });
+
+  it("evaluates SemVer precedence and multi-clause advisory ranges accurately", () => {
+    expect(compareSemver(parseSemver("2.1.21-parity-fix.2")!, parseSemver("2.1.21")!)).toBe(-1);
+    expect(versionSatisfiesRange("2.1.21", ">= 1.1.47, < 2.4.0")).toBe(true);
+    expect(versionSatisfiesRange("2.4.0", ">= 1.1.47, < 2.4.0")).toBe(false);
+    expect(versionSatisfiesRange("1.1.4", "= 1.1.4")).toBe(true);
+    expect(versionSatisfiesRange("1.1.5", "= 1.1.4")).toBe(false);
+    expect(versionSatisfiesRange("2.8.8", "<= 2.8.7")).toBe(false);
   });
 
   it("allows confirmed Tier 1 ecosystem packages and keeps unconfirmed forks unknown", () => {

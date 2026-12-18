@@ -202,4 +202,73 @@ describe("pinned 2026 security advisories, stack facts, and BRC-100 conformance 
     expect(Array.isArray(body.vectors)).toBe(true);
     expect((body.vectors ?? []).length).toBeGreaterThanOrEqual(50);
   });
+
+  it("investigate leads versioned vulnerability questions with advisory cards, not package identity cards", async () => {
+    const vuln = await callToolJson<{
+      hits: TypedHit[];
+      claims: Array<{ text: string; support: string[]; status: string }>;
+      recommended_next: Array<{ tool?: string }>;
+    }>(client, "investigate", {
+      question: "Is @bsv/wallet-toolbox 2.1.21 vulnerable?",
+    });
+    expect(vuln.hits[0]?.id).toMatch(/^advisory:GHSA-/);
+    expect(vuln.claims[0]?.status).toBe("supports");
+    expect(vuln.claims[0]?.text).toContain("vulnerable");
+    expect(vuln.claims[0]?.text).toContain("CVE-2026-56744");
+    expect(vuln.claims[0]?.text).toContain("2.13.2");
+    expect(vuln.recommended_next.some((r) => r.tool === "check_dependency")).toBe(true);
+
+    const patched = await callToolJson<{
+      claims: Array<{ text: string; status: string }>;
+    }>(client, "investigate", {
+      question: "Is @bsv/wallet-toolbox 2.19.1 vulnerable?",
+    });
+    expect(patched.claims[0]?.status).toBe("supports");
+    expect(patched.claims[0]?.text).toMatch(/No pinned security advisory.*affects @bsv\/wallet-toolbox@2\.19\.1/i);
+
+    const explicitCve = await callToolJson<{
+      hits: TypedHit[];
+      claims: Array<{ text: string; support: string[]; status: string }>;
+    }>(client, "investigate", {
+      question: "What is CVE-2026-56744?",
+    });
+    expect(explicitCve.hits[0]?.id).toBe("advisory:GHSA-36f9-7rg5-cpf8");
+    expect(explicitCve.claims[0]?.support).toContain("advisory:GHSA-36f9-7rg5-cpf8");
+
+    const unknownCve = await callToolJson<{
+      hits: TypedHit[];
+      claims: Array<{ status: string }>;
+      gaps: string[];
+    }>(client, "investigate", {
+      question: "What is CVE-2026-99999?",
+    });
+    expect(unknownCve.claims[0]?.status).toBe("insufficient");
+    expect(unknownCve.hits).toEqual([]);
+    expect(unknownCve.gaps.some((g) => g.includes("CVE-2026-99999"))).toBe(true);
+  });
+});
+
+describe("SQLite startup cache and read-only enforcement", () => {
+  it("reuses a matching on-disk SQLite cache without re-ingesting and rejects writes on the serving handle", () => {
+    const dir = mkdtempSync(join(tmpdir(), "bsv-aio-cache-"));
+    const dbPath = join(dir, "knowledge.sqlite");
+    try {
+      const cold = createServerWithStore({ ...defaultConfig(ROOT), dbPath });
+      expect(cold.cacheHit).toBe(false);
+      expect(cold.store.countByKind("brc")).toBeGreaterThanOrEqual(270);
+      // Serving handle must be strictly read-only.
+      expect(() => cold.store.setMeta("probe.write", "forbidden")).toThrow();
+
+      // A second concurrent client opening the same file hits the cache immediately, read-only.
+      const warm = createServerWithStore({ ...defaultConfig(ROOT), dbPath });
+      expect(warm.cacheHit).toBe(true);
+      expect(warm.store.countByKind("brc")).toBe(cold.store.countByKind("brc"));
+      expect(() => warm.store.setMeta("probe.write", "forbidden")).toThrow();
+
+      warm.store.close();
+      cold.store.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 });

@@ -96,15 +96,30 @@ export type PackageForConceptResult = {
   hits: TypedHit[];
 };
 
-export type DependencyStatus = "allowed" | "denied" | "unknown";
+export type DependencyStatus = "allowed" | "vulnerable" | "denied" | "unknown";
+
+export type DependencyAdvisory = {
+  ghsa_id: string;
+  cve_id: string | null;
+  severity: string;
+  vulnerable_version_range: string | null;
+  patched_versions: string | null;
+  summary: string;
+  locator: string;
+};
 
 export type CheckDependencyResult = {
   name: string;
+  version?: string;
   status: DependencyStatus;
   reason?: string;
-  /** Always present on denied: the successor name, or null when the deny list names none. */
+  /** Always present on denied: the successor name, or null when the list names none. */
   successor?: string | null;
-  /** Where the verdict came from: the deny list, a confirmed package card, or neither. */
+  /** Highest patched version across matched advisories, or null when none is recorded. */
+  minimum_patched_version?: string | null;
+  /** Matching pinned security advisories (affected advisories for versioned pins, or all advisories on unversioned confirmed packages). */
+  advisories?: DependencyAdvisory[];
+  /** Where the verdict came from: the deny list, security advisories, a confirmed package card, or neither. */
   source: string;
   note?: string;
 };

@@ -5,6 +5,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ServerConfig } from "../config.js";
 import type {
   CheckDependencyResult,
+  DependencyAdvisory,
   Network,
   NetworkGuardResult,
 } from "../types.js";
@@ -24,16 +25,37 @@ type PackagesCard = {
   packages?: unknown;
 };
 
+type AdvisorySummaryFile = {
+  advisories?: Array<{
+    ghsa_id?: unknown;
+    cve_id?: unknown;
+    severity?: unknown;
+    summary?: unknown;
+    vulnerabilities?: Array<{
+      package?: unknown;
+      patched_versions?: unknown;
+      vulnerable_version_range?: unknown;
+    }>;
+  }>;
+};
+
+type SemVer = {
+  major: number;
+  minor: number;
+  patch: number;
+  prerelease: string[];
+};
+
 /**
  * The read-only policy plane: `check_dependency` answers "may I use this package?" from the
- * committed deny list and the confirmed tier package cards; `network_guard` advises which network
- * an intent belongs on. Neither tool ever fetches, and neither can actuate — `network_guard`
- * only advises; the server has no actuate plane at all.
+ * committed deny list, pinned security advisories, and the confirmed tier package cards;
+ * `network_guard` advises which network an intent belongs on. Neither tool ever fetches, and
+ * neither can actuate — `network_guard` only advises; the server has no actuate plane at all.
  */
 export function registerPolicyTools(server: McpServer, config: ServerConfig): void {
   server.tool(
     "check_dependency",
-    "Check a package name against the pinned deny list and the confirmed Tier 0/1 package cards. denied always carries the reason and successor; allowed means the package is confirmed in the pinned snapshot; unknown means the snapshot says nothing — absence is not endorsement. Reads committed cards only; never fetches.",
+    "Check a package name (optionally with a version pin, e.g. @bsv/wallet-toolbox@2.1.21) against the pinned deny list, pinned GitHub Security Advisories, and confirmed Tier 0/1 package cards. Returns denied, vulnerable (when a pinned version falls inside an advisory range), allowed, or unknown. Reads committed cards only; never fetches.",
     {
       name: z.string().min(1).max(256),
     },
@@ -71,6 +93,7 @@ export function checkDependency(root: string, rawName: string): CheckDependencyR
     const successorRaw = stringField(denied.successor);
     return {
       name,
+      ...(spec.version ? { version: spec.version } : {}),
       status: "denied",
       ...(reason ? { reason } : {}),
       successor: successorRaw || null,
@@ -79,17 +102,64 @@ export function checkDependency(root: string, rawName: string): CheckDependencyR
   }
   const tier = confirmedTierFor(root, name);
   if (tier) {
-    const advisoryNote = advisorySummaryFor(root, name);
-    const baseNote = `Confirmed ${tier === "tier0" ? "Tier 0" : "Tier 1"} package in the pinned snapshot.`;
+    const allAdvisories = advisoriesForPackage(root, name);
+    const tierLabel = tier === "tier0" ? "Tier 0" : "Tier 1";
+
+    if (spec.version) {
+      const affected = allAdvisories.filter(
+        (adv) =>
+          adv.vulnerable_version_range !== null &&
+          versionSatisfiesRange(spec.version!, adv.vulnerable_version_range),
+      );
+      if (affected.length > 0) {
+        const minPatched = highestPatchedVersion(affected);
+        const ids = affected.map((adv) =>
+          adv.cve_id ? `${adv.ghsa_id}/${adv.cve_id}` : adv.ghsa_id,
+        );
+        const plural = affected.length === 1 ? "advisory" : "advisories";
+        const upgradeText = minPatched
+          ? `Upgrade to >= ${minPatched}.`
+          : "No patched version is recorded in the pinned advisory; check upstream status before using.";
+        return {
+          name,
+          version: spec.version,
+          status: "vulnerable",
+          reason: `Pinned version ${spec.version} matches ${affected.length} security ${plural} (${ids.join(", ")}). ${upgradeText}`,
+          minimum_patched_version: minPatched,
+          advisories: affected,
+          source: "advisory://index",
+          note: `Confirmed ${tierLabel} package, but version ${spec.version} falls inside a pinned vulnerable range. Open advisory://{GHSA-ID} for details.`,
+        };
+      }
+      const historical =
+        allAdvisories.length > 0
+          ? ` Version ${spec.version} is not within any pinned vulnerable range (${allAdvisories.length} historical ${allAdvisories.length === 1 ? "advisory" : "advisories"} recorded for older versions).`
+          : "";
+      return {
+        name,
+        version: spec.version,
+        status: "allowed",
+        advisories: [],
+        source: `reference/${tier}/packages.json#${name}`,
+        note: `Confirmed ${tierLabel} package in the pinned snapshot.${historical}`,
+      };
+    }
+
+    const baseNote = `Confirmed ${tierLabel} package in the pinned snapshot.`;
+    const advisoryNote = formatAdvisorySummary(allAdvisories);
+    const minPatched = allAdvisories.length > 0 ? highestPatchedVersion(allAdvisories) : undefined;
     return {
       name,
       status: "allowed",
+      ...(minPatched !== undefined ? { minimum_patched_version: minPatched } : {}),
+      ...(allAdvisories.length > 0 ? { advisories: allAdvisories } : {}),
       source: `reference/${tier}/packages.json#${name}`,
       note: advisoryNote ? `${baseNote} ${advisoryNote}` : baseNote,
     };
   }
   return {
     name,
+    ...(spec.version ? { version: spec.version } : {}),
     status: "unknown",
     source: "repo://snapshot",
     note: "Not on the deny list and not a confirmed package in the pinned snapshot. Absence from the deny list is not an endorsement; verify the package yourself before relying on it.",
@@ -101,6 +171,8 @@ type PackageSpec = {
   base: string;
   /** Version major when the caller pinned one (`bsv@2.0.0` → 2); undefined when unversioned. */
   major: number | undefined;
+  /** Concrete SemVer string when the caller pinned one (`@bsv/sdk@2.7.0` → "2.7.0"); undefined otherwise. */
+  version: string | undefined;
 };
 
 /**
@@ -118,10 +190,17 @@ function normalizePackageSpec(raw: string): PackageSpec {
   name = (name.split(/[\s;|&]+/)[0] ?? name).replace(/\.git$/i, "");
   const at = name.startsWith("@") ? name.indexOf("@", 1) : name.indexOf("@");
   if (at === -1) {
-    return { base: name, major: undefined };
+    return { base: name, major: undefined, version: undefined };
   }
-  const major = /^(\d+)/.exec(name.slice(at + 1));
-  return { base: name.slice(0, at), major: major ? Number(major[1]) : undefined };
+  const rawVer = name.slice(at + 1).trim();
+  const cleaned = rawVer.replace(/^[~^=v]+/i, "");
+  const parsed = parseSemver(cleaned);
+  const major = /^(\d+)/.exec(cleaned);
+  return {
+    base: name.slice(0, at),
+    major: parsed ? parsed.major : major ? Number(major[1]) : undefined,
+    version: parsed ? cleaned : undefined,
+  };
 }
 
 function denyEntryFor(root: string, spec: PackageSpec): DenyEntry | undefined {
@@ -161,32 +240,19 @@ function confirmedTierFor(root: string, name: string): "tier0" | "tier1" | undef
   return undefined;
 }
 
-type AdvisorySummaryFile = {
-  advisories?: Array<{
-    ghsa_id?: unknown;
-    cve_id?: unknown;
-    severity?: unknown;
-    vulnerabilities?: Array<{
-      package?: unknown;
-      patched_versions?: unknown;
-      vulnerable_version_range?: unknown;
-    }>;
-  }>;
-};
-
-function advisorySummaryFor(root: string, name: string): string | undefined {
+export function advisoriesForPackage(root: string, name: string): DependencyAdvisory[] {
   const abs = join(root, "reference", "security-advisories.json");
   if (!existsSync(abs)) {
-    return undefined;
+    return [];
   }
   let raw: AdvisorySummaryFile;
   try {
     raw = JSON.parse(readFileSync(abs, "utf8")) as AdvisorySummaryFile;
   } catch {
-    return undefined;
+    return [];
   }
   const needle = name.toLowerCase();
-  const entries: string[] = [];
+  const out: DependencyAdvisory[] = [];
   for (const adv of Array.isArray(raw.advisories) ? raw.advisories : []) {
     const ghsaId = stringField(adv?.ghsa_id);
     if (!ghsaId) {
@@ -199,23 +265,147 @@ function advisorySummaryFor(root: string, name: string): string | undefined {
     if (!matched) {
       continue;
     }
-    const cve = stringField(adv?.cve_id);
-    const severity = stringField(adv?.severity);
-    const patched = stringField(matched.patched_versions);
-    const range = stringField(matched.vulnerable_version_range);
-    const idLabel = cve ? `${ghsaId}/${cve}` : ghsaId;
-    const detail = [
+    const cve = stringField(adv?.cve_id) || null;
+    const severity = stringField(adv?.severity) || "unknown";
+    const summary = stringField(adv?.summary) || ghsaId;
+    const range = stringField(matched.vulnerable_version_range) || null;
+    const patched = stringField(matched.patched_versions) || null;
+    out.push({
+      ghsa_id: ghsaId,
+      cve_id: cve,
       severity,
-      patched ? `patched ${patched}` : range ? `affected ${range}` : "",
+      vulnerable_version_range: range,
+      patched_versions: patched,
+      summary,
+      locator: `advisory://${ghsaId}`,
+    });
+  }
+  return out;
+}
+
+function formatAdvisorySummary(advisories: DependencyAdvisory[]): string | undefined {
+  if (advisories.length === 0) {
+    return undefined;
+  }
+  const entries = advisories.map((adv) => {
+    const idLabel = adv.cve_id ? `${adv.ghsa_id}/${adv.cve_id}` : adv.ghsa_id;
+    const detail = [
+      adv.severity,
+      adv.patched_versions
+        ? `patched ${adv.patched_versions}`
+        : adv.vulnerable_version_range
+          ? `affected ${adv.vulnerable_version_range}`
+          : "",
     ]
       .filter(Boolean)
       .join(", ");
-    entries.push(detail ? `${idLabel} (${detail})` : idLabel);
-  }
-  if (entries.length === 0) {
+    return detail ? `${idLabel} (${detail})` : idLabel;
+  });
+  return `Pinned security advisories: ${entries.join("; ")}.`;
+}
+
+/** Parse a SemVer 2.0.0 string (`major.minor.patch[-prerelease][+build]`). */
+export function parseSemver(input: string): SemVer | undefined {
+  const cleaned = input.trim().replace(/^v/i, "").split("+")[0] ?? "";
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(cleaned);
+  if (!match) {
     return undefined;
   }
-  return `Pinned security advisories: ${entries.join("; ")}.`;
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+    prerelease: match[4] ? match[4].split(".") : [],
+  };
+}
+
+/** Standard SemVer 2.0.0 §11 precedence comparison (`-1`, `0`, `1`). */
+export function compareSemver(a: SemVer, b: SemVer): number {
+  if (a.major !== b.major) return a.major < b.major ? -1 : 1;
+  if (a.minor !== b.minor) return a.minor < b.minor ? -1 : 1;
+  if (a.patch !== b.patch) return a.patch < b.patch ? -1 : 1;
+  const aPre = a.prerelease;
+  const bPre = b.prerelease;
+  if (aPre.length === 0 && bPre.length === 0) return 0;
+  if (aPre.length === 0) return 1; // release > prerelease
+  if (bPre.length === 0) return -1;
+  const len = Math.max(aPre.length, bPre.length);
+  for (let i = 0; i < len; i += 1) {
+    const ai = aPre[i];
+    const bi = bPre[i];
+    if (ai === undefined) return -1;
+    if (bi === undefined) return 1;
+    const aNum = /^\d+$/.test(ai);
+    const bNum = /^\d+$/.test(bi);
+    if (aNum && bNum) {
+      const diff = Number(ai) - Number(bi);
+      if (diff !== 0) return diff < 0 ? -1 : 1;
+    } else if (aNum !== bNum) {
+      return aNum ? -1 : 1;
+    } else if (ai !== bi) {
+      return ai < bi ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
+/**
+ * Evaluate a concrete SemVer string against a GitHub Advisory Database range expression
+ * (comma-separated clauses like `>= 1.1.47, < 2.4.0`, `<= 2.7.0`, `= 1.1.4`, `<2.0.0`).
+ */
+export function versionSatisfiesRange(version: string, range: string): boolean {
+  const target = parseSemver(version);
+  if (!target) {
+    return false;
+  }
+  const clauses = range
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (clauses.length === 0) {
+    return false;
+  }
+  for (const clause of clauses) {
+    const match = /^(<=|>=|<|>|=)?\s*(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(clause);
+    if (!match) {
+      return false;
+    }
+    const op = match[1] ?? "=";
+    const bound = parseSemver(match[2] ?? "");
+    if (!bound) {
+      return false;
+    }
+    const cmp = compareSemver(target, bound);
+    if (op === "=" && cmp !== 0) return false;
+    if (op === "<" && !(cmp < 0)) return false;
+    if (op === "<=" && !(cmp <= 0)) return false;
+    if (op === ">" && !(cmp > 0)) return false;
+    if (op === ">=" && !(cmp >= 0)) return false;
+  }
+  return true;
+}
+
+function highestPatchedVersion(advisories: DependencyAdvisory[]): string | null {
+  let bestStr: string | null = null;
+  let bestVer: SemVer | undefined;
+  for (const adv of advisories) {
+    if (!adv.patched_versions) {
+      continue;
+    }
+    const match = /(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/.exec(adv.patched_versions);
+    if (!match?.[1]) {
+      continue;
+    }
+    const parsed = parseSemver(match[1]);
+    if (!parsed) {
+      continue;
+    }
+    if (!bestVer || compareSemver(parsed, bestVer) > 0) {
+      bestVer = parsed;
+      bestStr = match[1];
+    }
+  }
+  return bestStr;
 }
 
 const TEST_INTENT =

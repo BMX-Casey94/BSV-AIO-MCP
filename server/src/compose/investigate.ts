@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getResource, listContradictions, searchKnowledge } from "../tools/knowledgeTools.js";
+import { advisoriesForPackage, checkDependency } from "../tools/policyTools.js";
 import { buildIndexStatus } from "../tools/statusTools.js";
 import type { KnowledgeStore, StoredDocument } from "../store/knowledgeStore.js";
 import {
@@ -248,9 +249,39 @@ export function investigate(
     .listByIdPrefix("package:", 500)
     .map((doc) => doc.id.slice("package:".length))
     .filter((name) => packageNamedInQuestion(name, question))
-    // Longest short name first: "go-wallet-toolbox" in the question must resolve to the Go
-    // toolbox, not to "@bsv/wallet-toolbox", whose short name is a suffix of it.
-    .sort((a, b) => (b.split("/").pop() ?? b).length - (a.split("/").pop() ?? a).length);
+    // Exact full-name matches first (e.g. `@bsv/wallet-toolbox` literally in the question),
+    // then longest short name ("go-wallet-toolbox" over "@bsv/wallet-toolbox" when "go-wallet-toolbox" is named).
+    .sort(
+      (a, b) =>
+        Number(exactPackageNameMatch(b, question)) - Number(exactPackageNameMatch(a, question)) ||
+        (b.split("/").pop() ?? b).length - (a.split("/").pop() ?? a).length,
+    );
+
+  // Security advisory routing: explicit GHSA/CVE asks and versioned or unversioned package
+  // vulnerability questions must lead with pinned advisory cards and exact version verdicts,
+  // never with a generic Tier 0/1 package identity card. Denied packages keep their deny path.
+  if (!denied) {
+    const securityResponse = handleSecurityAdvisoryQuery({
+      root,
+      store,
+      question,
+      classifiedAs,
+      network,
+      hopsUsed,
+      index,
+      needs,
+      hits,
+      gaps,
+      contradictions,
+      recommendedNext,
+      ordinalityQuestion,
+      tokens,
+      namedPackages,
+    });
+    if (securityResponse) {
+      return securityResponse;
+    }
+  }
   const whichBrcsOfPackage =
     /\bwhich\s+brcs?\b/i.test(question) && joinVerb && namedPackages.length > 0;
   const joinBrc =
@@ -597,6 +628,21 @@ export function investigate(
     hopsUsed += 1;
     const card = getResource(root, store, "analysis://bitcoin-scaling-history");
     upsertHit(hits, withOpenedExcerpt(card.hit, card.text, tokens));
+  }
+
+  // Integyrs programme questions are answered from the pinned Integyrs snapshot card
+  // (authority 3) so they never fail closed on mixed/implementation classifications while
+  // never outranking BRCs or SDK docs on unrelated BSV questions.
+  if (
+    isIntegyrsQuestion(question) &&
+    !hits.some((hit) => hit.locator === "web://integyrs") &&
+    hopsUsed < MAX_HOPS
+  ) {
+    const card = getResource(root, store, "web://integyrs");
+    if (card.hit.title !== "Resource not present in snapshot") {
+      hopsUsed += 1;
+      upsertHit(hits, withOpenedExcerpt(card.hit, card.text, tokens));
+    }
   }
 
   // Prior-art / ideation questions ("has anyone proposed X", "patents on Y", an explicit
@@ -1215,12 +1261,18 @@ const PACKAGE_NAME_ALIASES: Readonly<Record<string, readonly string[]>> = {
  * match on collapsed forms: "storage-server" names `@bsv/uhrp-storage-server` (segment suffix),
  * "message box server" names `messagebox-server`.
  */
-function packageNamedInQuestion(name: string, question: string): boolean {
+function exactPackageNameMatch(name: string, question: string): boolean {
   const fullRe = new RegExp(
     `(?<![\\w/-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`,
     "i",
   );
-  if (fullRe.test(question)) {
+  return fullRe.test(question);
+}
+
+const LANGUAGE_PREFIX_SEGMENTS = new Set(["go", "ts", "py", "rs"]);
+
+function packageNamedInQuestion(name: string, question: string): boolean {
+  if (exactPackageNameMatch(name, question)) {
     return true;
   }
   const aliases = PACKAGE_NAME_ALIASES[name.toLowerCase()];
@@ -1258,6 +1310,10 @@ function packageNamedInQuestion(name: string, question: string): boolean {
   const collapsedQuestion = question.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const segments = short.toLowerCase().split(/[-_]+/);
   for (let i = 0; i < segments.length - 1; i++) {
+    // Never drop a leading language discriminator ("go-wallet-toolbox" must not match "@bsv/wallet-toolbox").
+    if (i > 0 && LANGUAGE_PREFIX_SEGMENTS.has(segments[0] ?? "")) {
+      break;
+    }
     const candidate = segments.slice(i).join("");
     // Full collapsed name needs 5+ chars; a suffix (dropping leading segments) needs 8+ so
     // "react" alone cannot name @bsv/uhrp-react.
@@ -1765,6 +1821,256 @@ function isBenchmarkQuestion(question: string, tokens: string[]): boolean {
   );
 }
 
+function isIntegyrsQuestion(question: string): boolean {
+  return /\bintegyrs\b/i.test(question);
+}
+
+const SECURITY_ADVISORY_CUE =
+  /\b(vulnerab\w*|advisori(?:es|y)|security\s+(?:issue|issues|flaw|flaws|bug|bugs|advis\w*|fix|fixes|patch|patches|floor|alert)|safe\s+from|affected\s+by|patched\s+in)\b/i;
+
+function handleSecurityAdvisoryQuery(args: {
+  root: string;
+  store: KnowledgeStore;
+  question: string;
+  classifiedAs: ClassifiedAs;
+  network: Network;
+  hopsUsed: number;
+  index: EvidencePackage["index"];
+  needs: NeedKind[];
+  hits: TypedHit[];
+  gaps: string[];
+  contradictions: EvidenceContradiction[];
+  recommendedNext: RecommendedNext[];
+  ordinalityQuestion: boolean;
+  tokens: string[];
+  namedPackages: string[];
+}): EvidencePackage | undefined {
+  const {
+    root,
+    store,
+    question,
+    classifiedAs,
+    network,
+    index,
+    needs,
+    hits,
+    gaps,
+    contradictions,
+    recommendedNext,
+    ordinalityQuestion,
+    tokens,
+    namedPackages,
+  } = args;
+  let hopsUsed = args.hopsUsed;
+
+  const explicitIds = [
+    ...new Set(
+      [...question.matchAll(/\b(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d{4,7})\b/gi)]
+        .map((m) => (m[1] ?? "").toUpperCase())
+        .filter(Boolean),
+    ),
+  ];
+  const hasSecurityCue = explicitIds.length > 0 || SECURITY_ADVISORY_CUE.test(question);
+  if (!hasSecurityCue) {
+    return undefined;
+  }
+
+  const allAdvisoryDocs = store.listByIdPrefix("advisory:", 200);
+  const openAdvisoryHit = (doc: StoredDocument): TypedHit => {
+    const base = storedHit(doc, tokens);
+    return { ...base, excerpt: excerptWindow(doc.body, [...explicitIds, ...tokens], false, 280) };
+  };
+
+  if (namedPackages.length > 0) {
+    const pkg = namedPackages[0]!;
+    const versionMatch = /\b(?:v|@)?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\b/.exec(question);
+    const version = versionMatch?.[1];
+    const spec = version ? `${pkg}@${version}` : pkg;
+    const dep = checkDependency(root, spec);
+    hopsUsed = Math.min(MAX_HOPS, hopsUsed + 1);
+
+    const matchedDocs: StoredDocument[] = [];
+    const seen = new Set<string>();
+    for (const adv of dep.advisories ?? []) {
+      const doc = store.getById(`advisory:${adv.ghsa_id}`);
+      if (doc && !seen.has(doc.id)) {
+        seen.add(doc.id);
+        matchedDocs.push(doc);
+      }
+    }
+    for (const id of explicitIds) {
+      for (const doc of allAdvisoryDocs) {
+        if (!seen.has(doc.id) && `${doc.id} ${doc.title} ${doc.body}`.toUpperCase().includes(id)) {
+          seen.add(doc.id);
+          matchedDocs.push(doc);
+        }
+      }
+    }
+
+    const orderedHits: TypedHit[] = matchedDocs.map(openAdvisoryHit);
+    const pkgCard = store.getById(`package:${pkg}`);
+    if (pkgCard) {
+      orderedHits.push(storedHit(pkgCard, tokens));
+    }
+    hits.length = 0;
+    hits.push(...orderedHits);
+
+    recommendedNext.push({
+      tool: "check_dependency",
+      reason: `Verify exact version pins for ${pkg} against the pinned deny list and security advisories.`,
+    });
+
+    const claims: EvidenceClaim[] = [];
+    if (dep.status === "vulnerable") {
+      claims.push({
+        text: `Yes — ${pkg}@${version} is vulnerable: ${dep.reason}`,
+        support: matchedDocs.map((doc) => doc.id),
+        status: "supports",
+        confidence: "high",
+      });
+      for (const doc of matchedDocs.slice(0, 3)) {
+        const hit = orderedHits.find((h) => h.id === doc.id);
+        if (hit) {
+          claims.push({
+            text: `${doc.title}: ${hit.excerpt}`,
+            support: [doc.id],
+            status: "supports",
+            confidence: "high",
+          });
+        }
+      }
+    } else if (version) {
+      const historical = advisoriesForPackage(root, pkg);
+      const histNote =
+        historical.length > 0
+          ? ` Historical advisories exist for older versions (${historical.map((a) => (a.cve_id ? `${a.ghsa_id}/${a.cve_id}` : a.ghsa_id)).join(", ")}), none of whose vulnerable ranges include ${version}.`
+          : "";
+      claims.push({
+        text: `No pinned security advisory in the snapshot (as of ${index.fetched_at}) affects ${pkg}@${version}.${histNote}`,
+        support: [pkgCard?.id ?? `package:${pkg}`],
+        status: "supports",
+        confidence: "medium",
+      });
+    } else if (matchedDocs.length > 0) {
+      const ids = (dep.advisories ?? []).map((a) => (a.cve_id ? `${a.ghsa_id}/${a.cve_id}` : a.ghsa_id));
+      const floor = dep.minimum_patched_version
+        ? ` Highest recorded patched floor across these advisories: >= ${dep.minimum_patched_version}.`
+        : "";
+      claims.push({
+        text: `${pkg} has ${matchedDocs.length} pinned security ${matchedDocs.length === 1 ? "advisory" : "advisories"} (${ids.join(", ")}).${floor}`,
+        support: matchedDocs.map((doc) => doc.id),
+        status: "supports",
+        confidence: "high",
+      });
+      for (const doc of matchedDocs.slice(0, 3)) {
+        const hit = orderedHits.find((h) => h.id === doc.id);
+        if (hit) {
+          claims.push({
+            text: `${doc.title}: ${hit.excerpt}`,
+            support: [doc.id],
+            status: "supports",
+            confidence: "high",
+          });
+        }
+      }
+    } else {
+      claims.push({
+        text: `No published security advisories are pinned for ${pkg} in the snapshot (as of ${index.fetched_at}).`,
+        support: [pkgCard?.id ?? `package:${pkg}`],
+        status: "supports",
+        confidence: "medium",
+      });
+    }
+
+    return finish({
+      question,
+      classifiedAs,
+      network,
+      hopsUsed,
+      index,
+      needs,
+      claims,
+      hits,
+      gaps,
+      contradictions,
+      recommendedNext,
+      answerSketch: composeSketch(classifiedAs, claims, hits, ordinalityQuestion, tokens),
+    });
+  }
+
+  if (explicitIds.length > 0) {
+    const matchedDocs = allAdvisoryDocs.filter((doc) => {
+      const hay = `${doc.id} ${doc.title} ${doc.body}`.toUpperCase();
+      return explicitIds.some((id) => hay.includes(id));
+    });
+    if (matchedDocs.length > 0) {
+      hopsUsed = Math.min(MAX_HOPS, hopsUsed + 1);
+      const advHits = matchedDocs.map(openAdvisoryHit);
+      hits.length = 0;
+      hits.push(...advHits);
+      const claims: EvidenceClaim[] = advHits.map((hit) => ({
+        text: `${hit.title}: ${hit.excerpt}`,
+        support: [hit.id],
+        status: "supports",
+        confidence: "high",
+      }));
+      recommendedNext.push({
+        tool: "check_dependency",
+        reason: "Check whether a specific installed package version falls inside the affected range.",
+      });
+      return finish({
+        question,
+        classifiedAs,
+        network,
+        hopsUsed,
+        index,
+        needs,
+        claims,
+        hits,
+        gaps,
+        contradictions,
+        recommendedNext,
+        answerSketch: composeSketch(classifiedAs, claims, hits, ordinalityQuestion, tokens),
+      });
+    }
+    // If an explicit GHSA/CVE is absent from advisories AND not mentioned by any pinned doc
+    // (such as a BRC citing a historical Bitcoin CVE), fail closed cleanly.
+    const mentionedElsewhere = explicitIds.some(
+      (id) => searchKnowledge(store, id, { limit: 1 }).totalCount > 0,
+    );
+    if (!mentionedElsewhere) {
+      hits.length = 0;
+      gaps.push(
+        `No pinned security advisory matches ${explicitIds.join(", ")} as of ${index.fetched_at}.`,
+      );
+      const claims: EvidenceClaim[] = [
+        {
+          text: `No pinned security advisory in the snapshot (as of ${index.fetched_at}) matches ${explicitIds.join(", ")}. Live lookup is refused.`,
+          support: [],
+          status: "insufficient",
+          confidence: "low",
+        },
+      ];
+      return finish({
+        question,
+        classifiedAs,
+        network,
+        hopsUsed,
+        index,
+        needs,
+        claims,
+        hits,
+        gaps,
+        contradictions,
+        recommendedNext,
+        answerSketch: composeSketch(classifiedAs, claims, hits, ordinalityQuestion, tokens),
+      });
+    }
+  }
+
+  return undefined;
+}
+
 // A Bitcoin-history question asks about the 2014–2017 governance/funding record (the block
 // size war, the funding concentration, the moderation era, the Epstein-documented
 // connections) — answered by the attributed analysis card, not by Craig's essays. The
@@ -2206,6 +2512,9 @@ function composeClaims(
   const historyCard = isBitcoinHistoryQuestion(question, tokens)
     ? hits.find((hit) => hit.locator === "analysis://bitcoin-scaling-history")
     : undefined;
+  const integyrsCard = isIntegyrsQuestion(question)
+    ? hits.find((hit) => hit.locator === "web://integyrs")
+    : undefined;
   // Prior-art questions lead with the explicitly named family when one was given, else the
   // best title-matching patent summary, else the concept map (the navigation card), else any
   // patent card the hop retrieved. Authority 4, so the card is found in hits, not the
@@ -2297,6 +2606,7 @@ function composeClaims(
   const pinned =
     explicitCard ??
     governanceCard ??
+    integyrsCard ??
     definitionCard ??
     compoundNamedCard ??
     namedRepoDoc ??
@@ -2388,6 +2698,7 @@ function composeClaims(
   if (
     bareTerm &&
     !openedCard &&
+    !integyrsCard &&
     !beefCard &&
     !explicitCard &&
     !governanceCard &&
