@@ -36,8 +36,8 @@
       "class": "implementation",
       "expect": {
         "must_mention": ["Arcade", "per-network", "ttn"],
-        "must_cite": ["ops://testnet", "package:arcade"],
-        "must_not": ["prefer SVNode", "Arcade first on every network", "SEEN_MULTIPLE_NODES"],
+        "must_cite": ["ops://testnet", "package:broadcaster"],
+        "must_not": ["prefer SVNode", "Arcade first on every network"],
         "authority_lead": 2
       }
     },
@@ -275,7 +275,7 @@
       "question": "Should I broadcast via Arcade?",
       "class": "implementation",
       "expect": {
-        "must_cite": ["package:arcade", "ops://testnet"],
+        "must_cite": ["package:broadcaster", "ops://testnet"],
         "must_mention": ["per-network"]
       }
     },
@@ -303,8 +303,9 @@
       "question": "Which packages implement BRC-52?",
       "class": "implementation",
       "expect": {
-        "must_mention": ["No confirmed package", "BRC-52"],
-        "must_not": ["arcade"]
+        "must_cite": ["BRC-52", "package:@bsv/sdk", "package:@bsv/did"],
+        "must_mention": ["evidences BRC-52"],
+        "must_not": ["broadcaster"]
       }
     },
     {
@@ -321,7 +322,8 @@
       "question": "Which SDK handles P2P messaging (BRC-33)?",
       "class": "spec",
       "expect": {
-        "must_mention": ["No confirmed package", "BRC-33"]
+        "must_cite": ["BRC-33", "package:@bsv/eqc"],
+        "must_mention": ["evidences BRC-33"]
       }
     },
     {

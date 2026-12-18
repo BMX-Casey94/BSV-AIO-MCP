@@ -68,6 +68,30 @@ type DenyListFile = {
   }>;
 };
 
+type SecurityAdvisoriesFile = {
+  advisories?: Array<{
+    ghsa_id?: unknown;
+    cve_id?: unknown;
+    repo?: unknown;
+    severity?: unknown;
+    published_at?: unknown;
+    updated_at?: unknown;
+    nvd_published_at?: unknown;
+    html_url?: unknown;
+    summary?: unknown;
+    cvss?: { score?: unknown; vector_string?: unknown } | null;
+    cwes?: Array<{ cwe_id?: unknown; name?: unknown }>;
+    vulnerabilities?: Array<{
+      ecosystem?: unknown;
+      package?: unknown;
+      vulnerable_version_range?: unknown;
+      patched_versions?: unknown;
+    }>;
+    references?: unknown;
+    description?: unknown;
+  }>;
+};
+
 export function ingestSnapshots(
   root: string,
   store: KnowledgeStore,
@@ -88,6 +112,7 @@ export function ingestSnapshots(
   documents.push(...ingestContradictions(root, fetchedAt, snapshotRevision));
   documents.push(...ingestCuratedCards(root, fetchedAt, snapshotRevision));
   documents.push(...ingestDenyList(root, fetchedAt, snapshotRevision));
+  documents.push(...ingestSecurityAdvisories(root, fetchedAt, snapshotRevision));
   documents.push(...ingestTrainingGuide(root, fetchedAt, snapshotRevision));
   documents.push(...ingestAcademy(root, fetchedAt, snapshotRevision));
   documents.push(...ingestPatents(root, fetchedAt, snapshotRevision));
@@ -109,6 +134,10 @@ export function ingestSnapshots(
     store.setMeta("count.education", String(countKind(documents, "principle")));
     store.setMeta("count.contradictions", String(countKind(documents, "contradiction")));
     store.setMeta("count.patents", String(countKind(documents, "patent")));
+    store.setMeta(
+      "count.advisories",
+      String(documents.filter((doc) => doc.id.startsWith("advisory:")).length),
+    );
     store.setMeta("count.documents", String(total));
     return {
       documents: total,
@@ -436,6 +465,116 @@ function ingestDenyList(root: string, fetchedAt: string, revision: string): Stor
       body: [purpose, ...lines].join("\n"),
     }),
   ];
+}
+
+function ingestSecurityAdvisories(
+  root: string,
+  fetchedAt: string,
+  revision: string,
+): StoredDocument[] {
+  const abs = join(root, "reference", "security-advisories.json");
+  if (!existsSync(abs)) {
+    return [];
+  }
+  const raw = JSON.parse(readFileSync(abs, "utf8")) as SecurityAdvisoriesFile;
+  const rows = Array.isArray(raw.advisories) ? raw.advisories : [];
+  const out: StoredDocument[] = [];
+  for (const row of rows) {
+    const ghsaId = typeof row.ghsa_id === "string" ? row.ghsa_id.trim() : "";
+    if (!ghsaId) {
+      continue;
+    }
+    const cveId = typeof row.cve_id === "string" && row.cve_id.trim() ? row.cve_id.trim() : null;
+    const repo = typeof row.repo === "string" ? row.repo.trim() : "";
+    const severity = typeof row.severity === "string" ? row.severity.trim() : "unknown";
+    const publishedAt = typeof row.published_at === "string" ? row.published_at.trim() : "";
+    const updatedAt = typeof row.updated_at === "string" ? row.updated_at.trim() : "";
+    const nvdPublishedAt =
+      typeof row.nvd_published_at === "string" && row.nvd_published_at.trim()
+        ? row.nvd_published_at.trim()
+        : null;
+    const htmlUrl = typeof row.html_url === "string" ? row.html_url.trim() : "";
+    const summary = typeof row.summary === "string" ? row.summary.trim() : ghsaId;
+    const description = typeof row.description === "string" ? row.description.trim() : "";
+
+    const headerLines = [
+      `# ${ghsaId}${cveId ? ` (${cveId})` : ""} — ${summary}`,
+      "",
+      `- **GHSA ID:** ${ghsaId}`,
+      ...(cveId ? [`- **CVE ID:** ${cveId}`] : []),
+      `- **Severity:** ${severity}`,
+      ...(repo ? [`- **Repository:** ${repo}`] : []),
+      ...(publishedAt ? [`- **Published:** ${publishedAt}`] : []),
+      ...(nvdPublishedAt ? [`- **NVD Published:** ${nvdPublishedAt}`] : []),
+      ...(updatedAt ? [`- **Updated:** ${updatedAt}`] : []),
+      ...(htmlUrl ? [`- **Source:** ${htmlUrl}`] : []),
+    ];
+
+    if (row.cvss && typeof row.cvss.score === "number") {
+      const vec =
+        typeof row.cvss.vector_string === "string" && row.cvss.vector_string.trim()
+          ? ` (${row.cvss.vector_string.trim()})`
+          : "";
+      headerLines.push(`- **CVSS:** ${row.cvss.score}${vec}`);
+    }
+
+    const cwes = (Array.isArray(row.cwes) ? row.cwes : [])
+      .map((c) => {
+        const id = typeof c?.cwe_id === "string" ? c.cwe_id.trim() : "";
+        const name = typeof c?.name === "string" ? c.name.trim() : "";
+        return id ? (name ? `${id} (${name})` : id) : "";
+      })
+      .filter(Boolean);
+    if (cwes.length > 0) {
+      headerLines.push(`- **CWEs:** ${cwes.join("; ")}`);
+    }
+
+    const vulns = (Array.isArray(row.vulnerabilities) ? row.vulnerabilities : [])
+      .map((v) => {
+        const pkg = typeof v?.package === "string" ? v.package.trim() : "";
+        if (!pkg) {
+          return "";
+        }
+        const range =
+          typeof v?.vulnerable_version_range === "string" && v.vulnerable_version_range.trim()
+            ? v.vulnerable_version_range.trim()
+            : "unspecified";
+        const patched =
+          typeof v?.patched_versions === "string" && v.patched_versions.trim()
+            ? v.patched_versions.trim()
+            : "none recorded";
+        return `| \`${pkg}\` | ${range} | ${patched} |`;
+      })
+      .filter(Boolean);
+
+    const sections = [headerLines.join("\n")];
+    if (vulns.length > 0) {
+      sections.push(
+        ["## Affected packages", "", "| Package | Vulnerable range | Patched |", "| --- | --- | --- |", ...vulns].join(
+          "\n",
+        ),
+      );
+    }
+    if (description) {
+      sections.push(`## Details\n\n${description}`);
+    }
+
+    out.push(
+      document({
+        id: `advisory:${ghsaId}`,
+        kind: "doc",
+        authority: 2,
+        title: `${ghsaId}${cveId ? ` (${cveId})` : ""} [${severity}] — ${summary}`,
+        locator: `advisory://${ghsaId}`,
+        revision,
+        fetched_at: fetchedAt,
+        language: "prose",
+        era: null,
+        body: sections.join("\n\n"),
+      }),
+    );
+  }
+  return out;
 }
 
 function ingestTrainingGuide(root: string, fetchedAt: string, revision: string): StoredDocument[] {

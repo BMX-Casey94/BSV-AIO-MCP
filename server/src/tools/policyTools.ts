@@ -79,11 +79,13 @@ export function checkDependency(root: string, rawName: string): CheckDependencyR
   }
   const tier = confirmedTierFor(root, name);
   if (tier) {
+    const advisoryNote = advisorySummaryFor(root, name);
+    const baseNote = `Confirmed ${tier === "tier0" ? "Tier 0" : "Tier 1"} package in the pinned snapshot.`;
     return {
       name,
       status: "allowed",
       source: `reference/${tier}/packages.json#${name}`,
-      note: `Confirmed ${tier === "tier0" ? "Tier 0" : "Tier 1"} package in the pinned snapshot.`,
+      note: advisoryNote ? `${baseNote} ${advisoryNote}` : baseNote,
     };
   }
   return {
@@ -157,6 +159,63 @@ function confirmedTierFor(root: string, name: string): "tier0" | "tier1" | undef
     }
   }
   return undefined;
+}
+
+type AdvisorySummaryFile = {
+  advisories?: Array<{
+    ghsa_id?: unknown;
+    cve_id?: unknown;
+    severity?: unknown;
+    vulnerabilities?: Array<{
+      package?: unknown;
+      patched_versions?: unknown;
+      vulnerable_version_range?: unknown;
+    }>;
+  }>;
+};
+
+function advisorySummaryFor(root: string, name: string): string | undefined {
+  const abs = join(root, "reference", "security-advisories.json");
+  if (!existsSync(abs)) {
+    return undefined;
+  }
+  let raw: AdvisorySummaryFile;
+  try {
+    raw = JSON.parse(readFileSync(abs, "utf8")) as AdvisorySummaryFile;
+  } catch {
+    return undefined;
+  }
+  const needle = name.toLowerCase();
+  const entries: string[] = [];
+  for (const adv of Array.isArray(raw.advisories) ? raw.advisories : []) {
+    const ghsaId = stringField(adv?.ghsa_id);
+    if (!ghsaId) {
+      continue;
+    }
+    const matched = (Array.isArray(adv?.vulnerabilities) ? adv.vulnerabilities : []).find((v) => {
+      const pkg = stringField(v?.package).toLowerCase();
+      return pkg === needle || pkg.endsWith(`/${needle}`);
+    });
+    if (!matched) {
+      continue;
+    }
+    const cve = stringField(adv?.cve_id);
+    const severity = stringField(adv?.severity);
+    const patched = stringField(matched.patched_versions);
+    const range = stringField(matched.vulnerable_version_range);
+    const idLabel = cve ? `${ghsaId}/${cve}` : ghsaId;
+    const detail = [
+      severity,
+      patched ? `patched ${patched}` : range ? `affected ${range}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    entries.push(detail ? `${idLabel} (${detail})` : idLabel);
+  }
+  if (entries.length === 0) {
+    return undefined;
+  }
+  return `Pinned security advisories: ${entries.join("; ")}.`;
 }
 
 const TEST_INTENT =

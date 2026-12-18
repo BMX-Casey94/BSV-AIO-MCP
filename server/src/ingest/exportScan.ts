@@ -489,7 +489,11 @@ function readText(abs: string): string | undefined {
 }
 
 function isPlainFile(abs: string): boolean {
-  return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  try {
+    return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  } catch {
+    return false;
+  }
 }
 
 function normalizeAbs(abs: string): string | undefined {

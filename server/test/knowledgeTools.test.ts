@@ -170,11 +170,20 @@ describe("knowledge tools", () => {
   });
 
   it("search_knowledge ranks a doc carrying the literal phrase first", async () => {
-    // "Why I troll" contains the exact phrase "first-seen rule"; a coincidental co-occurrence
-    // must not outrank it. (Reported as a misranking; verified the top hit is phrase-bearing.)
+    // Both BRC-264 (normative) and "Why I troll" (essay) contain the exact phrase "first-seen rule";
+    // a coincidental co-occurrence must not outrank a phrase-bearing document.
     const payload = await callToolJson(client, "search_knowledge", { query: "first seen rule" });
     const hits = payload.hits as TypedHit[];
     expect(hits.length).toBeGreaterThan(0);
-    expect(hits[0]?.id).toContain("why-i-troll");
+    const topDoc = store.getById(hits[0]!.id);
+    expect(topDoc?.body.toLowerCase()).toMatch(/first[- ]seen rule/);
+
+    const essayPayload = await callToolJson(client, "search_knowledge", {
+      query: "first seen rule",
+      filters: { kind: ["essay"] },
+    });
+    const essayHits = essayPayload.hits as TypedHit[];
+    expect(essayHits.length).toBeGreaterThan(0);
+    expect(essayHits[0]?.id).toContain("why-i-troll");
   });
 });

@@ -41,6 +41,7 @@ type TierManifest = {
 type TierManifestRow = {
   repo?: unknown;
   package?: unknown;
+  packages?: unknown;
   role?: unknown;
   status?: unknown;
   successor?: unknown;
@@ -82,14 +83,29 @@ export function ingestRepoCards(
   const vectors = vectorDocuments(tierRoot, pin);
   const repoDocs = repoDocDocuments(tierRoot, pin);
 
-  for (const doc of [...packages, ...symbols, ...specs, ...vectors, ...repoDocs]) {
+  let insertedPackages = 0;
+  let insertedDocs = 0;
+  for (const doc of packages) {
+    // Do not let a lower-tier archived standalone repo overwrite an active Tier 0 monorepo card.
+    if (store.getById(doc.id)) {
+      continue;
+    }
     store.insertDocument(doc);
+    insertedPackages += 1;
+    insertedDocs += 1;
+  }
+  for (const doc of [...symbols, ...specs, ...vectors, ...repoDocs]) {
+    const existed = store.getById(doc.id) !== undefined;
+    store.insertDocument(doc);
+    if (!existed) {
+      insertedDocs += 1;
+    }
   }
 
   return {
-    packages: packages.length,
+    packages: insertedPackages,
     symbols: symbols.length,
-    documents: packages.length + symbols.length + specs.length + vectors.length + repoDocs.length,
+    documents: insertedDocs,
   };
 }
 
@@ -139,16 +155,38 @@ function packageProvenance(
   const card = readCard<TierManifest>(join(tierRoot, "manifest.json"));
   const out = new Map<string, { repo: string; role: string; status: string; successor: string }>();
   const rows = Array.isArray(card?.repos) ? (card?.repos as TierManifestRow[]) : [];
+  const record = (
+    name: string,
+    info: { repo: string; role: string; status: string; successor: string },
+  ): void => {
+    const existing = out.get(name);
+    // Prefer an active (non-archived) source over an archived standalone redirect repo.
+    if (!existing || (existing.status === "archived" && info.status !== "archived")) {
+      out.set(name, info);
+    }
+  };
   for (const row of rows) {
-    const name = stringField(row.package);
     const repo = stringField(row.repo);
-    if (name && repo) {
-      out.set(name, {
-        repo,
-        role: stringField(row.role),
-        status: stringField(row.status),
-        successor: stringField(row.successor),
-      });
+    if (!repo) {
+      continue;
+    }
+    const info = {
+      repo,
+      role: stringField(row.role),
+      status: stringField(row.status),
+      successor: stringField(row.successor),
+    };
+    const single = stringField(row.package);
+    if (single) {
+      record(single, info);
+    }
+    if (Array.isArray(row.packages)) {
+      for (const raw of row.packages) {
+        const name = stringField(raw);
+        if (name) {
+          record(name, info);
+        }
+      }
     }
   }
   return out;
@@ -228,10 +266,13 @@ function specDocuments(tier0Root: string, pin: Tier0Pin): StoredDocument[] {
   return out;
 }
 
+const VECTOR_ENVELOPE_SUMMARY_THRESHOLD = 8_192;
+
 function vectorDocuments(tier0Root: string, pin: Tier0Pin): StoredDocument[] {
   const out: StoredDocument[] = [];
   for (const rel of listCardFiles(join(tier0Root, "vectors"))) {
     const text = readFileSync(join(tier0Root, "vectors", ...rel.split("/")), "utf8");
+    const body = summarizeLargeVectorEnvelope(rel, text);
     out.push({
       id: `vector:${rel.replaceAll("/", ":")}`,
       kind: "test",
@@ -243,10 +284,61 @@ function vectorDocuments(tier0Root: string, pin: Tier0Pin): StoredDocument[] {
       network: "any",
       language: "spec",
       era: null,
-      body: text,
+      body,
     });
   }
   return out;
+}
+
+/**
+ * Keep SQLite FTS fast and free of multi-hundred-KB hex dumps: large multi-vector conformance
+ * envelopes (ts-stack's `conformance/vectors/` schema) index a structured summary card while
+ * `get_conformance_vector` and `get_resource("vector://...")` serve the full verbatim JSON from disk.
+ */
+function summarizeLargeVectorEnvelope(rel: string, text: string): string {
+  if (text.length <= VECTOR_ENVELOPE_SUMMARY_THRESHOLD) {
+    return text;
+  }
+  try {
+    const parsed = JSON.parse(text) as {
+      id?: unknown;
+      name?: unknown;
+      source?: unknown;
+      brc?: unknown;
+      version?: unknown;
+      reference_impl?: unknown;
+      parity_class?: unknown;
+      vectors?: Array<{ id?: unknown; description?: unknown; parity_class?: unknown }>;
+    };
+    if (!Array.isArray(parsed.vectors)) {
+      return text;
+    }
+    const brcs = Array.isArray(parsed.brc)
+      ? parsed.brc.filter((b): b is string => typeof b === "string").join(", ")
+      : "";
+    const lines = [
+      `Conformance vector suite: ${stringField(parsed.name) || rel}`,
+      ...(stringField(parsed.id) ? [`ID: ${stringField(parsed.id)}`] : []),
+      ...(brcs ? [`BRCs: ${brcs}`] : []),
+      ...(stringField(parsed.reference_impl) ? [`Reference implementation: ${stringField(parsed.reference_impl)}`] : []),
+      ...(stringField(parsed.parity_class) ? [`Parity class: ${stringField(parsed.parity_class)}`] : []),
+      ...(stringField(parsed.source) ? [`Source: ${stringField(parsed.source)}`] : []),
+      `Vector count: ${parsed.vectors.length} (open vector://${rel} or call get_conformance_vector for full JSON cases).`,
+    ];
+    for (const v of parsed.vectors.slice(0, 60)) {
+      const id = stringField(v?.id);
+      const desc = stringField(v?.description);
+      if (id || desc) {
+        lines.push(`- ${[id, desc].filter(Boolean).join(": ")}`);
+      }
+    }
+    if (parsed.vectors.length > 60) {
+      lines.push(`- ... (${parsed.vectors.length - 60} additional vectors)`);
+    }
+    return lines.join("\n");
+  } catch {
+    return text;
+  }
 }
 
 /**

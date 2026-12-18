@@ -23,8 +23,22 @@ describe("checkDependency", () => {
     const sdk = checkDependency(ROOT, "@bsv/sdk");
     expect(sdk.status).toBe("allowed");
     expect(sdk.source).toContain("reference/tier0/packages.json");
+    expect(sdk.note).toContain("GHSA-qp3j-h5xf-p2p7");
     expect(checkDependency(ROOT, "@bsv/sdk@2.0.0").status).toBe("allowed");
     expect(checkDependency(ROOT, "go-wallet-toolbox").status).toBe("allowed");
+    expect(checkDependency(ROOT, "@bsv/wallet-toolbox-client").status).toBe("allowed");
+    expect(checkDependency(ROOT, "@bsv/wallet-toolbox-client").note).toContain("CVE-2026-56744");
+    expect(checkDependency(ROOT, "@bsv/message-box-client").status).toBe("allowed");
+  });
+
+  it("allows confirmed Tier 1 ecosystem packages and keeps unconfirmed forks unknown", () => {
+    expect(checkDependency(ROOT, "@1sat/actions").status).toBe("allowed");
+    expect(checkDependency(ROOT, "@1sat/wallet").status).toBe("allowed");
+    expect(checkDependency(ROOT, "@1sat/templates").status).toBe("allowed");
+    expect(checkDependency(ROOT, "bitcoin-backup").status).toBe("allowed");
+    expect(checkDependency(ROOT, "broadcaster").status).toBe("allowed");
+    // Interim personal-fork repack superseded by upstream @bsv/wallet-toolbox-client.
+    expect(checkDependency(ROOT, "@bopen-io/wallet-toolbox-client").status).toBe("unknown");
   });
 
   it("reports unknown for packages the snapshot says nothing about", () => {

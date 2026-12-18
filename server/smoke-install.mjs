@@ -2,15 +2,16 @@
 // from a foreign cwd, proving the package-root corpus default and temp-dir DB path work the
 // way an npx-installed copy would see them. Run from the repo root: node server/smoke-install.mjs
 import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ENTRY = join(dirname(fileURLToPath(import.meta.url)), "dist", "index.mjs");
 
-const server = spawn("node", [ENTRY], {
+const server = spawn(process.execPath, [ENTRY], {
   stdio: ["pipe", "pipe", "inherit"],
   env: process.env, // deliberately without BSV_AIO_ROOT / BSV_AIO_DB_PATH
-  cwd: process.env.TEMP ?? "C:/", // foreign cwd: the server must not depend on it
+  cwd: tmpdir(), // foreign cwd: the server must not depend on it
 });
 
 // MCP stdio framing is newline-delimited JSON-RPC (no Content-Length headers).

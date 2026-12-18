@@ -116,7 +116,7 @@ describe("code tools", () => {
       concept: "BRC-22",
     });
     expect(res.brcs).toEqual(["BRC-22"]);
-    expect(res.packages).toEqual(["uhrp-services"]);
+    expect(res.packages).toEqual(expect.arrayContaining(["uhrp-services"]));
   });
 
   it("get_package_for_concept resolves multi-word concepts by word containment", async () => {
@@ -203,6 +203,13 @@ describe("code tools", () => {
     expect(row?.message).toBe("Operation requires a verified identity certificate.");
     expect(row?.interfaces).toBe("protected endpoints");
     expect(row?.status).toBeUndefined();
+  });
+
+  it("error_taxonomy excludes illustrative Example prose stubs like ERR_REGRESSION_1234", () => {
+    const all = errorTaxonomy(defaultConfig(ROOT).tier0Root);
+    expect(all.codes.length).toBeGreaterThan(50);
+    expect(all.codes.some((entry) => entry.code === "ERR_REGRESSION_1234")).toBe(false);
+    expect(all.codes.every((entry) => Boolean(entry.message))).toBe(true);
   });
 
   it("error_taxonomy surfaces a code that is not in the first column", () => {

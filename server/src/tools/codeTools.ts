@@ -425,8 +425,16 @@ const ERROR_STATUS_HEADERS = /^(status|http|http status)$/;
 function parseErrorCodes(text: string): ErrorTaxonomyCode[] {
   const out: ErrorTaxonomyCode[] = [];
   let header: string[] | undefined;
+  let inFence = false;
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
+    if (/^```/.test(trimmed)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) {
+      continue;
+    }
     if (trimmed.startsWith("|")) {
       const cells = splitTableCells(trimmed);
       if (cells.length > 0 && cells.every((cell) => /^:?-{2,}:?$/.test(cell))) {
@@ -449,6 +457,10 @@ function parseErrorCodes(text: string): ErrorTaxonomyCode[] {
       }
       // No cell is a bare code, so the line may still mention one inside prose;
       // fall through to the token scan rather than dropping the row.
+    } else if (/^examples?:/i.test(trimmed)) {
+      // Illustrative prose ("Example: `ERR_REGRESSION_1234` would correspond to GitHub issue #1234.")
+      // is not a defined taxonomy entry and must not produce stub codes with no description.
+      continue;
     }
     for (const match of trimmed.matchAll(BACKTICK_TOKEN)) {
       const code = (match[1] ?? "").trim();
@@ -532,7 +544,11 @@ function listSpecFiles(dir: string): string[] {
 }
 
 function isPlainFile(abs: string): boolean {
-  return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  try {
+    return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  } catch {
+    return false;
+  }
 }
 
 /** Snapshot reads stay inside the card root: anything resolving out of it is a miss, not a read. */

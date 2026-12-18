@@ -245,7 +245,7 @@ export function investigate(
       question,
     );
   const namedPackages = store
-    .listByIdPrefix("package:", 100)
+    .listByIdPrefix("package:", 500)
     .map((doc) => doc.id.slice("package:".length))
     .filter((name) => packageNamedInQuestion(name, question))
     // Longest short name first: "go-wallet-toolbox" in the question must resolve to the Go
@@ -297,9 +297,13 @@ export function investigate(
     const pkg = namedPackages[0]!;
     const repoShort = mentions.packageRepo.get(pkg) ?? pkg.split("/").pop() ?? pkg;
     const repoDocs = [
-      ...store.listByIdPrefix(`doc:${repoShort}:`, 25),
-      ...store.listByIdPrefix(`example:${repoShort}:`, 25),
-    ];
+      ...store.listByIdPrefix(`doc:${repoShort}:`, 250),
+      ...store.listByIdPrefix(`example:${repoShort}:`, 50),
+    ].sort((a, b) => {
+      const aMatch = idMatchesPackage(a.id, pkg) ? 0 : 1;
+      const bMatch = idMatchesPackage(b.id, pkg) ? 0 : 1;
+      return aMatch - bMatch || a.id.localeCompare(b.id);
+    });
 
     if (whichBrcsOfPackage) {
       const set = [...(mentions.byPackage.get(pkg) ?? [])].sort((a, b) => a - b);
@@ -652,15 +656,23 @@ export function investigate(
   const governancePool = hits.filter(
     (hit) => hit.authority <= authorityForClass(classifiedAs) && !hit.successor,
   );
+  const govTopics = governanceTopicTokens(tokens);
+  const currentGov = scoreGovernanceTitles(governancePool, tokens);
   if (
     isGovernanceQuestion(question) &&
     missingBrcs.length === 0 &&
-    scoreGovernanceTitles(governancePool, tokens).bestScore < 2 &&
+    govTopics.length > 0 &&
+    (currentGov.bestScore < 2 || currentGov.bestScore < govTopics.length) &&
     hopsUsed < MAX_HOPS
-  ) {    hopsUsed += 1;
+  ) {
+    hopsUsed += 1;
     const catalogue = getResource(root, store, "brc://index");
-    const match = matchBrcFromCatalogue(catalogue.text, governanceTopicTokens(tokens));
-    if (match !== undefined && hopsUsed < MAX_HOPS) {
+    const match = matchBrcFromCatalogue(catalogue.text, govTopics);
+    if (
+      match !== undefined &&
+      !hits.some((hit) => hit.id === `brc:${match}`) &&
+      hopsUsed < MAX_HOPS
+    ) {
       hopsUsed += 1;
       const spec = getResource(root, store, `brc://spec/${match}`);
       upsertHit(hits, withOpenedExcerpt(spec.hit, spec.text, tokens));
@@ -1161,6 +1173,42 @@ function inferNetwork(question: string): Network {
 }
 
 /**
+ * Common single-word package short names under `@bsv/*` or `@1sat/*` that also occur as ordinary
+ * BSV prose ("wallet", "actions", "auth", "simple", "overlay", …). These match only when the
+ * full scoped package name (`@1sat/wallet`) or both scope and short name (`1sat` + `wallet`)
+ * appear in the question — never from an unrelated bare word.
+ */
+const GENERIC_SCOPED_SHORT_NAMES = new Set([
+  "wallet",
+  "actions",
+  "client",
+  "types",
+  "utils",
+  "templates",
+  "react",
+  "auth",
+  "simple",
+  "connect",
+  "serve",
+  "engine",
+  "vault",
+  "extension",
+  "overlay",
+  "topics",
+  "epic",
+  "cli",
+  "sdk",
+  "did",
+  "lch",
+  "chirp",
+]);
+
+/** Former names of renamed repositories (e.g. `arcade` → `broadcaster` in v0.19.0). */
+const PACKAGE_NAME_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  broadcaster: ["arcade"],
+};
+
+/**
  * True when a confirmed package's name appears as a whole word in the question. Scoped names
  * match on their final segment (`@bsv/uhrp-react` → `uhrp-react`); names shorter than four
  * characters are too generic to pin on (`bsv`, `sdk`). Repo slugs and unhyphenated mentions
@@ -1168,9 +1216,37 @@ function inferNetwork(question: string): Network {
  * "message box server" names `messagebox-server`.
  */
 function packageNamedInQuestion(name: string, question: string): boolean {
-  const short = name.split("/").pop() ?? name;
+  const fullRe = new RegExp(
+    `(?<![\\w/-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`,
+    "i",
+  );
+  if (fullRe.test(question)) {
+    return true;
+  }
+  const aliases = PACKAGE_NAME_ALIASES[name.toLowerCase()];
+  if (
+    aliases?.some((alias) =>
+      new RegExp(`(?<![\\w-])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, "i").test(
+        question,
+      ),
+    )
+  ) {
+    return true;
+  }
+  const scopeMatch = /^@([^/]+)\/(.+)$/.exec(name);
+  const scope = scopeMatch?.[1];
+  const short = scopeMatch?.[2] ?? name.split("/").pop() ?? name;
   if (short.length < 4) {
     return false;
+  }
+  if (scope && GENERIC_SCOPED_SHORT_NAMES.has(short.toLowerCase())) {
+    const scopeToken = scope.replace(/[^a-z0-9]+/gi, "");
+    const scopePresent = new RegExp(`(?<![\\w-])${scopeToken}(?![\\w-])`, "i").test(question);
+    const shortPresent = new RegExp(
+      `(?<![\\w-])${short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`,
+      "i",
+    ).test(question);
+    return scopePresent && shortPresent;
   }
   const re = new RegExp(
     `(?<![\\w-])${short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`,
@@ -1291,16 +1367,62 @@ function topicMatchedPackages(store: KnowledgeStore, tokens: string[]): string[]
     "libraries",
     "network",
     "networks",
+    "wallet",
+    "wallets",
+    "action",
+    "actions",
+    "type",
+    "types",
+    "util",
+    "utils",
+    "template",
+    "templates",
+    "react",
+    "simple",
+    "auth",
+    "connect",
+    "serve",
+    "engine",
+    "module",
+    "modules",
+    "permission",
+    "permissions",
+    "browser",
+    "node",
+    "remote",
+    "mobile",
+    "desktop",
+    "helper",
+    "express",
+    "middleware",
+    "payment",
+    "payments",
+    "discovery",
+    "relay",
+    "extension",
+    "vault",
+    "sweep",
+    "group",
+    "output",
+    "knowledge",
+    "content",
+    "color",
+    "sigma",
+    "epic",
+    "components",
   ]);
   const distinctive = new Set(tokens.filter((token) => token.length >= 4 && !GENERIC.has(token)));
   if (distinctive.size === 0) {
     return [];
   }
   const matched: string[] = [];
-  for (const card of store.listByIdPrefix("package:", 100)) {
+  for (const card of store.listByIdPrefix("package:", 500)) {
     const name = card.id.slice("package:".length);
     const short = (name.split("/").pop() ?? name).toLowerCase();
-    const segments = short.split(/[-_]+/);
+    const segments = [
+      ...short.split(/[-_]+/),
+      ...(PACKAGE_NAME_ALIASES[name.toLowerCase()] ?? []),
+    ];
     const hit = [...distinctive].some((token) =>
       segments.some((segment) => segment === token || (token.length >= 5 && segment.startsWith(token))),
     );
@@ -1333,6 +1455,52 @@ function retrieveHits(
 
   let result = searchKnowledge(store, query, { filters, limit: 20 });
   take(result.hits);
+  // Prevent dense monorepo symbol surfaces from crowding out README/docs and examples on
+  // implementation or mixed questions.
+  if (classified === "implementation" || classified === "mixed") {
+    const docCount = collected.filter((hit) => hit.kind === "doc").length;
+    if (docCount < 5) {
+      take(
+        searchKnowledge(store, query, {
+          filters: { ...filters, kind: ["doc"] },
+          limit: 10,
+        }).hits,
+      );
+    }
+    if (!collected.some((hit) => hit.kind === "example")) {
+      const exampleDirect = searchKnowledge(store, query, {
+        filters: { ...filters, kind: ["example"] },
+        limit: 5,
+      }).hits;
+      if (exampleDirect.length > 0) {
+        take(exampleDirect);
+      } else if (tokens.length >= 2) {
+        const orderedEx = byCorpusDistinctiveness(store, tokens).slice(0, 4);
+        for (let i = 0; i < orderedEx.length && !collected.some((hit) => hit.kind === "example"); i++) {
+          for (
+            let j = i + 1;
+            j < orderedEx.length && !collected.some((hit) => hit.kind === "example");
+            j++
+          ) {
+            take(
+              searchKnowledge(store, `${orderedEx[i]} ${orderedEx[j]}`, {
+                filters: { ...filters, kind: ["example"] },
+                limit: 3,
+              }).hits,
+            );
+          }
+        }
+        if (!collected.some((hit) => hit.kind === "example") && orderedEx[0]) {
+          take(
+            searchKnowledge(store, orderedEx[0], {
+              filters: { ...filters, kind: ["example"] },
+              limit: 2,
+            }).hits,
+          );
+        }
+      }
+    }
+  }
   if (collected.length < 3 && tokens.length > 2) {
     // AND over every token is precise but brittle: one absent word ("payout") zeroes the whole
     // pile. Fall back to pairs of the most corpus-distinctive tokens, accumulating — each pair
@@ -1441,17 +1609,34 @@ function retrieveHits(
   }
 
   // A distinctive token that names a confirmed package's name segment ("uhrp" → uhrp-services,
-  // "@bsv/uhrp-react"; "arcade" → arcade) surfaces that package card and its usage examples:
-  // naming the ecosystem is asking about its implementations, and FTS cannot AND its way to
-  // them ("Where is UHRP specified and implemented?" shares no vocabulary with the card).
+  // "@bsv/uhrp-react"; "arcade" → broadcaster) surfaces that package card, its primary README,
+  // and its usage examples: naming the ecosystem is asking about its implementations, and FTS
+  // cannot AND its way to them ("Where is UHRP specified and implemented?" shares no vocabulary
+  // with the card).
   for (const name of topicMatchedPackages(store, tokens)) {
     const doc = store.getById(`package:${name}`);
     if (doc) {
       upsertHit(collected, storedHit(doc, tokens));
       const shortRepo = name.split("/").pop() ?? name;
+      for (const readme of findPackageReadmes(store, name)) {
+        upsertHit(collected, storedHit(readme, tokens));
+      }
       for (const example of store.listByIdPrefix(`example:${shortRepo}:`, 2)) {
         upsertHit(collected, storedHit(example, tokens));
       }
+    }
+  }
+
+  // Explicitly named confirmed packages also surface their primary README so dense symbol
+  // cards never push install/usage guidance out of the hit window.
+  for (const card of store.listByIdPrefix("package:", 500)) {
+    const pkgName = card.id.slice("package:".length);
+    if (!packageNamedInQuestion(pkgName, question)) {
+      continue;
+    }
+    upsertHit(collected, storedHit(card, tokens));
+    for (const readme of findPackageReadmes(store, pkgName)) {
+      upsertHit(collected, storedHit(readme, tokens));
     }
   }
 
@@ -1478,8 +1663,65 @@ function retrieveHits(
   return [...collected].sort(
     (a, b) =>
       scoreHit(b, tokens) + opcodeBonus(b) - scoreHit(a, tokens) - opcodeBonus(a) ||
-      a.authority - b.authority,
+      a.authority - b.authority ||
+      hitKindPriority(a) - hitKindPriority(b),
   );
+}
+
+/** Break equal-score, equal-authority ties in favour of human docs/READMEs over raw symbol JSON. */
+function hitKindPriority(hit: TypedHit): number {
+  if (hit.kind === "brc") {
+    return 0;
+  }
+  if (hit.kind === "doc") {
+    if (hit.id.endsWith("README.md")) {
+      return 1;
+    }
+    return hit.id.startsWith("package:") ? 3 : 2;
+  }
+  if (hit.kind === "example") {
+    return 4;
+  }
+  if (hit.kind === "symbol") {
+    return 5;
+  }
+  return 6;
+}
+
+/** Locate the primary README doc card(s) belonging to a confirmed package (standalone or monorepo). */
+function findPackageReadmes(store: KnowledgeStore, packageName: string): StoredDocument[] {
+  const short = (packageName.split("/").pop() ?? packageName).toLowerCase();
+  const direct = store.getById(`doc:${short}:README.md`);
+  if (direct) {
+    return [direct];
+  }
+  const out: StoredDocument[] = [];
+  const collapsedShort = short.replace(/[^a-z0-9]+/g, "");
+  for (const prefix of ["doc:ts-stack:packages/", "doc:1sat-sdk:packages/", "doc:"]) {
+    for (const doc of store.listByIdPrefix(prefix, 250)) {
+      if (!/readme\.md$/i.test(doc.id)) {
+        continue;
+      }
+      // Match exact package folder (`packages/overlays/overlay/README.md` for `@bsv/overlay`),
+      // or repo-short match (`doc:storage-server:README.md` for `@bsv/uhrp-storage-server`).
+      const parts = doc.id.toLowerCase().split(/[/:]+/);
+      const parentDir = parts[parts.length - 2] ?? "";
+      const dirCollapsed = parentDir.replace(/[^a-z0-9]+/g, "");
+      if (
+        parentDir === short ||
+        (dirCollapsed.length >= 6 &&
+          (dirCollapsed === collapsedShort ||
+            collapsedShort.endsWith(dirCollapsed) ||
+            dirCollapsed.endsWith(collapsedShort)))
+      ) {
+        out.push(doc);
+        if (out.length >= 1) {
+          return out;
+        }
+      }
+    }
+  }
+  return out;
 }
 
 function distinctiveTopicTokens(tokens: string[]): string[] {
@@ -1945,6 +2187,7 @@ function composeClaims(
       Number(stubs.has(a.id)) - Number(stubs.has(b.id)) ||
       titleOverlap(b, tokens, compounds) - titleOverlap(a, tokens, compounds) ||
       scoreHit(b, [...tokens, ...compounds]) - scoreHit(a, [...tokens, ...compounds]) ||
+      hitKindPriority(a) - hitKindPriority(b) ||
       brcNumber(a) - brcNumber(b),
   );
   // The ordinality playbook is an ops card (authority 3), so it sits outside the eligible set
@@ -2881,13 +3124,25 @@ function loadBrcMentions(root: string): BrcMentionIndex {
     if (existsSync(manifestAbs)) {
       try {
         const raw = JSON.parse(readFileSync(manifestAbs, "utf8")) as {
-          repos?: Array<{ repo?: unknown; package?: unknown }>;
+          repos?: Array<{ repo?: unknown; package?: unknown; packages?: unknown; status?: unknown }>;
         };
         for (const row of raw.repos ?? []) {
-          const pkg = typeof row.package === "string" ? row.package : "";
           const repo = typeof row.repo === "string" ? (row.repo.split("/").pop() ?? "") : "";
-          if (pkg && repo) {
-            packageRepo.set(pkg, repo);
+          const archived = row.status === "archived";
+          if (!repo) {
+            continue;
+          }
+          const single = typeof row.package === "string" ? row.package : "";
+          if (single && (!packageRepo.has(single) || !archived)) {
+            packageRepo.set(single, repo);
+          }
+          if (Array.isArray(row.packages)) {
+            for (const entry of row.packages) {
+              const pkg = typeof entry === "string" ? entry : "";
+              if (pkg && (!packageRepo.has(pkg) || !archived)) {
+                packageRepo.set(pkg, repo);
+              }
+            }
           }
         }
       } catch {

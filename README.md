@@ -94,7 +94,8 @@ Then point the client at the built entry directly:
 
 The snapshot pins: the BRC index and full BRC bodies; BSV Academy opcode/Script
 documentation; the Rúnar documentation set; Tier 0 package/symbol/spec cards plus Tier 0/1
-repo documentation (READMEs, docs, examples) with evidenced BRC-to-package edges; a deny list;
+repo documentation (READMEs, docs, examples) with evidenced BRC-to-package edges; a deny list
+and pinned GitHub Security Advisories for Tier 0/1 repositories;
 testnet operations notes; ordinality/provenance rules; curated Teranode throughput benchmark
 facts (AWS 1M TPS trial, SSRN 79.09B TPS preprint — conditions and sources inline); an
 attributed analysis card on Bitcoin's 2014–2017 direction change (documented / disputed /
@@ -115,13 +116,15 @@ then republishes so consumers receive the new pin. Full policy:
 
 ```powershell
 $env:BSV_AIO_ALLOW_REFRESH = "1"
-npm run refresh:tier0 --workspace=server   # Tier 0 SDKs/wallets + BRC bodies (regenerates brc_index.json)
-npm run refresh:tier1 --workspace=server   # Tier 1 services/libraries
-npm run fetch:academy --workspace=server   # Academy + Rúnar
+npm run refresh:tier0 --workspace=server -- --latest   # Tier 0 SDKs/wallets + ts-stack packages/vectors + BRC bodies
+npm run refresh:tier1 --workspace=server -- --latest   # Tier 1 services/libraries (broadcaster, 1sat-sdk, bitcoin-backup, …)
+npm run refresh:advisories --workspace=server          # GitHub Security Advisories for pinned Tier 0/1 repos
+npm run fetch:academy --workspace=server               # Academy opcodes/Script + Rúnar
 npm test
 ```
 
-Each job is guarded against accidental corpus collapse (80% retention). Review the
+Each job is guarded against accidental corpus collapse (80% retention). Omit `--latest` to
+re-run deterministically against the SHAs already pinned in `manifest.json`. Review the
 diff, commit, bump the patch version, and `npm publish`.
 
 ## Development
@@ -129,7 +132,7 @@ diff, commit, bump the patch version, and `npm publish`.
 ```bash
 npm install          # install workspace deps
 npm run build        # bundle server/dist
-npm test             # 231 tests: goldens (A–D), tools, composition, ingest
+npm test             # 243 tests: goldens (A–D), tools, composition, ingest, advisories
 npm run typecheck    # tsc --noEmit
 node server/probe-full-battery.mjs   # adversarial smoke battery against the built server
 ```

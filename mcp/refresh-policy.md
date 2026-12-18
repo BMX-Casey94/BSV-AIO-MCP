@@ -30,11 +30,17 @@ From a clone of this repo, on Windows PowerShell:
 
 ```powershell
 $env:BSV_AIO_ALLOW_REFRESH = "1"
-npm run refresh:tier0 --workspace=server   # SDKs, wallets, BRC bodies, vectors
-npm run refresh:tier1 --workspace=server   # arcade, overlays, UHRP, messaging
-npm run fetch:academy --workspace=server   # Academy opcode/Script + Rúnar
+npm run refresh:tier0 --workspace=server -- --latest   # SDKs, wallets, ts-stack workspace packages/vectors, BRC bodies
+npm run refresh:tier1 --workspace=server -- --latest   # broadcaster, overlays, UHRP, messaging, 1sat-sdk, bitcoin-backup
+npm run refresh:advisories --workspace=server          # GitHub Security Advisories for all pinned Tier 0/1 repos
+npm run fetch:academy --workspace=server               # Academy opcode/Script + Rúnar
 npm test
 ```
+
+Pass `--latest` (or `BSV_AIO_REFRESH_LATEST=1`) to resolve current `HEAD` for every non-archived
+repository while keeping archived repositories pinned at their historical SHA. Omit `--latest`
+to re-extract the exact SHAs already committed in `manifest.json`. Set `GITHUB_TOKEN` or
+`GH_TOKEN` if running many refreshes in one hour to avoid unauthenticated GitHub API limits.
 
 A successful Tier 0/1 refresh regenerates `reference/capability_graph.json` from
 the new mentions and cards. Then:

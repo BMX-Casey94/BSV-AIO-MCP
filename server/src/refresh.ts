@@ -22,15 +22,18 @@ async function main(): Promise<void> {
   if (repos.length === 0) {
     throw new Error(`Tier 0 manifest ${manifestPath} lists no repositories to refresh.`);
   }
+  const resolveLatest =
+    process.argv.includes("--latest") || process.env.BSV_AIO_REFRESH_LATEST === "1";
   const result = await refreshTier0({
     root: config.root,
     tier0Root: config.tier0Root,
     repos,
     allowRefresh: true,
     fetch,
+    resolveLatest,
   });
   console.log(
-    `Tier 0 refresh complete: ${result.repos} repos, ${result.packages.length} packages (${result.packages.join(", ")}).`,
+    `Tier 0 refresh complete: ${result.repos} repos, ${result.packages.length} packages, ${result.brcs} BRCs, ${result.vectors} vectors, ${result.docs} docs, ${result.examples} examples.`,
   );
 }
 

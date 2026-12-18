@@ -13,6 +13,7 @@ export const SNAPSHOT_RELATIVE_PATHS = [
   "reference/web/gorillapool-arc.md",
   "reference/web/bsvradar.md",
   "reference/deny-list.json",
+  "reference/security-advisories.json",
   "reference/tier0/manifest.json",
   "reference/tier0/packages.json",
   "reference/tier0/symbols.json",

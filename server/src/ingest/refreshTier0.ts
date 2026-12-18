@@ -21,6 +21,12 @@ export type Tier0RepoPin = {
   repo: string;
   sha: string | null;
   package: string | null;
+  /** Confirmed workspace packages discovered under `packages/**` when `workspace_packages` is true. */
+  packages?: string[];
+  /** When true, discover non-private workspace packages under `packages/**` (monorepos like ts-stack, 1sat-sdk). */
+  workspace_packages?: boolean;
+  /** When true, snapshot `conformance/vectors/wallet/brc100/*.json` into `vectors/ts-stack-brc100/`. */
+  conformance_vectors?: boolean;
   language: string;
   role: string;
   /** Live upstream state at pin time; "archived" repos are frozen but source-intact. */
@@ -37,6 +43,8 @@ export type RefreshTier0Options = {
   fetch: typeof fetch;
   /** Label used in error messages so the Tier 1 run reads "Tier 1 refresh …". */
   label?: string;
+  /** When true, resolve current GitHub HEAD for every non-archived repo instead of reusing `row.sha`. */
+  resolveLatest?: boolean;
 };
 
 export type RefreshTier0Result = {
@@ -76,10 +84,41 @@ const SYMBOL_ROLES = new Set(["sdk", "wallet", "library"]);
 /** Repo documentation worth snapshotting: the README, `docs/**` markdown, and `examples/**` code. */
 const DOCS_ROLES = new Set(["sdk", "wallet", "service", "library", "docs", "templates", "specs"]);
 const DOCS_PER_REPO_CAP = 50;
+const MONOREPO_DOCS_PER_REPO_CAP = 250;
+const MONOREPO_PKG_READMES_CAP = 120;
 const EXAMPLES_PER_REPO_CAP = 25;
 const DOC_MAX_BYTES = 256 * 1024;
 const EXAMPLE_MAX_BYTES = 64 * 1024;
 const EXAMPLE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".go", ".py", ".md"]);
+/** Nested READMEs inside test/fixture/example/src subtrees are noise that crowds out real package READMEs. */
+const INTERNAL_PACKAGE_README =
+  /(?:^|\/)(?:__tests__|__tests|test|tests|fixtures|examples?|docs|src|deploy|guides)\//i;
+/** Directories skipped while discovering publishable workspace packages in a monorepo. */
+const WORKSPACE_SKIP_DIRS = new Set([
+  "node_modules",
+  "dist",
+  "out",
+  "src",
+  "test",
+  "tests",
+  "__tests__",
+  "__tests",
+  "fixtures",
+  "examples",
+  "example",
+  "docs",
+  "frontend",
+  "test-app",
+]);
+/** Core packages prioritised first when deduplicating monorepo symbol names. */
+const PRIORITY_WORKSPACE_PACKAGES = new Set([
+  "@bsv/sdk",
+  "@bsv/wallet-toolbox",
+  "@bsv/wallet-toolbox-client",
+  "@bsv/message-box-client",
+  "@1sat/actions",
+  "@1sat/wallet",
+]);
 
 /**
  * Upstream mislabels dropped from the mention edges. The go-sdk inscription example calls a
@@ -114,24 +153,63 @@ export async function refreshTier0(options: RefreshTier0Options): Promise<Refres
   const pinned: Tier0RepoPin[] = [];
   const specSources: string[] = [];
   const brcSources: Array<{ checkout: string; sha: string; repo: string }> = [];
-  const vectorSources: Array<{ checkout: string; sha: string; repo: string }> = [];
-  const docSources: Array<{ checkout: string; sha: string; repo: string; packageName: string; role: string }> = [];
+  const vectorSources: Array<{
+    checkout: string;
+    sha: string;
+    repo: string;
+    subdir?: string;
+    domainPrefix?: string;
+    rawEnvelope?: boolean;
+  }> = [];
+  const docSources: Array<{
+    checkout: string;
+    sha: string;
+    repo: string;
+    packageName: string;
+    role: string;
+    workspacePackages?: WorkspacePackage[];
+  }> = [];
   const packages = new Set<string>();
   const symbols: ScannedSymbol[] = [];
 
   for (const row of options.repos) {
     const repo = assertRepo(row.repo, label);
-    const sha = row.sha ? assertSha(repo, row.sha, label) : await resolveHeadSha(repo, options.fetch, label);
+    const shouldResolve =
+      !row.sha || (options.resolveLatest === true && row.status !== "archived");
+    const sha = shouldResolve
+      ? await resolveHeadSha(repo, options.fetch, label)
+      : assertSha(repo, row.sha!, label);
     const checkout = await downloadCheckout(options.root, repo, sha, options.fetch, label);
     const role = row.role.trim().toLowerCase();
     const publishes = PACKAGE_ROLES.has(role);
-    const packageName = publishes ? packageLabel(checkout, row.language, repo, label) : undefined;
+    const workspacePkgs = row.workspace_packages === true ? discoverWorkspacePackages(checkout) : [];
+    const packageName =
+      publishes && workspacePkgs.length === 0
+        ? packageLabel(checkout, row.language, repo, label)
+        : undefined;
     if (packageName) {
       packages.add(packageName);
     }
-    // Scan symbols only for imported packages; services/specs/templates/standards/vectors are not
-    // imported and must not contribute symbols (keeps symbols.json aligned with the role gate).
-    if (publishes && SYMBOL_ROLES.has(role) && (row.language === "ts" || row.language === "go")) {
+    for (const wp of workspacePkgs) {
+      packages.add(wp.name);
+    }
+    // Scan symbols for imported single-package repos and for monorepos with confirmed workspace packages.
+    if (workspacePkgs.length > 0 && row.language === "ts") {
+      const ordered = [...workspacePkgs].sort((a, b) => {
+        const aPrio = PRIORITY_WORKSPACE_PACKAGES.has(a.name) ? 0 : 1;
+        const bPrio = PRIORITY_WORKSPACE_PACKAGES.has(b.name) ? 0 : 1;
+        return aPrio - bPrio || a.name.localeCompare(b.name, "en-GB");
+      });
+      for (const wp of ordered) {
+        for (const sym of scanExports(wp.dir, repo, "ts")) {
+          symbols.push({
+            ...sym,
+            package: wp.name,
+            locator: `${wp.relDir}/${sym.locator}`,
+          });
+        }
+      }
+    } else if (publishes && SYMBOL_ROLES.has(role) && (row.language === "ts" || row.language === "go")) {
       symbols.push(...scanExports(checkout, repo, row.language));
     }
     if (DOCS_ROLES.has(role)) {
@@ -141,6 +219,7 @@ export async function refreshTier0(options: RefreshTier0Options): Promise<Refres
         repo,
         packageName: packageName ?? repo.split("/").pop() ?? repo,
         role,
+        ...(workspacePkgs.length > 0 ? { workspacePackages: workspacePkgs } : {}),
       });
     }
     const specs = join(checkout, "specs");
@@ -153,7 +232,34 @@ export async function refreshTier0(options: RefreshTier0Options): Promise<Refres
     if (role === "vectors") {
       vectorSources.push({ checkout, sha, repo });
     }
-    pinned.push({ ...row, repo, sha, package: publishes ? (packageName ?? row.package ?? null) : null });
+    if (
+      row.conformance_vectors === true &&
+      existsSync(join(checkout, "conformance", "vectors", "wallet", "brc100"))
+    ) {
+      vectorSources.push({
+        checkout,
+        sha,
+        repo,
+        subdir: "conformance/vectors/wallet/brc100",
+        domainPrefix: "ts-stack-brc100",
+        rawEnvelope: true,
+      });
+    }
+    const pinnedRow: Tier0RepoPin = {
+      ...row,
+      repo,
+      sha,
+      package:
+        workspacePkgs.length > 0
+          ? null
+          : publishes
+            ? (packageName ?? row.package ?? null)
+            : null,
+      ...(workspacePkgs.length > 0
+        ? { packages: workspacePkgs.map((wp) => wp.name).sort((a, b) => a.localeCompare(b, "en-GB")) }
+        : {}),
+    };
+    pinned.push(pinnedRow);
   }
 
   const names = [...packages].sort((a, b) => a.localeCompare(b, "en-GB"));
@@ -397,7 +503,14 @@ const TOOLING_JSON = new Set(["package.json", "package-lock.json", "tsconfig.jso
  */
 function planVectors(
   dest: string,
-  sources: Array<{ checkout: string; sha: string; repo: string }>,
+  sources: Array<{
+    checkout: string;
+    sha: string;
+    repo: string;
+    subdir?: string;
+    domainPrefix?: string;
+    rawEnvelope?: boolean;
+  }>,
   label: string,
 ): VectorPlan | undefined {
   if (sources.length === 0) {
@@ -406,6 +519,37 @@ function planVectors(
   const files: Array<{ rel: string; card: string }> = [];
   for (const source of sources) {
     const provenance = `${source.repo}@${source.sha}`;
+    if (source.subdir && source.domainPrefix && source.rawEnvelope) {
+      const base = join(source.checkout, ...source.subdir.split("/"));
+      for (const rel of walkFiles(base)) {
+        if (!rel.toLowerCase().endsWith(".json")) {
+          continue;
+        }
+        const name = rel.split("/").pop() ?? "";
+        if (TOOLING_JSON.has(name.toLowerCase())) {
+          continue;
+        }
+        const abs = join(base, ...rel.split("/"));
+        if (statSync(abs).size > VECTOR_MAX_BYTES) {
+          continue;
+        }
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(readFileSync(abs, "utf8")) as unknown;
+        } catch (cause) {
+          throw new Error(`${label} refresh could not parse the vector file ${abs}.`, { cause });
+        }
+        const envelope =
+          parsed && typeof parsed === "object" && !Array.isArray(parsed)
+            ? { source: provenance, ...(parsed as Record<string, unknown>) }
+            : { source: provenance, body: parsed };
+        files.push({
+          rel: `${source.domainPrefix}/${name}`,
+          card: `${JSON.stringify(envelope, null, 2)}\n`,
+        });
+      }
+      continue;
+    }
     // The generator writes its vectors to `generated/`; the domain is the directory under it.
     const base = existsSync(join(source.checkout, "generated"))
       ? join(source.checkout, "generated")
@@ -499,33 +643,122 @@ function exampleRank(rel: string): number {
   return markdown + depth;
 }
 
+type WorkspacePackage = {
+  name: string;
+  dir: string;
+  relDir: string;
+};
+
+/**
+ * Discovers every publishable (`private !== true`) package manifest under `packages/**`,
+ * continuing into nested subpackages (e.g. `packages/wallet/wallet-toolbox/client`) while
+ * skipping source, test, example, fixture, docs, and build directories.
+ */
+function discoverWorkspacePackages(checkout: string): WorkspacePackage[] {
+  const packagesRoot = join(checkout, "packages");
+  if (!existsSync(packagesRoot)) {
+    return [];
+  }
+  const found: WorkspacePackage[] = [];
+  const seen = new Set<string>();
+  const walk = (absDir: string, relDir: string): void => {
+    const manifestPath = join(absDir, "package.json");
+    if (existsSync(manifestPath)) {
+      try {
+        const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+          name?: unknown;
+          private?: unknown;
+        };
+        const name = typeof parsed.name === "string" ? parsed.name.trim() : "";
+        if (parsed.private !== true && name && !seen.has(name)) {
+          seen.add(name);
+          found.push({ name, dir: absDir, relDir });
+        }
+      } catch {
+        // Ignore unparseable package.json inside non-workspace subtrees.
+      }
+    }
+    for (const entry of readdirSync(absDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith(".") || WORKSPACE_SKIP_DIRS.has(entry.name)) {
+        continue;
+      }
+      walk(join(absDir, entry.name), `${relDir}/${entry.name}`);
+    }
+  };
+  walk(packagesRoot, "packages");
+  return found.sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+}
+
+function extractBrcNumbers(text: string, suppressed?: ReadonlySet<number>): number[] {
+  const found = new Set<number>();
+  // Slash continuations count too: "BRC-103/104" cites both 103 and 104; zero-padded
+  // forms ("BRC-0102") normalise through Number().
+  for (const match of text.matchAll(/\bBRC-(\d{1,4})((?:\/\d{1,4})*)\b/g)) {
+    if (match[1]) {
+      const n = Number(match[1]);
+      if (!suppressed?.has(n)) {
+        found.add(n);
+      }
+    }
+    for (const extra of (match[2] ?? "").matchAll(/\/(\d{1,4})/g)) {
+      if (extra[1]) {
+        const n = Number(extra[1]);
+        if (!suppressed?.has(n)) {
+          found.add(n);
+        }
+      }
+    }
+  }
+  return [...found];
+}
+
 function planRepoDocs(
-  sources: Array<{ checkout: string; sha: string; repo: string; packageName: string; role: string }>,
+  sources: Array<{
+    checkout: string;
+    sha: string;
+    repo: string;
+    packageName: string;
+    role: string;
+    workspacePackages?: WorkspacePackage[];
+  }>,
 ): RepoDocsPlan {
   const files: RepoDocsPlan["files"] = [];
   const mentions: Record<string, number[]> = {};
   for (const source of sources) {
     const shortRepo = source.repo.split("/").pop() ?? source.repo;
+    const isMonorepo = (source.workspacePackages?.length ?? 0) > 0;
+    const docsCap = isMonorepo ? MONOREPO_DOCS_PER_REPO_CAP : DOCS_PER_REPO_CAP;
+    const pkgReadmeCap = isMonorepo ? MONOREPO_PKG_READMES_CAP : DOCS_PER_REPO_CAP;
     const found = new Set<number>();
+    const perPkgFound = new Map<string, Set<number>>();
+    // Longest relDir first so nested packages (wallet-toolbox/client) match before their parent (wallet-toolbox).
+    const sortedWorkspace = [...(source.workspacePackages ?? [])].sort(
+      (a, b) => b.relDir.length - a.relDir.length,
+    );
     const suppressed = MENTION_SUPPRESSIONS[source.packageName];
+    const seenRel = new Set<string>();
     const consider = (rel: string, example: boolean): void => {
+      if (seenRel.has(rel)) {
+        return;
+      }
+      seenRel.add(rel);
       const abs = join(source.checkout, ...rel.split("/"));
       const text = readFileSync(abs, "utf8");
-      // Slash continuations count too: "BRC-103/104" cites both 103 and 104; zero-padded
-      // forms ("BRC-0102") normalise through Number().
-      for (const match of text.matchAll(/\bBRC-(\d{1,4})((?:\/\d{1,4})*)\b/g)) {
-        if (match[1]) {
-          const n = Number(match[1]);
-          if (!suppressed?.has(n)) {
-            found.add(n);
+      for (const n of extractBrcNumbers(text, suppressed)) {
+        found.add(n);
+      }
+      if (sortedWorkspace.length > 0) {
+        const owner = sortedWorkspace.find(
+          (wp) => rel === `${wp.relDir}/README.md` || rel.startsWith(`${wp.relDir}/`),
+        );
+        if (owner) {
+          const pkgSuppressed = MENTION_SUPPRESSIONS[owner.name];
+          const set = perPkgFound.get(owner.name) ?? new Set<number>();
+          for (const n of extractBrcNumbers(text, pkgSuppressed)) {
+            set.add(n);
           }
-        }
-        for (const extra of (match[2] ?? "").matchAll(/\/(\d{1,4})/g)) {
-          if (extra[1]) {
-            const n = Number(extra[1]);
-            if (!suppressed?.has(n)) {
-              found.add(n);
-            }
+          if (set.size > 0) {
+            perPkgFound.set(owner.name, set);
           }
         }
       }
@@ -541,14 +774,25 @@ function planRepoDocs(
       // fact would mislead answers.
       .filter((rel) => !/^docs\/(plans|superpowers)\//i.test(rel))
       .filter((rel) => size(rel) <= DOC_MAX_BYTES)
-      .slice(0, DOCS_PER_REPO_CAP);
+      .slice(0, docsCap);
     // Monorepos document each package in its own README — at any depth under packages/
     // (ts-stack nests them: packages/overlays/overlay is where the archived overlay-services
     // successor lives) — and deployable reference services under infra/*/.
     const packageReadmes = all
       .filter((rel) => /^(packages|infra)\/(.+\/)?README\.md$/i.test(rel))
+      .filter((rel) => !isMonorepo || !INTERNAL_PACKAGE_README.test(rel))
       .filter((rel) => size(rel) <= DOC_MAX_BYTES)
-      .slice(0, DOCS_PER_REPO_CAP);
+      .slice(0, pkgReadmeCap);
+    // For monorepos, also pin top-level governance/security/conformance records that sit outside docs/.
+    const extraMonorepoDocs: string[] = [];
+    if (isMonorepo) {
+      for (const rel of [".github/SECURITY.md", "SECURITY.md", "conformance/COVERAGE.md"]) {
+        const abs = join(source.checkout, ...rel.split("/"));
+        if (existsSync(abs) && statSync(abs).size <= DOC_MAX_BYTES) {
+          extraMonorepoDocs.push(rel);
+        }
+      }
+    }
     const examples = all
       .filter((rel) => /^examples?\//i.test(rel))
       .filter((rel) => EXAMPLE_EXTENSIONS.has(rel.slice(rel.lastIndexOf(".")).toLowerCase()))
@@ -569,7 +813,7 @@ function planRepoDocs(
     for (const rel of readme) {
       consider(rel, false);
     }
-    for (const rel of [...docs, ...packageReadmes]) {
+    for (const rel of [...docs, ...packageReadmes, ...extraMonorepoDocs]) {
       consider(rel, false);
     }
     for (const rel of [...examples, ...templates]) {
@@ -577,6 +821,10 @@ function planRepoDocs(
     }
     if (found.size > 0) {
       mentions[source.packageName] = [...found].sort((a, b) => a - b);
+    }
+    for (const [pkg, nums] of perPkgFound) {
+      const merged = new Set([...(mentions[pkg] ?? []), ...nums]);
+      mentions[pkg] = [...merged].sort((a, b) => a - b);
     }
   }
   files.sort((a, b) => a.rel.localeCompare(b.rel, "en-GB"));
@@ -664,17 +912,32 @@ async function resolveHeadSha(
   fetchImpl: typeof fetch,
   label: string,
 ): Promise<string> {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   const response = await fetchImpl(`${GITHUB_API_ORIGIN}/repos/${repo}/commits/HEAD`, {
     headers: {
       accept: "application/vnd.github+json",
       "user-agent": "bsv-aio-mcp-refresh",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
   });
-  if (!response.ok) {
-    throw new Error(`${label} refresh could not resolve HEAD for ${repo}: HTTP ${response.status}.`);
+  if (response.ok) {
+    const body = (await response.json()) as { sha?: unknown };
+    return assertSha(repo, typeof body.sha === "string" ? body.sha : "", label);
   }
-  const body = (await response.json()) as { sha?: unknown };
-  return assertSha(repo, typeof body.sha === "string" ? body.sha : "", label);
+  if (response.status === 403) {
+    const gitRes = await fetchImpl(
+      `https://github.com/${repo}.git/info/refs?service=git-upload-pack`,
+      { headers: { "user-agent": "git/2.40" } },
+    );
+    if (gitRes.ok) {
+      const text = await gitRes.text();
+      const match = /([0-9a-f]{40})\s+HEAD\b/.exec(text);
+      if (match?.[1]) {
+        return assertSha(repo, match[1], label);
+      }
+    }
+  }
+  throw new Error(`${label} refresh could not resolve HEAD for ${repo}: HTTP ${response.status}.`);
 }
 
 async function downloadCheckout(
@@ -697,8 +960,9 @@ async function downloadCheckout(
 
   const archive = join(dirname(destination), `${sha}.tar.gz`);
   writeFileSync(archive, bytes);
+  const tarBin = process.platform === "win32" ? "tar.exe" : "tar";
   try {
-    execFileSync("tar.exe", ["-xzf", archive, "-C", destination], { stdio: "pipe" });
+    execFileSync(tarBin, ["-xzf", archive, "-C", destination], { stdio: "pipe" });
   } catch (cause) {
     throw new Error(`${label} refresh could not extract the ${repo} tarball at ${sha}.`, { cause });
   } finally {

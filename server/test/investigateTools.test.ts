@@ -998,4 +998,13 @@ describe("investigate", () => {
       expect(pkg.claims[0]?.support[0] ?? "").not.toMatch(/^patent:/);
     }
   });
+
+  it("fails closed when asking which packages implement a BRC no confirmed package cites", async () => {
+    const pkg = await callToolJson(client, "investigate", {
+      question: "Which packages implement BRC-51?",
+    });
+    assertMatchesEvidenceSchema(pkg);
+    expect(pkg.claims[0]?.status).toBe("insufficient");
+    expect(pkg.claims[0]?.text).toMatch(/No confirmed package.*BRC-51/i);
+  });
 });

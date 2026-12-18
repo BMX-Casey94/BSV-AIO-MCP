@@ -66,10 +66,17 @@ describe("tier0 ingest", () => {
 
     const status = buildIndexStatus(ROOT, store);
     expect(status.status).toBe("ready");
-    // 5 Tier 0 packages + 7 Tier 1 packages.
-    expect(status.counts.packages).toBe(12);
+    // Confirmed Tier 0 (including ts-stack workspace packages) + Tier 1 (including 1sat-sdk & bitcoin-backup).
+    expect(status.counts.packages).toBeGreaterThanOrEqual(70);
+    expect(store.getById("package:@bsv/wallet-toolbox-client")).toBeDefined();
+    expect(store.getById("package:@bsv/message-box-client")).toBeDefined();
+    expect(store.getById("package:@1sat/actions")).toBeDefined();
+    expect(store.getById("package:@1sat/wallet")).toBeDefined();
+    expect(store.getById("package:bitcoin-backup")).toBeDefined();
+    expect(store.getById("package:broadcaster")).toBeDefined();
     expect(store.countByIdPrefix("spec:")).toBeGreaterThan(0);
     expect(store.countByIdPrefix("symbol:")).toBeGreaterThan(0);
+    expect(store.countByIdPrefix("advisory:")).toBeGreaterThanOrEqual(8);
     expect(getResource(ROOT, store, "repo://tier0").text).toContain("bsv-blockchain/ts-sdk");
     store.close();
   }, 20_000);
@@ -624,5 +631,40 @@ describe("refreshTier0", () => {
     expect(result.brcs).toBe(0);
     expect(result.vectors).toBe(0);
     expect(readFileSync(join(brcsDir, "0062.md"), "utf8")).toBe("committed body");
+  });
+
+  it("resolveLatest advances non-archived repos to HEAD while keeping archived repos pinned", async () => {
+    const tier0Root = freshTier0();
+    const freshHead = "fedcba9876543210fedcba9876543210fedcba98";
+    const tarball = readFileSync(join(TARBALLS, "ts-sdk-abc1234.tar.gz"));
+    const goTarball = readFileSync(join(TARBALLS, "go-sdk-def5678.tar.gz"));
+    const resolved: string[] = [];
+    const fetch = (async (url: string | URL) => {
+      const href = String(url);
+      if (href.startsWith("https://api.github.com/")) {
+        resolved.push(href);
+        return new Response(JSON.stringify({ sha: freshHead }), {
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(new Uint8Array(href.includes("go-sdk") ? goTarball : tarball));
+    }) as typeof fetch;
+
+    await refreshTier0({
+      root: freshRoot(),
+      tier0Root,
+      repos: [
+        { ...SDK_REPO, status: "archived" },
+        { repo: "bsv-blockchain/go-sdk", sha: "def5678", package: "go-sdk", language: "go", role: "sdk" },
+      ],
+      allowRefresh: true,
+      resolveLatest: true,
+      fetch,
+    });
+
+    expect(resolved).toEqual(["https://api.github.com/repos/bsv-blockchain/go-sdk/commits/HEAD"]);
+    const manifest = readCard<ManifestCard>(tier0Root, "manifest.json");
+    expect(manifest.repos.find((r) => r.repo === "bsv-blockchain/ts-sdk")?.sha).toBe("abc1234");
+    expect(manifest.repos.find((r) => r.repo === "bsv-blockchain/go-sdk")?.sha).toBe(freshHead);
   });
 });

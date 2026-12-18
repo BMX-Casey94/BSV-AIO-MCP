@@ -510,6 +510,13 @@ export function getResource(
     }
   }
 
+  if (uri === "advisory://index") {
+    const text = readSnapshotFile(root, "reference/security-advisories.json");
+    if (text !== undefined) {
+      return { uri, text, hit: fileHit(uri, "Security advisories index", "doc", 2, text, pin) };
+    }
+  }
+
   return missingResource(
     uri,
     "doc",
@@ -1015,7 +1022,11 @@ function realPath(abs: string): string | undefined {
 }
 
 function isPlainFile(abs: string): boolean {
-  return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  try {
+    return lstatSync(abs, { throwIfNoEntry: false })?.isFile() === true;
+  } catch {
+    return false;
+  }
 }
 
 function isInside(root: string, abs: string): boolean {

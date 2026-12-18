@@ -95,6 +95,8 @@ See `evidence-package.schema.json`. Return type of `investigate` / `design_revie
 | `ops://ordinality` | `reference/ordinality-rules.md` |
 | `repo://registry` | `reference/repo_registry.json` |
 | `repo://deny` | `reference/deny-list.json` |
+| `advisory://index` | `reference/security-advisories.json` (pinned GitHub Security Advisories for Tier 0/1 repos) |
+| `advisory://{GHSA-ID}` | Formatted security advisory card (ingested, kind `doc`, authority 2) |
 | `repo://tier0` | `reference/tier0/manifest.json` |
 | `repo://tier1` | `reference/tier1/manifest.json` |
 | `repo://{shortRepo}/{path}` | Snapshotted repo doc/example (`reference/tier0/docs/`, `reference/tier1/docs/`); Tier 1 wins on a name clash |
