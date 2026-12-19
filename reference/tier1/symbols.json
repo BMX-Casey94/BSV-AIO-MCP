@@ -1,5 +1,5 @@
 {
-  "revision": "0929c2dc76d2",
+  "revision": "0c7ce7eb2624",
   "symbols": [
     {
       "name": "Account",
@@ -11063,6 +11063,2130 @@
       "exported": true
     },
     {
+      "name": "AuthConfig",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/types.ts:30",
+      "exported": true
+    },
+    {
+      "name": "AuthPayload",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/types.ts:5",
+      "exported": true
+    },
+    {
+      "name": "AuthToken",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/types.ts:14",
+      "exported": true
+    },
+    {
+      "name": "getAuthToken",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/auth.ts:1",
+      "exported": true
+    },
+    {
+      "name": "parseAuthToken",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/auth.ts:1",
+      "exported": true
+    },
+    {
+      "name": "verifyAuthToken",
+      "repo": "b-open-io/bitcoin-auth",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/auth.ts:1",
+      "exported": true
+    },
+    {
+      "name": "AddressService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:10",
+      "exported": true
+    },
+    {
+      "name": "AddressTx",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/address.go:4",
+      "exported": true
+    },
+    {
+      "name": "AdvanceBlock",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription_state.go:83",
+      "exported": true
+    },
+    {
+      "name": "AdvancePage",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription_state.go:91",
+      "exported": true
+    },
+    {
+      "name": "AuthService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:33",
+      "exported": true
+    },
+    {
+      "name": "BlockHeader",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/blockheader.go:5",
+      "exported": true
+    },
+    {
+      "name": "BlockHeaderService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:16",
+      "exported": true
+    },
+    {
+      "name": "Channel",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:118",
+      "exported": true
+    },
+    {
+      "name": "Client",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "junglebus.go:21",
+      "exported": true
+    },
+    {
+      "name": "ClientOps",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "junglebus.go:18",
+      "exported": true
+    },
+    {
+      "name": "Close",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:82",
+      "exported": true
+    },
+    {
+      "name": "ControlResponse",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/response.pb.go:118",
+      "exported": true
+    },
+    {
+      "name": "Count",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:128",
+      "exported": true
+    },
+    {
+      "name": "CreateSubscription",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:29",
+      "exported": true
+    },
+    {
+      "name": "Descriptor",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:65",
+      "exported": true
+    },
+    {
+      "name": "Done",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:92",
+      "exported": true
+    },
+    {
+      "name": "EventHandler",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "interface.go:44",
+      "exported": true
+    },
+    {
+      "name": "Get",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:113",
+      "exported": true
+    },
+    {
+      "name": "GetAddressTransactionDetails",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "address.go:22",
+      "exported": true
+    },
+    {
+      "name": "GetAddressTransactions",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "address.go:11",
+      "exported": true
+    },
+    {
+      "name": "GetBeef",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transaction.go:24",
+      "exported": true
+    },
+    {
+      "name": "GetBlock",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:183",
+      "exported": true
+    },
+    {
+      "name": "GetBlockHash",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:76",
+      "exported": true
+    },
+    {
+      "name": "GetBlockHeader",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "blockheader.go:11",
+      "exported": true
+    },
+    {
+      "name": "GetBlockHeaders",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "blockheader.go:22",
+      "exported": true
+    },
+    {
+      "name": "GetBlockHeight",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:83",
+      "exported": true
+    },
+    {
+      "name": "GetBlockIndex",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:90",
+      "exported": true
+    },
+    {
+      "name": "GetBlockTime",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:97",
+      "exported": true
+    },
+    {
+      "name": "GetChainTip",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "blockheader.go:33",
+      "exported": true
+    },
+    {
+      "name": "GetFromBlock",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:229",
+      "exported": true
+    },
+    {
+      "name": "GetId",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:69",
+      "exported": true
+    },
+    {
+      "name": "GetLiteFromBlock",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:241",
+      "exported": true
+    },
+    {
+      "name": "GetMerkle",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:111",
+      "exported": true
+    },
+    {
+      "name": "GetMessage",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:176",
+      "exported": true
+    },
+    {
+      "name": "GetPage",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription_state.go:68",
+      "exported": true
+    },
+    {
+      "name": "GetProof",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transaction.go:28",
+      "exported": true
+    },
+    {
+      "name": "GetRawTransaction",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transaction.go:20",
+      "exported": true
+    },
+    {
+      "name": "GetServerURL",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:103",
+      "exported": true
+    },
+    {
+      "name": "GetSpend",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:259",
+      "exported": true
+    },
+    {
+      "name": "GetStatus",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:169",
+      "exported": true
+    },
+    {
+      "name": "GetStatusCode",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:162",
+      "exported": true
+    },
+    {
+      "name": "GetSubscriptionToken",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "auth.go:23",
+      "exported": true
+    },
+    {
+      "name": "GetToken",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:56",
+      "exported": true
+    },
+    {
+      "name": "GetTransaction",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:104",
+      "exported": true
+    },
+    {
+      "name": "GetTransactions",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:190",
+      "exported": true
+    },
+    {
+      "name": "GetTransport",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "junglebus.go:62",
+      "exported": true
+    },
+    {
+      "name": "GetTxo",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:254",
+      "exported": true
+    },
+    {
+      "name": "GetUser",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:263",
+      "exported": true
+    },
+    {
+      "name": "GetVersion",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:98",
+      "exported": true
+    },
+    {
+      "name": "Has",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:120",
+      "exported": true
+    },
+    {
+      "name": "IsClosed",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:123",
+      "exported": true
+    },
+    {
+      "name": "IsDebug",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "junglebus.go:57",
+      "exported": true
+    },
+    {
+      "name": "IsSSL",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:46",
+      "exported": true
+    },
+    {
+      "name": "Len",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:128",
+      "exported": true
+    },
+    {
+      "name": "Login",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "auth.go:9",
+      "exported": true
+    },
+    {
+      "name": "LoginResponse",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:66",
+      "exported": true
+    },
+    {
+      "name": "Names",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:135",
+      "exported": true
+    },
+    {
+      "name": "New",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "junglebus.go:31",
+      "exported": true
+    },
+    {
+      "name": "NewTransport",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "transports/transports.go:14",
+      "exported": true
+    },
+    {
+      "name": "NewTransportService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "transports/transports.go:29",
+      "exported": true
+    },
+    {
+      "name": "Position",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription.go:120",
+      "exported": true
+    },
+    {
+      "name": "ProtoMessage",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:50",
+      "exported": true
+    },
+    {
+      "name": "ProtoReflect",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:52",
+      "exported": true
+    },
+    {
+      "name": "RefreshToken",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "auth.go:34",
+      "exported": true
+    },
+    {
+      "name": "ReplaceSubscription",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:148",
+      "exported": true
+    },
+    {
+      "name": "Reset",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:37",
+      "exported": true
+    },
+    {
+      "name": "Send",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:31",
+      "exported": true
+    },
+    {
+      "name": "SendBlocking",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:55",
+      "exported": true
+    },
+    {
+      "name": "SetBlock",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription_state.go:99",
+      "exported": true
+    },
+    {
+      "name": "SetDebug",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "junglebus.go:52",
+      "exported": true
+    },
+    {
+      "name": "SetMaxConcurrentRequests",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:108",
+      "exported": true
+    },
+    {
+      "name": "SetToken",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:51",
+      "exported": true
+    },
+    {
+      "name": "SetVersion",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:93",
+      "exported": true
+    },
+    {
+      "name": "State",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription.go:113",
+      "exported": true
+    },
+    {
+      "name": "StatusCode",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "interface.go:8",
+      "exported": true
+    },
+    {
+      "name": "StatusMessage",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/status_message.go:5",
+      "exported": true
+    },
+    {
+      "name": "String",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "models/response.pb.go:46",
+      "exported": true
+    },
+    {
+      "name": "Subscribe",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:49",
+      "exported": true
+    },
+    {
+      "name": "SubscribeAll",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:62",
+      "exported": true
+    },
+    {
+      "name": "SubscribeOptions",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "subscription.go:56",
+      "exported": true
+    },
+    {
+      "name": "SubscribeWithQueue",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription.go:640",
+      "exported": true
+    },
+    {
+      "name": "Subscription",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "subscription.go:19",
+      "exported": true
+    },
+    {
+      "name": "Transaction",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/transaction.go:4",
+      "exported": true
+    },
+    {
+      "name": "TransactionResponse",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/response.pb.go:23",
+      "exported": true
+    },
+    {
+      "name": "TransactionService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:23",
+      "exported": true
+    },
+    {
+      "name": "TransportHTTP",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/http.go:20",
+      "exported": true
+    },
+    {
+      "name": "TransportService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:44",
+      "exported": true
+    },
+    {
+      "name": "TransportType",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/config.go:4",
+      "exported": true
+    },
+    {
+      "name": "TxoService",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "transports/interface.go:38",
+      "exported": true
+    },
+    {
+      "name": "Unsubscribe",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:77",
+      "exported": true
+    },
+    {
+      "name": "UnsubscribeAll",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "channel_manager.go:93",
+      "exported": true
+    },
+    {
+      "name": "Update",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "subscription_state.go:75",
+      "exported": true
+    },
+    {
+      "name": "User",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "type",
+      "locator": "models/user.go:4",
+      "exported": true
+    },
+    {
+      "name": "UseSSL",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "transports/http.go:41",
+      "exported": true
+    },
+    {
+      "name": "Wait",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:112",
+      "exported": true
+    },
+    {
+      "name": "WaitIdle",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "method",
+      "locator": "event_queue.go:100",
+      "exported": true
+    },
+    {
+      "name": "WithDebugging",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:47",
+      "exported": true
+    },
+    {
+      "name": "WithHTTP",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:10",
+      "exported": true
+    },
+    {
+      "name": "WithHTTPClient",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:23",
+      "exported": true
+    },
+    {
+      "name": "WithMaxConcurrentRequests",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:82",
+      "exported": true
+    },
+    {
+      "name": "WithSSL",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:59",
+      "exported": true
+    },
+    {
+      "name": "WithToken",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:36",
+      "exported": true
+    },
+    {
+      "name": "WithVersion",
+      "repo": "b-open-io/go-junglebus",
+      "package": "go-junglebus",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:70",
+      "exported": true
+    },
+    {
+      "name": "Action",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:21",
+      "exported": true
+    },
+    {
+      "name": "ActionContext",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial_constants.go:17",
+      "exported": true
+    },
+    {
+      "name": "ActionType",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial_constants.go:4",
+      "exported": true
+    },
+    {
+      "name": "Address",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "lib/pkhash.go:21",
+      "exported": true
+    },
+    {
+      "name": "AIP",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/aip.go:15",
+      "exported": true
+    },
+    {
+      "name": "Algorithm",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:717",
+      "exported": true
+    },
+    {
+      "name": "ApproverUnlock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:275",
+      "exported": true
+    },
+    {
+      "name": "AttestationType",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/bap.go:16",
+      "exported": true
+    },
+    {
+      "name": "B",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/b.go:31",
+      "exported": true
+    },
+    {
+      "name": "Bap",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/bap.go:27",
+      "exported": true
+    },
+    {
+      "name": "Bitcom",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/bitcom.go:7",
+      "exported": true
+    },
+    {
+      "name": "BitcomProtocol",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/bitcom.go:11",
+      "exported": true
+    },
+    {
+      "name": "BMap",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:81",
+      "exported": true
+    },
+    {
+      "name": "BSocial",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:88",
+      "exported": true
+    },
+    {
+      "name": "Bsv20",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv20/bsv20.go:4",
+      "exported": true
+    },
+    {
+      "name": "Bsv21",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/bsv21.go:24",
+      "exported": true
+    },
+    {
+      "name": "BuildInscription",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsv21/pow20/pow20.go:203",
+      "exported": true
+    },
+    {
+      "name": "BuildUnlockTx",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/pow20/pow20.go:159",
+      "exported": true
+    },
+    {
+      "name": "CancelListing",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/ordlock/unlock.go:26",
+      "exported": true
+    },
+    {
+      "name": "CancelUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/ordlock/unlock.go:20",
+      "exported": true
+    },
+    {
+      "name": "Claim",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:38",
+      "exported": true
+    },
+    {
+      "name": "Cosign",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/cosign/cosign.go:18",
+      "exported": true
+    },
+    {
+      "name": "CosignApproverTemplate",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/cosign/cosign.go:115",
+      "exported": true
+    },
+    {
+      "name": "CosignOwnerTemplate",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/cosign/cosign.go:74",
+      "exported": true
+    },
+    {
+      "name": "Create",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:255",
+      "exported": true
+    },
+    {
+      "name": "CreateFollow",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:514",
+      "exported": true
+    },
+    {
+      "name": "CreateLike",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:412",
+      "exported": true
+    },
+    {
+      "name": "CreateMessage",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:617",
+      "exported": true
+    },
+    {
+      "name": "CreatePost",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:265",
+      "exported": true
+    },
+    {
+      "name": "CreateReply",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:343",
+      "exported": true
+    },
+    {
+      "name": "CreateUnfollow",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:566",
+      "exported": true
+    },
+    {
+      "name": "CreateUnlike",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:463",
+      "exported": true
+    },
+    {
+      "name": "Decode",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/bitcom.go:17",
+      "exported": true
+    },
+    {
+      "name": "DecodeAIP",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/aip.go:25",
+      "exported": true
+    },
+    {
+      "name": "DecodeB",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/b.go:42",
+      "exported": true
+    },
+    {
+      "name": "DecodeBAP",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/bap.go:42",
+      "exported": true
+    },
+    {
+      "name": "DecodeFromTransaction",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/sigma.go:365",
+      "exported": true
+    },
+    {
+      "name": "DecodeMap",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/map.go:52",
+      "exported": true
+    },
+    {
+      "name": "DecodeSIGMA",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/sigma.go:51",
+      "exported": true
+    },
+    {
+      "name": "DecodeTransaction",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:104",
+      "exported": true
+    },
+    {
+      "name": "Encoding",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/b.go:23",
+      "exported": true
+    },
+    {
+      "name": "EstimateLength",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:325",
+      "exported": true
+    },
+    {
+      "name": "File",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/inscription/inscription.go:13",
+      "exported": true
+    },
+    {
+      "name": "Follow",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:65",
+      "exported": true
+    },
+    {
+      "name": "FromAddress",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "lib/pkhash.go:37",
+      "exported": true
+    },
+    {
+      "name": "GetSignatureBytes",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bitcom/sigma.go:136",
+      "exported": true
+    },
+    {
+      "name": "GetTransactionFromVector",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/test_helpers.go:62",
+      "exported": true
+    },
+    {
+      "name": "Inscription",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/inscription/inscription.go:20",
+      "exported": true
+    },
+    {
+      "name": "IsEmpty",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsocial/bsocial_constants.go:33",
+      "exported": true
+    },
+    {
+      "name": "IsOrdLock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/ordlock/ordlock.go:38",
+      "exported": true
+    },
+    {
+      "name": "IsPurchase",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/ordlock/ordlock.go:50",
+      "exported": true
+    },
+    {
+      "name": "Like",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:55",
+      "exported": true
+    },
+    {
+      "name": "LoadTestVectors",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/test_helpers.go:46",
+      "exported": true
+    },
+    {
+      "name": "Lock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bitcom/bitcom.go:62",
+      "exported": true
+    },
+    {
+      "name": "LockToMint",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/ltm/ltm.go:10",
+      "exported": true
+    },
+    {
+      "name": "LockUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/lockup/lockup.go:56",
+      "exported": true
+    },
+    {
+      "name": "LockWithAddress",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/ordp2pkh/ordp2pkh.go:207",
+      "exported": true
+    },
+    {
+      "name": "LockWithMapMetadata",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/ordp2pkh/ordp2pkh.go:154",
+      "exported": true
+    },
+    {
+      "name": "Map",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/map.go:32",
+      "exported": true
+    },
+    {
+      "name": "MapCmd",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/map.go:12",
+      "exported": true
+    },
+    {
+      "name": "MarshalJSON",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "lib/pkhash.go:31",
+      "exported": true
+    },
+    {
+      "name": "MediaType",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/b.go:13",
+      "exported": true
+    },
+    {
+      "name": "Message",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:75",
+      "exported": true
+    },
+    {
+      "name": "Network",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "lib/pkhash.go:10",
+      "exported": true
+    },
+    {
+      "name": "Op",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/bsv21.go:13",
+      "exported": true
+    },
+    {
+      "name": "OpNS",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/opns/opns.go:66",
+      "exported": true
+    },
+    {
+      "name": "OpnsUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/opns/opns.go:74",
+      "exported": true
+    },
+    {
+      "name": "Ord",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:32",
+      "exported": true
+    },
+    {
+      "name": "OrdCosign",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:24",
+      "exported": true
+    },
+    {
+      "name": "OrdCosignUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:295",
+      "exported": true
+    },
+    {
+      "name": "OrdLock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/ordlock/ordlock.go:15",
+      "exported": true
+    },
+    {
+      "name": "OrdP2PKH",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/ordp2pkh/ordp2pkh.go:17",
+      "exported": true
+    },
+    {
+      "name": "OwnerUnlock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:270",
+      "exported": true
+    },
+    {
+      "name": "P2PKH",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/p2pkh/p2pkh.go:57",
+      "exported": true
+    },
+    {
+      "name": "PKHash",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "lib/pkhash.go:18",
+      "exported": true
+    },
+    {
+      "name": "Post",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:43",
+      "exported": true
+    },
+    {
+      "name": "Pow20",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/pow20/pow20.go:21",
+      "exported": true
+    },
+    {
+      "name": "Pow20Unlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsv21/pow20/pow20.go:34",
+      "exported": true
+    },
+    {
+      "name": "PurchaseListing",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/ordlock/unlock.go:62",
+      "exported": true
+    },
+    {
+      "name": "PurchaseUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/ordlock/unlock.go:59",
+      "exported": true
+    },
+    {
+      "name": "Reply",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:49",
+      "exported": true
+    },
+    {
+      "name": "Shrug",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/shrug/shrug.go:13",
+      "exported": true
+    },
+    {
+      "name": "Sigma",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/sigma.go:34",
+      "exported": true
+    },
+    {
+      "name": "Sign",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:302",
+      "exported": true
+    },
+    {
+      "name": "SignAIP",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bsocial/bsocial.go:727",
+      "exported": true
+    },
+    {
+      "name": "SignatureAlgorithm",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bitcom/sigma.go:20",
+      "exported": true
+    },
+    {
+      "name": "TestSolution",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/opns/opns.go:139",
+      "exported": true
+    },
+    {
+      "name": "TestVector",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/test_helpers.go:31",
+      "exported": true
+    },
+    {
+      "name": "TestVectors",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/test_helpers.go:39",
+      "exported": true
+    },
+    {
+      "name": "ToScript",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "function",
+      "locator": "template/bitcom/bitcom.go:110",
+      "exported": true
+    },
+    {
+      "name": "ToUnlocker",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/bsv21cosign/cosign.go:280",
+      "exported": true
+    },
+    {
+      "name": "Unfollow",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:70",
+      "exported": true
+    },
+    {
+      "name": "Unlike",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "type",
+      "locator": "template/bsocial/bsocial.go:60",
+      "exported": true
+    },
+    {
+      "name": "Unlock",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bsv21/pow20/pow20.go:254",
+      "exported": true
+    },
+    {
+      "name": "UnmarshalJSON",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "lib/pkhash.go:47",
+      "exported": true
+    },
+    {
+      "name": "Verify",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bitcom/sigma.go:151",
+      "exported": true
+    },
+    {
+      "name": "VerifyMessageSignature",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bitcom/sigma.go:161",
+      "exported": true
+    },
+    {
+      "name": "VerifyTransactionSignature",
+      "repo": "b-open-io/go-templates",
+      "package": "go-templates",
+      "language": "go",
+      "kind": "method",
+      "locator": "template/bitcom/sigma.go:206",
+      "exported": true
+    },
+    {
+      "name": "AIP_BITCOM_ADDRESS",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/constants.ts:7",
+      "exported": true
+    },
+    {
+      "name": "AIP_BITCOM_ADDRESS_HEX",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/constants.ts:8",
+      "exported": true
+    },
+    {
+      "name": "APIIdentity",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:42",
+      "exported": true
+    },
+    {
+      "name": "APIIdentityAddress",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:33",
+      "exported": true
+    },
+    {
+      "name": "APIResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:4",
+      "exported": true
+    },
+    {
+      "name": "APISchemaIdentity",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:40",
+      "exported": true
+    },
+    {
+      "name": "Attestation",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "AttestationValidResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:71",
+      "exported": true
+    },
+    {
+      "name": "BAP",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/index.ts:69",
+      "exported": true
+    },
+    {
+      "name": "BAP_BITCOM_ADDRESS",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/constants.ts:5",
+      "exported": true
+    },
+    {
+      "name": "BAP_BITCOM_ADDRESS_HEX",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/constants.ts:6",
+      "exported": true
+    },
+    {
+      "name": "BapAccountBackup",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "bapIdFromAddress",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/utils.ts:22",
+      "exported": true
+    },
+    {
+      "name": "bapIdFromPubkey",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/utils.ts:39",
+      "exported": true
+    },
+    {
+      "name": "Bip32MasterBackup",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/index.ts:57",
+      "exported": true
+    },
+    {
+      "name": "GetAttestationResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:68",
+      "exported": true
+    },
+    {
+      "name": "GetIdentityByAddressResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:70",
+      "exported": true
+    },
+    {
+      "name": "GetIdentityResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:69",
+      "exported": true
+    },
+    {
+      "name": "GetSigningKeysResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/apiTypes.ts:30",
+      "exported": true
+    },
+    {
+      "name": "Identity",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "IdentityValidResponse",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:63",
+      "exported": true
+    },
+    {
+      "name": "LegacyIdRecompute",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "MasterID",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "PathPrefix",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "Profile",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:58",
+      "exported": true
+    },
+    {
+      "name": "Signer",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:11",
+      "exported": true
+    },
+    {
+      "name": "Type42MasterBackup",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/index.ts:48",
+      "exported": true
+    },
+    {
+      "name": "Type42Params",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "symbol",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "ValidityRecord",
+      "repo": "BitcoinSchema/bap",
+      "package": "bsv-bap",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/apiTypes.ts:52",
+      "exported": true
+    },
+    {
       "name": "AddOrUpdatePeer",
       "repo": "bsv-blockchain/go-p2p",
       "package": "go-p2p",
@@ -11666,6 +13790,1860 @@
       "exported": true
     },
     {
+      "name": "AddContact",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:57",
+      "exported": true
+    },
+    {
+      "name": "AddContactRequest",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "pike.go:63",
+      "exported": true
+    },
+    {
+      "name": "AddDomain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/config.go:155",
+      "exported": true
+    },
+    {
+      "name": "AddInviteRequest",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "pike.go:174",
+      "exported": true
+    },
+    {
+      "name": "AddressInformation",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "definitions.go:72",
+      "exported": true
+    },
+    {
+      "name": "BRFCSpec",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "brfc.go:22",
+      "exported": true
+    },
+    {
+      "name": "BUMP",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "beef/bump.go:22",
+      "exported": true
+    },
+    {
+      "name": "BUMPLeaf",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "beef/bump.go:28",
+      "exported": true
+    },
+    {
+      "name": "BUMPs",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "beef/bump.go:19",
+      "exported": true
+    },
+    {
+      "name": "CalculateMerkleRoot",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "beef/bump.go:43",
+      "exported": true
+    },
+    {
+      "name": "CallableCapabilitiesMap",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/capabilities.go:22",
+      "exported": true
+    },
+    {
+      "name": "CallableCapability",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/capabilities.go:14",
+      "exported": true
+    },
+    {
+      "name": "CapabilitiesPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "capabilities.go:45",
+      "exported": true
+    },
+    {
+      "name": "CapabilitiesResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "capabilities.go:39",
+      "exported": true
+    },
+    {
+      "name": "CheckDNSSEC",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "dns_sec.go:98",
+      "exported": true
+    },
+    {
+      "name": "CheckProfileCertificate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "profile_lookup.go:142",
+      "exported": true
+    },
+    {
+      "name": "CheckSSL",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "ssl.go:14",
+      "exported": true
+    },
+    {
+      "name": "Client",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "client.go:13",
+      "exported": true
+    },
+    {
+      "name": "ClientInterface",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "interface.go:13",
+      "exported": true
+    },
+    {
+      "name": "ClientOps",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "client_options.go:13",
+      "exported": true
+    },
+    {
+      "name": "ClientOptions",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "client.go:20",
+      "exported": true
+    },
+    {
+      "name": "ConfigOps",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/config_options.go:14",
+      "exported": true
+    },
+    {
+      "name": "Configuration",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/config.go:15",
+      "exported": true
+    },
+    {
+      "name": "ConvertHandle",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:113",
+      "exported": true
+    },
+    {
+      "name": "CreateAddressResolutionResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:28",
+      "exported": true
+    },
+    {
+      "name": "CreateMetadata",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/metadata.go:8",
+      "exported": true
+    },
+    {
+      "name": "CreateP2PDestinationResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:36",
+      "exported": true
+    },
+    {
+      "name": "CreatePikeOutputResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:65",
+      "exported": true
+    },
+    {
+      "name": "CreateServer",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/server.go:12",
+      "exported": true
+    },
+    {
+      "name": "DecodeBEEF",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "beef/beef_tx.go:87",
+      "exported": true
+    },
+    {
+      "name": "DecodedBEEF",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "beef/beef_tx.go:82",
+      "exported": true
+    },
+    {
+      "name": "DecodeSignature",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "sig_utils.go:9",
+      "exported": true
+    },
+    {
+      "name": "DemoCreateAddressResolutionResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "examples/server/run_server/demo_service.go:110",
+      "exported": true
+    },
+    {
+      "name": "DemoCreateP2PDestinationResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "examples/server/run_server/demo_service.go:146",
+      "exported": true
+    },
+    {
+      "name": "DemoGetPaymailByAlias",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "examples/server/run_server/demo_service.go:100",
+      "exported": true
+    },
+    {
+      "name": "DemoRecordTransaction",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "examples/server/run_server/demo_service.go:172",
+      "exported": true
+    },
+    {
+      "name": "DNSCheckResult",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "dns_sec.go:31",
+      "exported": true
+    },
+    {
+      "name": "DNSResolver",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "interfaces/interfaces.go:10",
+      "exported": true
+    },
+    {
+      "name": "Domain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/config.go:45",
+      "exported": true
+    },
+    {
+      "name": "EncodeSignature",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "sig_utils.go:5",
+      "exported": true
+    },
+    {
+      "name": "EnrichCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:165",
+      "exported": true
+    },
+    {
+      "name": "Error",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "errors/errors.go:26",
+      "exported": true
+    },
+    {
+      "name": "ErrorResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "errors/http_response.go:12",
+      "exported": true
+    },
+    {
+      "name": "ExecuteSimplifiedPaymentVerification",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "spv/spv.go:27",
+      "exported": true
+    },
+    {
+      "name": "ExtendedError",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "errors/errors.go:3",
+      "exported": true
+    },
+    {
+      "name": "ExtractPikeInviteURL",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:172",
+      "exported": true
+    },
+    {
+      "name": "ExtractPikeOutputsURL",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:164",
+      "exported": true
+    },
+    {
+      "name": "Generate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "brfc.go:80",
+      "exported": true
+    },
+    {
+      "name": "GetBool",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:87",
+      "exported": true
+    },
+    {
+      "name": "GetBRFCs",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client.go:84",
+      "exported": true
+    },
+    {
+      "name": "GetCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:97",
+      "exported": true
+    },
+    {
+      "name": "GetCode",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "errors/errors.go:31",
+      "exported": true
+    },
+    {
+      "name": "GetDefaultLogger",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "logging/logging.go:18",
+      "exported": true
+    },
+    {
+      "name": "GetLatestTx",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "beef/beef_tx.go:109",
+      "exported": true
+    },
+    {
+      "name": "GetMessage",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "errors/errors.go:36",
+      "exported": true
+    },
+    {
+      "name": "GetOptions",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client.go:89",
+      "exported": true
+    },
+    {
+      "name": "GetOutputsTemplate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "pike.go:128",
+      "exported": true
+    },
+    {
+      "name": "GetP2PPaymentDestination",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "p2p_payment_destination.go:79",
+      "exported": true
+    },
+    {
+      "name": "GetPaymailAndCreateMetadata",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/payment.go:11",
+      "exported": true
+    },
+    {
+      "name": "GetPaymailByAlias",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:20",
+      "exported": true
+    },
+    {
+      "name": "GetPaymailService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:22",
+      "exported": true
+    },
+    {
+      "name": "GetPikeContactService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:34",
+      "exported": true
+    },
+    {
+      "name": "GetPikePaymentService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:46",
+      "exported": true
+    },
+    {
+      "name": "GetPKI",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "pki.go:51",
+      "exported": true
+    },
+    {
+      "name": "GetProfileLookupService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:58",
+      "exported": true
+    },
+    {
+      "name": "GetPublicProfile",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "public_profile.go:45",
+      "exported": true
+    },
+    {
+      "name": "GetResolver",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client.go:99",
+      "exported": true
+    },
+    {
+      "name": "GetSRVRecord",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "srv.go:51",
+      "exported": true
+    },
+    {
+      "name": "GetStatusCode",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "errors/errors.go:41",
+      "exported": true
+    },
+    {
+      "name": "GetString",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:77",
+      "exported": true
+    },
+    {
+      "name": "GetTxID",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "beef/beef_tx.go:74",
+      "exported": true
+    },
+    {
+      "name": "GetUserAgent",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client.go:94",
+      "exported": true
+    },
+    {
+      "name": "Handlers",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/router.go:11",
+      "exported": true
+    },
+    {
+      "name": "Has",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "capabilities.go:65",
+      "exported": true
+    },
+    {
+      "name": "InitDemoDatabase",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "examples/server/run_server/demo_service.go:49",
+      "exported": true
+    },
+    {
+      "name": "IsAllowedDomain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/config.go:138",
+      "exported": true
+    },
+    {
+      "name": "IsProfileIdentityKey",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "profile_lookup.go:114",
+      "exported": true
+    },
+    {
+      "name": "IsValidDNSName",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "validators.go:25",
+      "exported": true
+    },
+    {
+      "name": "IsValidEmail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "validators.go:33",
+      "exported": true
+    },
+    {
+      "name": "IsValidHost",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "validators.go:15",
+      "exported": true
+    },
+    {
+      "name": "IsValidIP",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "validators.go:20",
+      "exported": true
+    },
+    {
+      "name": "IsValidProfileHandle",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "profile_lookup.go:109",
+      "exported": true
+    },
+    {
+      "name": "LoadBRFCs",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "brfc.go:37",
+      "exported": true
+    },
+    {
+      "name": "LookupHost",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "tester/tester.go:36",
+      "exported": true
+    },
+    {
+      "name": "LookupIPAddr",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "tester/tester.go:45",
+      "exported": true
+    },
+    {
+      "name": "LookupProfiles",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "profile_lookup.go:254",
+      "exported": true
+    },
+    {
+      "name": "LookupSRV",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "tester/tester.go:54",
+      "exported": true
+    },
+    {
+      "name": "MerkleRootConfirmationRequestItem",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "spv/spv.go:21",
+      "exported": true
+    },
+    {
+      "name": "MerkleRootVerifier",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "spv/spv.go:12",
+      "exported": true
+    },
+    {
+      "name": "MockResty",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "tester/tester.go:66",
+      "exported": true
+    },
+    {
+      "name": "NestedCapabilitiesMap",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/capabilities.go:21",
+      "exported": true
+    },
+    {
+      "name": "Network",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "networks.go:4",
+      "exported": true
+    },
+    {
+      "name": "NewClient",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client.go:40",
+      "exported": true
+    },
+    {
+      "name": "NewConfig",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config.go:51",
+      "exported": true
+    },
+    {
+      "name": "NewCustomResolver",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "tester/tester.go:24",
+      "exported": true
+    },
+    {
+      "name": "NormalizeProfileLookupQuery",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "profile_lookup.go:121",
+      "exported": true
+    },
+    {
+      "name": "OutputTemplate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pike.go:58",
+      "exported": true
+    },
+    {
+      "name": "P2PMetaData",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_send_transaction.go:58",
+      "exported": true
+    },
+    {
+      "name": "P2PTransaction",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_send_transaction.go:49",
+      "exported": true
+    },
+    {
+      "name": "P2PTransactionPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_send_transaction.go:72",
+      "exported": true
+    },
+    {
+      "name": "P2PTransactionResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_send_transaction.go:66",
+      "exported": true
+    },
+    {
+      "name": "PaymailServiceLocator",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/interface.go:11",
+      "exported": true
+    },
+    {
+      "name": "PaymailServiceProvider",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/interface.go:67",
+      "exported": true
+    },
+    {
+      "name": "PaymentDestinationPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_payment_destination.go:61",
+      "exported": true
+    },
+    {
+      "name": "PaymentDestinationResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_payment_destination.go:53",
+      "exported": true
+    },
+    {
+      "name": "PaymentOutput",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_payment_destination.go:70",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequest",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "p2p_payment_destination.go:46",
+      "exported": true
+    },
+    {
+      "name": "PikeCapability",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "capabilities.go:52",
+      "exported": true
+    },
+    {
+      "name": "PikeContactRequestPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pike.go:40",
+      "exported": true
+    },
+    {
+      "name": "PikeContactRequestResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pike.go:35",
+      "exported": true
+    },
+    {
+      "name": "PikeContactServiceProvider",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/interface.go:100",
+      "exported": true
+    },
+    {
+      "name": "PikeOutputs",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "capabilities.go:58",
+      "exported": true
+    },
+    {
+      "name": "PikePaymentOutputsPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pike.go:46",
+      "exported": true
+    },
+    {
+      "name": "PikePaymentOutputsResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pike.go:52",
+      "exported": true
+    },
+    {
+      "name": "PikePaymentServiceProvider",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/interface.go:108",
+      "exported": true
+    },
+    {
+      "name": "PKIPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pki.go:42",
+      "exported": true
+    },
+    {
+      "name": "PKIResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "pki.go:36",
+      "exported": true
+    },
+    {
+      "name": "ProfileCertificate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "profile_lookup.go:65",
+      "exported": true
+    },
+    {
+      "name": "ProfileExpectation",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "profile_lookup.go:87",
+      "exported": true
+    },
+    {
+      "name": "ProfileLookupResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "profile_lookup.go:94",
+      "exported": true
+    },
+    {
+      "name": "ProfileLookupServiceProvider",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/interface.go:120",
+      "exported": true
+    },
+    {
+      "name": "ProfileReverseLookupResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "profile_lookup.go:101",
+      "exported": true
+    },
+    {
+      "name": "PublicProfilePayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "public_profile.go:37",
+      "exported": true
+    },
+    {
+      "name": "PublicProfileResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "public_profile.go:31",
+      "exported": true
+    },
+    {
+      "name": "RecordTransaction",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:44",
+      "exported": true
+    },
+    {
+      "name": "RegisterBasicRoutes",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/router.go:22",
+      "exported": true
+    },
+    {
+      "name": "RegisterPaymailService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:18",
+      "exported": true
+    },
+    {
+      "name": "RegisterPikeContactService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:30",
+      "exported": true
+    },
+    {
+      "name": "RegisterPikePaymentService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:42",
+      "exported": true
+    },
+    {
+      "name": "RegisterProfileLookupService",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/interface.go:54",
+      "exported": true
+    },
+    {
+      "name": "RegisterRoutes",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/router.go:43",
+      "exported": true
+    },
+    {
+      "name": "RequestMetadata",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/definitions.go:37",
+      "exported": true
+    },
+    {
+      "name": "ResolutionPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "resolve_address.go:43",
+      "exported": true
+    },
+    {
+      "name": "ResolutionResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "resolve_address.go:37",
+      "exported": true
+    },
+    {
+      "name": "ResolveAddress",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "resolve_address.go:52",
+      "exported": true
+    },
+    {
+      "name": "Resolver",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "tester/tester.go:16",
+      "exported": true
+    },
+    {
+      "name": "ResponseError",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "errors/errors.go:18",
+      "exported": true
+    },
+    {
+      "name": "ReverseLookupProfile",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "profile_lookup.go:298",
+      "exported": true
+    },
+    {
+      "name": "SanitisedPaymail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "utilities.go:30",
+      "exported": true
+    },
+    {
+      "name": "SanitizeDomain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:152",
+      "exported": true
+    },
+    {
+      "name": "SanitizeEmail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:184",
+      "exported": true
+    },
+    {
+      "name": "SanitizePathName",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:195",
+      "exported": true
+    },
+    {
+      "name": "SanitizePaymail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:56",
+      "exported": true
+    },
+    {
+      "name": "SenderRequest",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "sender_request.go:39",
+      "exported": true
+    },
+    {
+      "name": "SendP2PTransaction",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "p2p_send_transaction.go:80",
+      "exported": true
+    },
+    {
+      "name": "ServerError",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "definitions.go:66",
+      "exported": true
+    },
+    {
+      "name": "SetBeefCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:78",
+      "exported": true
+    },
+    {
+      "name": "SetGenericCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:26",
+      "exported": true
+    },
+    {
+      "name": "SetP2PCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:60",
+      "exported": true
+    },
+    {
+      "name": "SetPikeContactCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:91",
+      "exported": true
+    },
+    {
+      "name": "SetPikePaymentCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/capabilities.go:106",
+      "exported": true
+    },
+    {
+      "name": "SetProfileLookupCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "server/profile_lookup.go:17",
+      "exported": true
+    },
+    {
+      "name": "Sign",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "sender_request.go:74",
+      "exported": true
+    },
+    {
+      "name": "SPVError",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "errors/errors.go:11",
+      "exported": true
+    },
+    {
+      "name": "StandardResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "definitions.go:51",
+      "exported": true
+    },
+    {
+      "name": "StartServer",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/server.go:23",
+      "exported": true
+    },
+    {
+      "name": "StaticCapabilitiesMap",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "server/capabilities.go:23",
+      "exported": true
+    },
+    {
+      "name": "String",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "networks.go:16",
+      "exported": true
+    },
+    {
+      "name": "TxData",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "beef/beef_tx.go:63",
+      "exported": true
+    },
+    {
+      "name": "Unmined",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "beef/beef_tx.go:70",
+      "exported": true
+    },
+    {
+      "name": "URLSuffix",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "networks.go:30",
+      "exported": true
+    },
+    {
+      "name": "UserAgent",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "paymail.go:16",
+      "exported": true
+    },
+    {
+      "name": "Validate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "brfc.go:130",
+      "exported": true
+    },
+    {
+      "name": "ValidateAndSanitisePaymail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:38",
+      "exported": true
+    },
+    {
+      "name": "ValidateDomain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:98",
+      "exported": true
+    },
+    {
+      "name": "ValidatePaymail",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:83",
+      "exported": true
+    },
+    {
+      "name": "ValidateSRVRecord",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "srv.go:108",
+      "exported": true
+    },
+    {
+      "name": "ValidateTimestamp",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "utilities.go:129",
+      "exported": true
+    },
+    {
+      "name": "VerificationPayload",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "verify_pubkey.go:49",
+      "exported": true
+    },
+    {
+      "name": "VerificationResponse",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "verify_pubkey.go:43",
+      "exported": true
+    },
+    {
+      "name": "VerifiedProfile",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "type",
+      "locator": "profile_lookup.go:76",
+      "exported": true
+    },
+    {
+      "name": "Verify",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "sender_request.go:52",
+      "exported": true
+    },
+    {
+      "name": "VerifyMerkleRoots",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "examples/server/run_server/demo_interface.go:52",
+      "exported": true
+    },
+    {
+      "name": "VerifyProfileCertificate",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "profile_lookup.go:201",
+      "exported": true
+    },
+    {
+      "name": "VerifyPubKey",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "verify_pubkey.go:59",
+      "exported": true
+    },
+    {
+      "name": "Version",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "paymail.go:11",
+      "exported": true
+    },
+    {
+      "name": "WithBasicRoutes",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:111",
+      "exported": true
+    },
+    {
+      "name": "WithBeefCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:76",
+      "exported": true
+    },
+    {
+      "name": "WithBRFCSpecs",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:56",
+      "exported": true
+    },
+    {
+      "name": "WithCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:97",
+      "exported": true
+    },
+    {
+      "name": "WithCustomHTTPClient",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client_options.go:143",
+      "exported": true
+    },
+    {
+      "name": "WithCustomResolver",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "method",
+      "locator": "client_options.go:137",
+      "exported": true
+    },
+    {
+      "name": "WithDNSPort",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:41",
+      "exported": true
+    },
+    {
+      "name": "WithDNSTimeout",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:49",
+      "exported": true
+    },
+    {
+      "name": "WithDomain",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:148",
+      "exported": true
+    },
+    {
+      "name": "WithDomainValidationDisabled",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:167",
+      "exported": true
+    },
+    {
+      "name": "WithGenericCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:44",
+      "exported": true
+    },
+    {
+      "name": "WithHTTPTimeout",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:65",
+      "exported": true
+    },
+    {
+      "name": "WithLogger",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:174",
+      "exported": true
+    },
+    {
+      "name": "WithNameServer",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:73",
+      "exported": true
+    },
+    {
+      "name": "WithNameServerNetwork",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:81",
+      "exported": true
+    },
+    {
+      "name": "WithNetwork",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:129",
+      "exported": true
+    },
+    {
+      "name": "WithoutGenericCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:53",
+      "exported": true
+    },
+    {
+      "name": "WithP2PCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:68",
+      "exported": true
+    },
+    {
+      "name": "WithPikeContactCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:83",
+      "exported": true
+    },
+    {
+      "name": "WithPikePaymentCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:90",
+      "exported": true
+    },
+    {
+      "name": "WithPort",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:158",
+      "exported": true
+    },
+    {
+      "name": "WithProfileLookupCapabilities",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:61",
+      "exported": true
+    },
+    {
+      "name": "WithRequestTracing",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:89",
+      "exported": true
+    },
+    {
+      "name": "WithRetryCount",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:97",
+      "exported": true
+    },
+    {
+      "name": "WithSenderValidation",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:141",
+      "exported": true
+    },
+    {
+      "name": "WithServiceName",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:132",
+      "exported": true
+    },
+    {
+      "name": "WithSSLDeadline",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:113",
+      "exported": true
+    },
+    {
+      "name": "WithSSLTimeout",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:105",
+      "exported": true
+    },
+    {
+      "name": "WithTimeout",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "server/config_options.go:123",
+      "exported": true
+    },
+    {
+      "name": "WithUserAgent",
+      "repo": "bsv-blockchain/go-paymail",
+      "package": "go-paymail",
+      "language": "go",
+      "kind": "function",
+      "locator": "client_options.go:121",
+      "exported": true
+    },
+    {
       "name": "Img",
       "repo": "bsv-blockchain/uhrp-react",
       "package": "@bsv/uhrp-react",
@@ -11681,6 +15659,897 @@
       "language": "ts",
       "kind": "symbol",
       "locator": "src/index.ts:2",
+      "exported": true
+    },
+    {
+      "name": "bsv",
+      "repo": "dxsapp/dxs-bsv-token-sdk",
+      "package": "dxs-bsv-token-sdk",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/index.ts:1",
+      "exported": true
+    },
+    {
+      "name": "dstas",
+      "repo": "dxsapp/dxs-bsv-token-sdk",
+      "package": "dxs-bsv-token-sdk",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/index.ts:2",
+      "exported": true
+    },
+    {
+      "name": "stas",
+      "repo": "dxsapp/dxs-bsv-token-sdk",
+      "package": "dxs-bsv-token-sdk",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/index.ts:3",
+      "exported": true
+    },
+    {
+      "name": "AccountFullPublicProfilesSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:3",
+      "exported": true
+    },
+    {
+      "name": "AccountFullUserProfileSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:19",
+      "exported": true
+    },
+    {
+      "name": "AddItemsToItemCreationOrderData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:872",
+      "exported": true
+    },
+    {
+      "name": "AddItemsToItemCreationOrderResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:945",
+      "exported": true
+    },
+    {
+      "name": "AddItemsToItemCreationOrderResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:938",
+      "exported": true
+    },
+    {
+      "name": "BurnAndCreateData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1060",
+      "exported": true
+    },
+    {
+      "name": "BurnAndCreateResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1122",
+      "exported": true
+    },
+    {
+      "name": "BurnAndCreateResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1113",
+      "exported": true
+    },
+    {
+      "name": "ClientOptions",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1124",
+      "exported": true
+    },
+    {
+      "name": "CommitItemCreationOrderData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:947",
+      "exported": true
+    },
+    {
+      "name": "CommitItemCreationOrderResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:963",
+      "exported": true
+    },
+    {
+      "name": "CommitItemCreationOrderResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:956",
+      "exported": true
+    },
+    {
+      "name": "Connect",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/client/sdk.gen.ts:21",
+      "exported": true
+    },
+    {
+      "name": "ConnectOptions",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/sdk.ts:8",
+      "exported": true
+    },
+    {
+      "name": "ConnectPermissionsSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:42",
+      "exported": true
+    },
+    {
+      "name": "CreateBatchData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:965",
+      "exported": true
+    },
+    {
+      "name": "CreateBatchResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:981",
+      "exported": true
+    },
+    {
+      "name": "CreateBatchResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:974",
+      "exported": true
+    },
+    {
+      "name": "CreateItemCreationOrderData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:795",
+      "exported": true
+    },
+    {
+      "name": "CreateItemCreationOrderResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:870",
+      "exported": true
+    },
+    {
+      "name": "CreateItemCreationOrderResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:863",
+      "exported": true
+    },
+    {
+      "name": "CreatePaymentRequestData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:581",
+      "exported": true
+    },
+    {
+      "name": "CreatePaymentRequestResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:638",
+      "exported": true
+    },
+    {
+      "name": "CreatePaymentRequestResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:631",
+      "exported": true
+    },
+    {
+      "name": "DeletePaymentRequestData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:640",
+      "exported": true
+    },
+    {
+      "name": "DeletePaymentRequestResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:649",
+      "exported": true
+    },
+    {
+      "name": "GetBalancesData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:445",
+      "exported": true
+    },
+    {
+      "name": "GetBalancesResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:459",
+      "exported": true
+    },
+    {
+      "name": "GetBalancesResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:452",
+      "exported": true
+    },
+    {
+      "name": "GetCurrentUserProfileData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:361",
+      "exported": true
+    },
+    {
+      "name": "GetCurrentUserProfileResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:375",
+      "exported": true
+    },
+    {
+      "name": "GetCurrentUserProfileResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:368",
+      "exported": true
+    },
+    {
+      "name": "GetDepositAddressData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:429",
+      "exported": true
+    },
+    {
+      "name": "GetDepositAddressResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:443",
+      "exported": true
+    },
+    {
+      "name": "GetDepositAddressResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:436",
+      "exported": true
+    },
+    {
+      "name": "GetExchangeRateData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:411",
+      "exported": true
+    },
+    {
+      "name": "GetExchangeRateResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:427",
+      "exported": true
+    },
+    {
+      "name": "GetExchangeRateResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:420",
+      "exported": true
+    },
+    {
+      "name": "getInstance",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/sdk.ts:15",
+      "exported": true
+    },
+    {
+      "name": "GetItemCreationOrderData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:759",
+      "exported": true
+    },
+    {
+      "name": "GetItemCreationOrderResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:775",
+      "exported": true
+    },
+    {
+      "name": "GetItemCreationOrderResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:768",
+      "exported": true
+    },
+    {
+      "name": "GetItemsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:777",
+      "exported": true
+    },
+    {
+      "name": "GetItemsInventoryData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:531",
+      "exported": true
+    },
+    {
+      "name": "GetItemsInventoryResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:563",
+      "exported": true
+    },
+    {
+      "name": "GetItemsInventoryResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:556",
+      "exported": true
+    },
+    {
+      "name": "GetItemsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:793",
+      "exported": true
+    },
+    {
+      "name": "GetItemsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:786",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentDetailsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:513",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentDetailsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:529",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentDetailsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:522",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:656",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:672",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:665",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:565",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicInfoData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:721",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicInfoResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:739",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicInfoResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:732",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicStatsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:741",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicStatsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:757",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsPublicStatsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:750",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:579",
+      "exported": true
+    },
+    {
+      "name": "GetPaymentRequestsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:572",
+      "exported": true
+    },
+    {
+      "name": "GetPermissionsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:395",
+      "exported": true
+    },
+    {
+      "name": "GetPermissionsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:409",
+      "exported": true
+    },
+    {
+      "name": "GetPermissionsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:402",
+      "exported": true
+    },
+    {
+      "name": "GetPublicUserProfilesData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:377",
+      "exported": true
+    },
+    {
+      "name": "GetPublicUserProfilesResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:393",
+      "exported": true
+    },
+    {
+      "name": "GetPublicUserProfilesResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:386",
+      "exported": true
+    },
+    {
+      "name": "GetSpendableBalancesData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:461",
+      "exported": true
+    },
+    {
+      "name": "GetSpendableBalancesResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:475",
+      "exported": true
+    },
+    {
+      "name": "GetSpendableBalancesResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:468",
+      "exported": true
+    },
+    {
+      "name": "IssueItemsData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:983",
+      "exported": true
+    },
+    {
+      "name": "IssueItemsResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1058",
+      "exported": true
+    },
+    {
+      "name": "IssueItemsResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:1051",
+      "exported": true
+    },
+    {
+      "name": "ItemsItemCreationOrderSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:47",
+      "exported": true
+    },
+    {
+      "name": "ItemsItemsSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:58",
+      "exported": true
+    },
+    {
+      "name": "Minter",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/client/sdk.gen.ts:521",
+      "exported": true
+    },
+    {
+      "name": "MiscExchangeRateSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:153",
+      "exported": true
+    },
+    {
+      "name": "Options",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/sdk.gen.ts:7",
+      "exported": true
+    },
+    {
+      "name": "PayData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:477",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequestPaymentRequestSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:160",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequestPaymentRequestStatsSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:192",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequestPrivatePaymentRequestSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:198",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequestPrivatePaymentRequestsSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:244",
+      "exported": true
+    },
+    {
+      "name": "PaymentRequests",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/client/sdk.gen.ts:391",
+      "exported": true
+    },
+    {
+      "name": "PayResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:511",
+      "exported": true
+    },
+    {
+      "name": "PayResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:504",
+      "exported": true
+    },
+    {
+      "name": "QueryParams",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/sdk.ts:13",
+      "exported": true
+    },
+    {
+      "name": "UpdatePaymentRequestData",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:674",
+      "exported": true
+    },
+    {
+      "name": "UpdatePaymentRequestResponse",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:719",
+      "exported": true
+    },
+    {
+      "name": "UpdatePaymentRequestResponses",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:712",
+      "exported": true
+    },
+    {
+      "name": "WalletAddressSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:292",
+      "exported": true
+    },
+    {
+      "name": "WalletBalancesSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:297",
+      "exported": true
+    },
+    {
+      "name": "WalletSpendableBalancesSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:312",
+      "exported": true
+    },
+    {
+      "name": "WalletTransactionRecordSchema",
+      "repo": "HandCash/handcash-sdk",
+      "package": "@handcash/sdk",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/client/types.gen.ts:319",
       "exported": true
     },
     {
@@ -12293,6 +17162,798 @@
       "language": "ts",
       "kind": "interface",
       "locator": "src/interfaces.ts:126",
+      "exported": true
+    },
+    {
+      "name": "Algorithm",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "enum",
+      "locator": "src/index.ts:56",
+      "exported": true
+    },
+    {
+      "name": "AuthToken",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/index.ts:42",
+      "exported": true
+    },
+    {
+      "name": "RemoteSigningResponse",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/index.ts:48",
+      "exported": true
+    },
+    {
+      "name": "Sig",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/index.ts:61",
+      "exported": true
+    },
+    {
+      "name": "Sigma",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/index.ts:192",
+      "exported": true
+    },
+    {
+      "name": "SIGMA_PREFIX",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/index.ts:20",
+      "exported": true
+    },
+    {
+      "name": "sigmaHex",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/index.ts:21",
+      "exported": true
+    },
+    {
+      "name": "SignResponse",
+      "repo": "opldotdev/sigma",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/index.ts:69",
+      "exported": true
+    },
+    {
+      "name": "addVaultSlot",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:204",
+      "exported": true
+    },
+    {
+      "name": "base64Utf8",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:107",
+      "exported": true
+    },
+    {
+      "name": "bip32Derive",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:68",
+      "exported": true
+    },
+    {
+      "name": "BRC157_PHRASE",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/derive.ts:8",
+      "exported": true
+    },
+    {
+      "name": "brc157IdentityKey",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:55",
+      "exported": true
+    },
+    {
+      "name": "brc157Profile",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:50",
+      "exported": true
+    },
+    {
+      "name": "brc157Root",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:46",
+      "exported": true
+    },
+    {
+      "name": "brc42Derive",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:81",
+      "exported": true
+    },
+    {
+      "name": "brc42DerivePublicKey",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:92",
+      "exported": true
+    },
+    {
+      "name": "Brc42Params",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/derive.ts:75",
+      "exported": true
+    },
+    {
+      "name": "Brc42Protocol",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/derive.ts:72",
+      "exported": true
+    },
+    {
+      "name": "bytesToHex",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/derive.ts:16",
+      "exported": true
+    },
+    {
+      "name": "concat",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/provider.ts:9",
+      "exported": true
+    },
+    {
+      "name": "createSigner",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/signer.ts:39",
+      "exported": true
+    },
+    {
+      "name": "createVault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:148",
+      "exported": true
+    },
+    {
+      "name": "createVaultDocument",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/vault.ts:55",
+      "exported": true
+    },
+    {
+      "name": "DEFAULT_PBKDF2_ITERATIONS",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/providers/passphrase.ts:11",
+      "exported": true
+    },
+    {
+      "name": "defaultVaultPath",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:35",
+      "exported": true
+    },
+    {
+      "name": "DERIVATION_SCHEMES",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/document.ts:72",
+      "exported": true
+    },
+    {
+      "name": "DerivationDescriptor",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/document.ts:12",
+      "exported": true
+    },
+    {
+      "name": "DeriveSpec",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/vault.ts:53",
+      "exported": true
+    },
+    {
+      "name": "DeviceKeyProvider",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/providers/device-p256.ts:99",
+      "exported": true
+    },
+    {
+      "name": "eciesUnwrap",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/device-p256.ts:77",
+      "exported": true
+    },
+    {
+      "name": "eciesWrap",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/device-p256.ts:46",
+      "exported": true
+    },
+    {
+      "name": "enclaveBinaryPath",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/enclave.ts:23",
+      "exported": true
+    },
+    {
+      "name": "enclaveBuildScript",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/enclave.ts:27",
+      "exported": true
+    },
+    {
+      "name": "EnclaveProvider",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/providers/enclave.ts:66",
+      "exported": true
+    },
+    {
+      "name": "entropyToMnemonic",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:25",
+      "exported": true
+    },
+    {
+      "name": "Entry",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/document.ts:20",
+      "exported": true
+    },
+    {
+      "name": "ENTRY_KINDS",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/document.ts:60",
+      "exported": true
+    },
+    {
+      "name": "EntryKind",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/document.ts:1",
+      "exported": true
+    },
+    {
+      "name": "exportDocument",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/transfer.ts:164",
+      "exported": true
+    },
+    {
+      "name": "exportEncrypted",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/transfer.ts:120",
+      "exported": true
+    },
+    {
+      "name": "exportSealed",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/transfer.ts:154",
+      "exported": true
+    },
+    {
+      "name": "FileLocked",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/storage/file-storage.ts:12",
+      "exported": true
+    },
+    {
+      "name": "FileStorage",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/storage/file-storage.ts:19",
+      "exported": true
+    },
+    {
+      "name": "fromHexString",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/provider.ts:26",
+      "exported": true
+    },
+    {
+      "name": "hexToBytes",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:11",
+      "exported": true
+    },
+    {
+      "name": "importEncrypted",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/transfer.ts:62",
+      "exported": true
+    },
+    {
+      "name": "importSealed",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/transfer.ts:98",
+      "exported": true
+    },
+    {
+      "name": "inspectVault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:266",
+      "exported": true
+    },
+    {
+      "name": "isEnclaveSupported",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/enclave.ts:62",
+      "exported": true
+    },
+    {
+      "name": "isoNow",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/document.ts:84",
+      "exported": true
+    },
+    {
+      "name": "ListFilter",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/vault.ts:44",
+      "exported": true
+    },
+    {
+      "name": "LogLine",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/document.ts:40",
+      "exported": true
+    },
+    {
+      "name": "MemoryStorage",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/storage/memory-storage.ts:6",
+      "exported": true
+    },
+    {
+      "name": "mnemonicToEntropy",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:31",
+      "exported": true
+    },
+    {
+      "name": "openVault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:179",
+      "exported": true
+    },
+    {
+      "name": "PassphraseProvider",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/providers/passphrase.ts:73",
+      "exported": true
+    },
+    {
+      "name": "PassphraseProviderOptions",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/providers/passphrase.ts:16",
+      "exported": true
+    },
+    {
+      "name": "privateKeyToHex",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:59",
+      "exported": true
+    },
+    {
+      "name": "providerToUnlock",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:82",
+      "exported": true
+    },
+    {
+      "name": "PublicEntry",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/vault.ts:50",
+      "exported": true
+    },
+    {
+      "name": "publicKeyHex",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:63",
+      "exported": true
+    },
+    {
+      "name": "randomBytes",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/provider.ts:33",
+      "exported": true
+    },
+    {
+      "name": "randomId",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/document.ts:80",
+      "exported": true
+    },
+    {
+      "name": "randomSuffix",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:44",
+      "exported": true
+    },
+    {
+      "name": "recoverEntropy",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/shares.ts:13",
+      "exported": true
+    },
+    {
+      "name": "removeVaultSlot",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:219",
+      "exported": true
+    },
+    {
+      "name": "rewrapVault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:235",
+      "exported": true
+    },
+    {
+      "name": "saveVault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:191",
+      "exported": true
+    },
+    {
+      "name": "SE_VAULT_HKDF_INFO",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/providers/provider.ts:39",
+      "exported": true
+    },
+    {
+      "name": "SealingProvider",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/providers/provider.ts:1",
+      "exported": true
+    },
+    {
+      "name": "SessionExpired",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/signer.ts:4",
+      "exported": true
+    },
+    {
+      "name": "Signer",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/signer.ts:11",
+      "exported": true
+    },
+    {
+      "name": "splitEntropy",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/shares.ts:4",
+      "exported": true
+    },
+    {
+      "name": "Storage",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/storage/memory-storage.ts:1",
+      "exported": true
+    },
+    {
+      "name": "throwIfType42",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/derive.ts:101",
+      "exported": true
+    },
+    {
+      "name": "toHexString",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/providers/provider.ts:20",
+      "exported": true
+    },
+    {
+      "name": "TransferUnlock",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "type",
+      "locator": "src/transfer.ts:20",
+      "exported": true
+    },
+    {
+      "name": "utf8Base64",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/store.ts:111",
+      "exported": true
+    },
+    {
+      "name": "validateDocument",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/document.ts:169",
+      "exported": true
+    },
+    {
+      "name": "validateEntry",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "function",
+      "locator": "src/document.ts:96",
+      "exported": true
+    },
+    {
+      "name": "Vault",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "class",
+      "locator": "src/vault.ts:100",
+      "exported": true
+    },
+    {
+      "name": "VAULT_ENTRY_SCHEME",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/transfer.ts:18",
+      "exported": true
+    },
+    {
+      "name": "VAULT_PATH_ENV",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/store.ts:26",
+      "exported": true
+    },
+    {
+      "name": "VAULT_SCHEME",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "const",
+      "locator": "src/store.ts:23",
+      "exported": true
+    },
+    {
+      "name": "VaultDocument",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/document.ts:50",
+      "exported": true
+    },
+    {
+      "name": "VaultOptions",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/vault.ts:40",
+      "exported": true
+    },
+    {
+      "name": "VaultStoreSettings",
+      "repo": "opldotdev/vault",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "kind": "interface",
+      "locator": "src/store.ts:28",
       "exported": true
     }
   ]

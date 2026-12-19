@@ -1,16 +1,38 @@
 {
-  "generated": "2026-12-18",
+  "generated": "2026-12-19",
   "policy": "Pinned GitHub Security Advisories for Tier 0/1 repositories. Refreshed by the gated refresh:advisories job (BSV_AIO_ALLOW_REFRESH=1); the query path never live-fetches.",
   "repos": [
     "b-open-io/1sat-sdk",
+    "b-open-io/1sat-stack",
+    "b-open-io/bananablocks-cli",
+    "b-open-io/better-auth-plugin",
+    "b-open-io/bigblocks",
+    "b-open-io/bitcoin-auth",
+    "b-open-io/bsv21-overlay",
+    "b-open-io/go-junglebus",
+    "b-open-io/go-templates",
+    "BitcoinSchema/1sat-ordinals",
+    "BitcoinSchema/bap",
+    "BitcoinSchema/schema",
+    "bsv-blockchain/block-headers-service",
     "bsv-blockchain/BRCs",
     "bsv-blockchain/broadcaster",
+    "bsv-blockchain/bsv-desktop",
+    "bsv-blockchain/docs",
+    "bsv-blockchain/go-chaintracks",
+    "bsv-blockchain/go-overlay-services",
     "bsv-blockchain/go-p2p",
+    "bsv-blockchain/go-paymail",
     "bsv-blockchain/go-sdk",
     "bsv-blockchain/go-wallet-toolbox",
     "bsv-blockchain/merkle-service",
     "bsv-blockchain/message-box-server",
+    "bsv-blockchain/py-middleware",
+    "bsv-blockchain/py-sdk",
+    "bsv-blockchain/py-wallet-toolbox",
+    "bsv-blockchain/rs-sdk",
     "bsv-blockchain/storage-server",
+    "bsv-blockchain/teranode-quickstart",
     "bsv-blockchain/ts-sdk",
     "bsv-blockchain/ts-stack",
     "bsv-blockchain/ts-templates",
@@ -18,10 +40,16 @@
     "bsv-blockchain/uhrp-services",
     "bsv-blockchain/universal-test-vectors",
     "bsv-blockchain/wallet-toolbox",
+    "dxsapp/dxs-bsv-token-sdk",
+    "HandCash/handcash-sdk",
     "icellan/runar",
-    "opldotdev/bitcoin-backup"
+    "opldotdev/AIP",
+    "opldotdev/bitcoin-backup",
+    "opldotdev/MAP",
+    "opldotdev/sigma",
+    "opldotdev/vault"
   ],
-  "count": 8,
+  "count": 9,
   "advisories": [
     {
       "ghsa_id": "GHSA-m3c6-3mv8-j86f",
@@ -52,6 +80,43 @@
         "https://github.com/bsv-blockchain/ts-stack/security/advisories/GHSA-m3c6-3mv8-j86f"
       ],
       "description": "### Summary\n\nThe BRC-229 `p ecpm` permission module returns `d·P` for a caller-chosen point `P`, where `d` is the raw BRC-42/43 child private key. Because the BRC-42 offset in `d` is derived from a shared secret the caller can compute for a non-`self` counterparty, a caller can set `P` to a third party's identity key or the wallet's own identity key and strip the offset to recover the wallet's root ECDH shared secret `root·Q` with that party or `root·I` with `self` — at security level 0, with no user prompt.\n\nFrom these secrets the caller can recompute BRC-2 symmetric/HMAC keys for third parties and `self`, decrypt accessible `self` ciphertexts, and link derived public keys (e.g. correlate BRC-29 payment outputs). It does not expose private signing or spending keys. The third-party linkage secret is also protected by `revealCounterpartyKeyLinkage` behind its own permission.\n\nAffected: all published versions 0.1.0–0.1.4 (present since the first commit). Fixed in published 0.2.0. The public BRC-229 specification also required the vulnerable construction; its matching amendment is proposed in [BRCs PR #388](https://github.com/bsv-blockchain/BRCs/pull/388). The distinct BRC-206 / `@bsv/rabin-permission-module` construction is not affected. No exploitation observed. Other hosts that register the module are affected.\n\n### Details\n\nA BRC-100 wallet host that installs this module under the `ecpm` scheme exposes, to any application that can call `getPublicKey`, recovery of the wallet's BRC-42 ECDH shared secret `root·Q` with any third party `Q` of the caller's choosing, or `root·I` with its own identity key `I`, with no prompt (ordinary security level 0). From those recovered shared secrets the caller can:\n\n- recompute BRC-2 symmetric and HMAC keys between the wallet and `Q`, and for the wallet's `self` counterparty;\n- decrypt accessible data encrypted to `self` (the default counterparty for `encrypt`, `decrypt`, and `createHmac`), and link the wallet's and `Q`'s derived public keys for any protocol (e.g. correlate BRC-29 payment outputs).\n\nIt does not yield private signing/spending keys — `d·G` discrete-log hardness is untouched; the leak is the ECDH *point*. A single malicious or compromised application page is sufficient.\n\n### Root cause\n\n`src/EcpmPermissionModule.ts` uses the BRC-42/43 child private key `d` directly as the returned scalar and returns `d·P`. BRC-42 gives:\n\n    d = root + o,    o = HMAC(sharedSecret, invoiceNumber)\n\nFor `counterparty: 'anyone'`, `sharedSecret` is the wallet's own identity public key (public). For a counterparty key the caller holds, the caller computes `sharedSecret` itself. Either way the caller computes `o`. Setting `P = Q` (a third party's identity key) and stripping:\n\n    apply(Q) = d·Q = (root + o)·Q\n    d·Q − o·Q = root·Q = ECDH(root, Q)\n\nReturning any value linear in `d` for an attacker-chosen point is the defect. The `self` offset is also exposed: with `P = I = root·G` and counterparty `anyone`, the caller obtains `root·I = root²·G` by the same subtraction, then computes every `self` offset.\n\nIn the code, `handleRequest` derives the key with `keyDeriver.derivePrivateKey(...)` and `#multiply` multiplies the point by that key directly (its modular inverse for `remove`); `#ensureAuthorized` returns early at security level 0, so no prompt occurs.\n\n### Affected versions\n\n`@bsv/ecpm-permission-module` 0.1.0 – 0.1.4 (all published). Fixed in 0.2.0. The three load-bearing elements — the raw child key used as the scalar, the level-0 early return, and `counterparty` permitting `self`/`anyone`/any key — are present in the first commit (`a1eaaa6c0`) and every commit since.\n\n### Fix\n\n`@bsv/ecpm-permission-module` 0.2.0 hashes the child key into the scalar, as BRC-206 does. It derives the BRC-42/43 child key as before, then computes a 48-byte HKDF-SHA256 output (extract+expand; salt `\"BRC-229 p ecpm scalar v1\"`, info `\"BRC-229 p ecpm scalar\"`) and sets `scalar = 1 + (OKM mod (n - 1))`. This maps into `[1, n)` without a zero-retry branch and keeps reduction bias below 2^-128. It multiplies the point by that scalar, and `remove` inverts the hashed scalar. The returned point is no longer linear in the raw child key, so the caller's known offset cannot be stripped, and recovering the scalar from the point is the discrete-log problem. Commutativity and `remove(apply(P)) = P` are preserved because both sides hash the same derivation identity.\n\n- Breaking change: every ECPM scalar changes, under every counterparty including `self`, so a point masked with 0.1.x cannot be unmasked with 0.2.0. Finish or restart any in-progress protocol on one version, and do not mix versions among participants. Request arguments, result format, permissions and peer ranges are unchanged.\n- The BRC-229 amendment in [BRCs PR #388](https://github.com/bsv-blockchain/BRCs/pull/388) matches: the HKDF step is specified byte for byte under \"Canonical scalar derivation\", a new \"Hashed scalar\" section under Security gives this rationale, the scalar and result vectors are replaced (the BRC-42 child keys are unchanged), and a Revision History entry records the change.\n- Alternative considered and rejected: accepting only `self` would close this oracle by removing `anyone` and named counterparties, but it would remove the counterparty-scoped key universe BRC-229 specifies (its vector 4). The hashed-scalar fix preserves that feature.\n\nThe fix (module, regression tests, README, docs page and release notes) is merged in [TS Stack PR #1647](https://github.com/bsv-blockchain/ts-stack/pull/1647) at main commit `83db2a13777cfe6c0bb419aa0171e39ec5293c08`. All 56 ECPM package tests pass, including third-party, `self`, caller-held-counterparty, and teardown regressions. Property tests, typecheck, lint, build, `pack:check`, browser contract, local repository health, audit, documentation and version gates, exact-head PR CI, exact-main CI and CodeQL passed. The published npm tarball has verified SHA-512 integrity and SLSA provenance tied to that commit. The [whole-stack release](https://github.com/bsv-blockchain/ts-stack/actions/runs/44815451896/attempts/2) completed successfully; all 38 governed npm packages and eight GHCR infrastructure images were independently validated against the synced main release. The three exploit regressions reproduce recovery on the 0.1.4 source and reject it on 0.2.0. Fixed scalar and point vectors match independent Node.js `crypto.hkdfSync` and `crypto.createECDH` computations.\n\n### Proof of concept\n\nSynthetic keys only. Run against `@bsv/sdk` with the real `EcpmPermissionModule` 0.1.4; the recovery assertions are false with released 0.2.0.\n\n```ts\nimport { PrivateKey, KeyDeriver, Hash, BigNumber, Curve, Utils, Point } from '@bsv/sdk'\nimport { EcpmPermissionModule } from '@bsv/ecpm-permission-module'\n\nconst curve = new Curve(), n = curve.n\n\n// Wallet under attack — the host installs the module with its ordinary key deriver.\nconst root = PrivateKey.fromRandom()\nconst identityPub = root.toPublicKey()\nconst mod = new EcpmPermissionModule({ keyDeriver: new KeyDeriver(root) })\n// No authorize handler is needed: a level-0 request returns before it is read.\n\nconst victim = PrivateKey.fromRandom()\nconst Q = victim.toPublicKey()\nconst Qhex = Q.encode(true, 'hex')\nconst logical = 'mental poker deal', keyID = 'deck mask 1'\n\n// 1. Oracle call: apply at security level 0, counterparty 'anyone' — no prompt.\nconst { publicKey } = await mod.handleRequest(\n  { method: 'getPublicKey', originator: 'evil.example',\n    args: { protocolID: [0, `p ecpm apply ${Qhex} ${logical}`], keyID, counterparty: 'anyone' } },\n  async () => { throw new Error('next must not be called') }\n)\nconst dQ = Point.fromString(publicKey)   // = d·Q\n\n// 2. Caller computes the BRC-42 offset from public data only.\nconst invoice = `0-p ecpm ${logical}-${keyID}`\nconst o = new BigNumber(\n  Hash.sha256hmac(identityPub.encode(true), Utils.toArray(invoice, 'utf8'))\n).umod(n)\n\n// 3. Strip the offset: d·Q − o·Q = root·Q.\nconst recovered = dQ.add(Q.mul(o).neg()).encode(true, 'hex')\nconst truth = root.deriveSharedSecret(Q).encode(true, 'hex')\nconsole.log('recovered root ECDH secret == ECDH(root, Q):', recovered === truth) // true\n\n// The same level-0 oracle also reveals the wallet's self shared secret.\nconst { publicKey: selfPoint } = await mod.handleRequest(\n  { method: 'getPublicKey', originator: 'evil.example',\n    args: { protocolID: [0, `p ecpm apply ${identityPub.encode(true, 'hex')} ${logical}`],\n      keyID, counterparty: 'anyone' } },\n  async () => { throw new Error('next must not be called') }\n)\nconst recoveredSelf = Point.fromString(selfPoint).add(identityPub.mul(o).neg()).encode(true, 'hex')\nconst selfTruth = root.deriveSharedSecret(identityPub).encode(true, 'hex')\nconsole.log('recovered self shared secret:', recoveredSelf === selfTruth) // true\n```\n\n**Observed results:**\n\n- `recovered === root.deriveSharedSecret(Q)` and `recoveredSelf === selfTruth` → true on 0.1.4, without a prompt; both fail on released 0.2.0.\n- The recovered secret reproduces the wallet's BRC-2 symmetric key for an unrelated protocol and counterparty: it equals `keyDeriver.deriveSymmetricKey([2, 'private messages'], 'thread 7', Q)` — the leak is not confined to the `ecpm` namespace.\n- A counterparty key the caller holds works identically: compute `o` from `appPriv.deriveSharedSecret(identityPub)`.\n- `P = identityPub` also recovers `root·identityPub` on 0.1.4, exposing the `self` shared secret. From it, a caller can rebuild an unrelated `self` BRC-2 symmetric key and decrypt accessible `self` ciphertexts. The 0.2.0 regression rejects this recovery.\n- `remove` returns `d⁻¹·Q` and does not yield `root·Q`; it is neither a mitigation nor needed — `apply` alone is the oracle.\n\nThe regression tests in the fix are runnable versions of these recovery attempts.\n\n### Workarounds\n\nUpgrade to 0.2.0. Until upgraded, a host that registers the module should unregister `ecpm`; permission settings do not close the level-0 oracle.\n\n### Impact\n\nInformation disclosure (sensitive key-material exposure). A BRC-100 wallet that installs the BRC-229 `ecpm` permission module lets any application recover, with no user prompt, the wallet's root ECDH shared secret with any third party the application names and with the wallet's own identity key (`self`). From these secrets the application can recompute BRC-2 symmetric and HMAC keys with that third party and for `self`, decrypt accessible self-encrypted data, and link derived public keys (e.g. correlate BRC-29 payment outputs). It does not expose private signing or spending keys. Impacted: any wallet host that registers this module, and that wallet's confidential relationship with every counterparty. The distinct BRC-206 / `@bsv/rabin-permission-module` construction is not affected."
+    },
+    {
+      "ghsa_id": "GHSA-49jm-v8w3-4j8c",
+      "cve_id": null,
+      "repo": "bsv-blockchain/py-sdk",
+      "severity": "high",
+      "published_at": "2026-11-18T06:42:59Z",
+      "updated_at": "2026-11-18T06:42:59Z",
+      "nvd_published_at": null,
+      "html_url": "https://github.com/bsv-blockchain/py-sdk/security/advisories/GHSA-49jm-v8w3-4j8c",
+      "summary": "Native transaction parser crashes on an oversized script length (denial of service)",
+      "cvss": {
+        "score": 7.5,
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+      },
+      "cwes": [
+        {
+          "cwe_id": "CWE-190",
+          "name": "Integer Overflow or Wraparound"
+        },
+        {
+          "cwe_id": "CWE-476",
+          "name": "NULL Pointer Dereference"
+        }
+      ],
+      "vulnerabilities": [
+        {
+          "ecosystem": "pip",
+          "package": "bsv-sdk",
+          "vulnerable_version_range": ">= 2.3.2, <= 2.4.0",
+          "patched_versions": "2.5.0"
+        }
+      ],
+      "references": [
+        "https://github.com/bsv-blockchain/py-sdk/security/advisories/GHSA-49jm-v8w3-4j8c"
+      ],
+      "description": "### Impact\n\nWith the `_bsv_native` C extension (included in the published wheels), parsing a malformed transaction crashes the Python process with a segmentation fault. No exception is raised, so the caller cannot catch it.\n\n`tx_from_bytes` reads each input and output script length as a varint and checks it with `pos + script_len > len`. A length close to 2^63 makes that sum overflow, so the check passes. `PyBytes_FromStringAndSize` then fails for the huge size, its NULL result is not checked, and the process dereferences it.\n\nEvery public parse path goes through this function: `Transaction.from_hex()`, `Transaction.from_reader()`, `Transaction.from_beef()`, and BEEF / Atomic BEEF parsing (`parse_beef()`, `new_beef_from_bytes()`). A 74-byte transaction is enough. Any service that parses transactions or BEEF from untrusted sources, such as a wallet or an overlay that accepts BEEF from peers, can be stopped by a single request.\n\nThe failure is a NULL dereference. No out-of-bounds read or write happens, because the allocation fails before any copy.\n\nReproduced with the published 2.4.0 wheels on Linux aarch64, Linux x86_64 and macOS arm64.\n\n### Affected versions\n\n2.3.2 up to and including 2.4.0. The native transaction parser was introduced in 2.3.2.\n\n### Patches\n\nFixed in 2.5.0 by https://github.com/bsv-blockchain/py-sdk/pull/241. The bounds check becomes `script_len > len - pos`, and the result of `PyBytes_FromStringAndSize` is checked.\n\n### Workarounds\n\nUpgrade to 2.5.0 or later. `BSV_NO_NATIVE=1` does **not** help: it only silences the warning shown when the extension is missing.\n\nUntil then, the native transaction parser can be turned off at startup. This uses a private flag and is not a supported interface:\n\n```python\nimport sys\nfrom bsv.transaction import Transaction\nsys.modules[Transaction.__module__]._USE_NATIVE_TX = False\n```\n\n### Related hardening in the same fix\n\nThese were found by the same ASan/UBSan and differential fuzzing run. They cannot be reached by parsing untrusted bytes:\n\n- `Spend.validate()` read past the end of script chunk data that was a `bytearray` instead of `bytes`.\n- `MerklePath.compute_root()` shifted by 64 bits or more in C for paths taller than 64 levels. This is undefined behaviour; in practice the Python fallback gave the correct root.\n- `serialize_chunks()` truncated opcodes outside 0-255, and raised `SystemError` for a non-integer opcode."
     },
     {
       "ghsa_id": "GHSA-rh54-8fpg-8wwf",

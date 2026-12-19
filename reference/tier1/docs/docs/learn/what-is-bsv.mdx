@@ -1,0 +1,54 @@
+---
+title: What is the BSV blockchain
+description: What the BSV blockchain is and what you can build on it.
+---
+
+The BSV blockchain implements the original Bitcoin protocol. It is a fork of the Bitcoin blockchain, sharing the ledger history of Bitcoin back to 2009, and runs on the <Hint tip="Unspent transaction output">UTXO</Hint> model.
+
+On the BSV blockchain, your app can verify transactions without running a node and leave the private keys with the user's wallet.
+
+## What you can build
+
+Apps on the BSV blockchain put value, ownership or proof in transactions:
+
+<div className="cards-interactive">
+
+<CardGroup cols={3}>
+  <Card title="Payments">
+    Charge per request, with the user's wallet creating the transaction and your API checking it.
+  </Card>
+  <Card title="Tokens">
+    Issue UTXOs that an <Hint tip="Built from topic managers, which decide what is admitted, and lookup services, which query what was admitted.">overlay service</Hint> tracks under rules you define, such as for a redeemable voucher.
+  </Card>
+  <Card title="Identity">
+    Know who calls your API from the user's wallet identity key and certificates, without accounts or passwords.
+  </Card>
+  <Card title="Data integrity">
+    Put a hash of your data in a transaction and check it later against its Merkle path and block header.
+  </Card>
+  <Card title="Smart contracts">
+    Use the original and restored Bitcoin scripting language to build complex smart contracts and programmable money.
+  </Card>
+</CardGroup>
+
+</div>
+
+To add one of these to an app, see the [Guides](/guides/).
+
+## Packages for building on the BSV blockchain
+
+There is one package per layer:
+
+- `@bsv/sdk` covers hashing, keys, Script, <Hint tip="Background Evaluation Extended Format (BRC-62)">BEEF</Hint> and Merkle paths.
+- `@bsv/simple` adds helpers for payments and tokens.
+- `@bsv/wallet-toolbox` is for building a wallet.
+
+To compare them and pick one, see the [SDKs overview](/sdk/).
+
+## Next steps
+
+You can learn how the parts fit together, send a first transaction on testnet, or code with an AI agent:
+
+- [How the BSV blockchain works](/learn/)
+- [Send your first transaction](/get-started/quick-start-browser/)
+- [Coding with agents](/build-with-ai/)

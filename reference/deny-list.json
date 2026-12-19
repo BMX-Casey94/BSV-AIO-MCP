@@ -1,6 +1,6 @@
 {
-  "generated": "2026-08-14",
-  "purpose": "Packages the MCP must never recommend for new work. Ingested as a knowledge hit and enforced by investigate: naming one as a dependency returns the denial, its reason and its successor.",
+  "generated": "2026-12-19",
+  "purpose": "Packages and repositories the MCP must never recommend for new work. Ingested as a knowledge hit and enforced by investigate and check_dependency: naming one returns the denial, its reason, and its successor.",
   "entries": [
     {
       "name": "bsv",
@@ -24,20 +24,114 @@
     {
       "name": "bitcoin-sv/lars",
       "status": "denied",
-      "reason": "LARS era. Current overlay path is overlay-services / overlay-express / overlay-topics.",
-      "successor": "bsv-blockchain/overlay-services"
+      "reason": "LARS era. Current overlay path is @bsv/overlay / @bsv/overlay-express / @bsv/overlay-topics in ts-stack.",
+      "successor": "@bsv/overlay"
     },
     {
       "name": "bitcoin-sv/cars-cli",
       "status": "denied",
-      "reason": "CARS era. Superseded by overlay-express / create-bsv-app.",
-      "successor": "bsv-blockchain/overlay-express"
+      "reason": "CARS era. Superseded by @bsv/overlay-express / create-bsv-app.",
+      "successor": "@bsv/overlay-express"
     },
     {
       "name": "bitcoin-sv/cars-node",
       "status": "denied",
-      "reason": "CARS era. Superseded by overlay-services.",
-      "successor": "bsv-blockchain/overlay-services"
+      "reason": "CARS era. Superseded by @bsv/overlay / @bsv/overlay-express.",
+      "successor": "@bsv/overlay"
+    },
+    {
+      "name": "b-open-io/1sat-skills",
+      "status": "denied",
+      "reason": "Archived on 16 March 2026; 1Sat developer skills moved directly into b-open-io/1sat-sdk.",
+      "successor": "b-open-io/1sat-sdk"
+    },
+    {
+      "name": "b-open-io/bigblocks-registry",
+      "status": "denied",
+      "reason": "Archived repository moved to b-open-io/bigblocks (https://registry.bigblocks.dev).",
+      "successor": "bigblocks"
+    },
+    {
+      "name": "bsvlib",
+      "status": "denied",
+      "reason": "Unmaintained third-party Python BSV library (last pushed June 2023). Use the official BSV Association Python SDK.",
+      "successor": "bsv-sdk"
+    },
+    {
+      "name": "scryptlib",
+      "status": "denied",
+      "reason": "Legacy pre-scrypt-ts sCrypt SDK. For new BSV smart contracts prefer Rúnar (runar) or scrypt-ts for existing sCrypt projects.",
+      "successor": "runar"
+    },
+    {
+      "name": "stas-sdk",
+      "status": "denied",
+      "reason": "Legacy Gen1/Gen2 STAS SDK (unmaintained since 2023). Use dxs-bsv-token-sdk for DSTAS/STAS.",
+      "successor": "dxs-bsv-token-sdk"
+    },
+    {
+      "name": "stas-js",
+      "status": "denied",
+      "reason": "Legacy STAS SDK (unmaintained since 2023). Use dxs-bsv-token-sdk for DSTAS/STAS.",
+      "successor": "dxs-bsv-token-sdk"
+    },
+    {
+      "name": "dxs-stas-sdk",
+      "status": "denied",
+      "reason": "Older npm name for DXS STAS SDK; renamed to dxs-bsv-token-sdk.",
+      "successor": "dxs-bsv-token-sdk"
+    },
+    {
+      "name": "mnee",
+      "install_only": true,
+      "status": "denied",
+      "reason": "Legacy unscoped MNEE npm package (v3.1.0), and the MNEE USD stablecoin itself is retiring on 31 December 2026 across both ERC-20 and 1Sat Ordinals (mnee.io). Do not integrate the MNEE token for new work.",
+      "successor": null
+    },
+    {
+      "name": "@mnee/ts-sdk",
+      "status": "denied",
+      "reason": "The MNEE USD stablecoin is retiring on 31 December 2026 across both ERC-20 and 1Sat Ordinals (mnee.io; MNEE App / RockWallet pivoted to US consumer banking with Open USD). Do not build new integrations on the retiring MNEE token.",
+      "successor": null
+    },
+    {
+      "name": "bsocial",
+      "install_only": true,
+      "status": "denied",
+      "reason": "Abandoned 2022 npm package (0.0.1, icellan/bsocial). Use @1sat/actions BSocial helpers or Bitcoin Schema tooling.",
+      "successor": "@1sat/actions"
+    },
+    {
+      "name": "bap",
+      "install_only": true,
+      "status": "denied",
+      "reason": "Name collision: npm 'bap' is an unrelated audio library, not Bitcoin Attestation Protocol. Use bsv-bap.",
+      "successor": "bsv-bap"
+    },
+    {
+      "name": "sigma",
+      "install_only": true,
+      "status": "denied",
+      "reason": "Name collision: npm 'sigma' is the unrelated sigma.js graph library. Use sigma-protocol (OPL SIGMA signing) or @bsv/sigma-permission-module (BRC-230 Schnorr proofs).",
+      "successor": "sigma-protocol"
+    },
+    {
+      "name": "bsv-blockchain/metanet-desktop",
+      "status": "denied",
+      "reason": "Archived in October 2025; superseded by bsv-blockchain/bsv-desktop.",
+      "successor": "bsv-blockchain/bsv-desktop"
+    },
+    {
+      "name": "bsv-blockchain/spv-wallet",
+      "status": "denied",
+      "reason": "Archived on 4 November 2026 along with its Go/JS clients. Use BRC-100 wallets (@bsv/wallet-toolbox, go-wallet-toolbox, bsv-desktop).",
+      "successor": "@bsv/wallet-toolbox"
+    },
+    {
+      "name": "bsv-blockchain/teranode-teratestnet",
+      "status": "denied",
+      "reason": "Archived in September 2026. Use bsv-blockchain/teranode-quickstart.",
+      "successor": "bsv-blockchain/teranode-quickstart"
     }
   ]
 }

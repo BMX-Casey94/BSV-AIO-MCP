@@ -1,7 +1,151 @@
 {
-  "generated": "2026-12-18",
-  "count": 74,
+  "generated": "2026-12-19",
+  "count": 457,
   "files": {
+    "1sat-ordinals/adding-metadata/bitcoin-schema.md": {
+      "sha256": "cc9f98b16cca93e3ccef81f95408593506d0ab817323e6a6c51c9ef2e098516d",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/collectionitem-subtype.md": {
+      "sha256": "75b836b28112f7e9848f365135116705f9d976423f4b08611570edb6086ddcbb",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/collections.md": {
+      "sha256": "a52b2c60825169f8b11b7fe23bb44b386894a2e8f53fdebe90543f05ac71c6b5",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/location-tagging.md": {
+      "sha256": "c1e3b8feeca82757e74d44238feeb037960c4c886b17fb2f6f4e0fd3f798a3d7",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/ord-schema-type.md": {
+      "sha256": "cbb233cb1e030f1c2a19f35ef147db7807884a7b4c8617bf8ccb31daa81e5e3b",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/README.md": {
+      "sha256": "800d05524b7b17e80c76cfbf8e9233e0942f73da9182619a2ffc7ab464035c28",
+      "example": false
+    },
+    "1sat-ordinals/adding-metadata/signing.md": {
+      "sha256": "dc70f7f4d72ddf3ce7478a054455dfff0a0cf828dbf86401938c43073a563bbf",
+      "example": false
+    },
+    "1sat-ordinals/directories.md": {
+      "sha256": "80c5dfa61b6cadf1d32b4bf5aaadd31a5ff1b98bd0321e4e6cfffe1a7df371fb",
+      "example": false
+    },
+    "1sat-ordinals/fungible-tokens/bsv-21.md": {
+      "sha256": "90eef98afc92315b987f95f7e3b2e7897f147fa42942ad16d13e20aaf785aca1",
+      "example": false
+    },
+    "1sat-ordinals/fungible-tokens/bsv20.md": {
+      "sha256": "b90d796544142e324ae7df2d6a80c357b8722ae4849d4f0e7595ab3f4d2a7b60",
+      "example": false
+    },
+    "1sat-ordinals/fungible-tokens/shrug.md": {
+      "sha256": "e485c5a389b2d9557129aff4be8e7c8f7126cf89f4be9822f3bdd0a4178201a8",
+      "example": false
+    },
+    "1sat-ordinals/handling-large-files.md": {
+      "sha256": "ac1d86251b54e5a84ce6aae24395b66e125ca8280e49fc9506bc33362362789e",
+      "example": false
+    },
+    "1sat-ordinals/html-ordinals/README.md": {
+      "sha256": "feadb85050c4610a5597a03bbd8b7d9e42cc72ef3a7417cd621a4a6e45c3bd66",
+      "example": false
+    },
+    "1sat-ordinals/html-ordinals/url-references.md": {
+      "sha256": "10c3e05f36e2f9069efd93a48c90649b9001da57f4d6782c011ffa9e776eeaa1",
+      "example": false
+    },
+    "1sat-ordinals/Libraries.md": {
+      "sha256": "4b9d678f1a5b4e50c4abd39a39d01a85dc051f8f8fca7b8de2943ecdfc27aac1",
+      "example": false
+    },
+    "1sat-ordinals/name-service/ecosystem.md": {
+      "sha256": "429d95caed2f656c70ea638c2a02e1fd7858ea58a856d68b996e99065f25d2a1",
+      "example": false
+    },
+    "1sat-ordinals/name-service/opns.md": {
+      "sha256": "b825ce50b107a417974d2a81ba21a90b5c17ff6d18eaa32935687e817a9febe7",
+      "example": false
+    },
+    "1sat-ordinals/name-service/payments.md": {
+      "sha256": "5ea3eb070e8754e1fde7a8bc0e6700e49b318ab1c998a4b9bd41426f147dd28e",
+      "example": false
+    },
+    "1sat-ordinals/op_return/collections.md": {
+      "sha256": "92760e953d8f059df6eb4aaaacbf5138f5a276592eab4e5dcf7c5a9da3c93e17",
+      "example": false
+    },
+    "1sat-ordinals/ordfs.md": {
+      "sha256": "7e12336a990bb89267b1a4e9e4c1e65329487092a47f4fd911049c189211ed81",
+      "example": false
+    },
+    "1sat-ordinals/ordinal-lock.md": {
+      "sha256": "b5da773a17c9137698f7c29d8575a7318fe9c32c4a9b2da5402c2cb99ff73c23",
+      "example": false
+    },
+    "1sat-ordinals/partially-signed-transactions.md": {
+      "sha256": "11a65dd1037f07ece1ee8ecf9025fee1de7086ec090474e3802807b2f11bdb05",
+      "example": false
+    },
+    "1sat-ordinals/public-apis.md": {
+      "sha256": "c7e01410a8448d864271fb5320bad434c9f9c09a9974e556038e9651c5341639",
+      "example": false
+    },
+    "1sat-ordinals/README.md": {
+      "sha256": "ce01f5f9ae552317857cfad6d6965790dca59f48349dbc6179c0196010bc856f",
+      "example": false
+    },
+    "1sat-ordinals/readme/fair-release.md": {
+      "sha256": "58471d9403e4df78a9cb7849a1bd2e63771c79c6463e80bf4c65541a5fdb3850",
+      "example": false
+    },
+    "1sat-ordinals/readme/faq.md": {
+      "sha256": "53ef5b2ed795fbc40a025103585b76526184d8694931c36ffe927a03d1d6f0f9",
+      "example": false
+    },
+    "1sat-ordinals/readme/introduction.md": {
+      "sha256": "9c9c5570336c9ec31af37d82c5fd5f705e1fa529a1435219f352747d46fb8221",
+      "example": false
+    },
+    "1sat-ordinals/readme/terms.md": {
+      "sha256": "986d65368e68bae5aacd0a0cf0939457a79d2129c02554164a4e93a9800224f3",
+      "example": false
+    },
+    "1sat-ordinals/readme/test-vectors.md": {
+      "sha256": "d1d39ba53d3f891bcea369859ea49e2c12d3ca868b08d1a6b49a9b12e8d9e2a5",
+      "example": false
+    },
+    "1sat-ordinals/readme/to-do.md": {
+      "sha256": "340a42e905bb73c9ee1d6b2974ccb4af8008a5bfaea0835081f1a6b11eece211",
+      "example": false
+    },
+    "1sat-ordinals/reference-inscriptions.md": {
+      "sha256": "1a24b82a0beaeaefe87a01ae546733d9e7d6352245277e5b5796c67f6e3e3a1d",
+      "example": false
+    },
+    "1sat-ordinals/resolving-ordinals/managing-outputs.md": {
+      "sha256": "5d3cc6237408ceb56808c23bde8c326fa2d2d0223e992a0937fa63fb9e7520b0",
+      "example": false
+    },
+    "1sat-ordinals/resolving-ordinals/rare-sats.md": {
+      "sha256": "d0142dfa8c5be6d109fe37c8ba21abbeac732cd98db8e5630ddca5992d4a62cf",
+      "example": false
+    },
+    "1sat-ordinals/resolving-ordinals/README.md": {
+      "sha256": "316f68ce07b67a9c5591a376281e69a71516ec29516b9b6e185ed454b6101af6",
+      "example": false
+    },
+    "1sat-ordinals/streams.md": {
+      "sha256": "12111894e956beadc97e752e3e20dfe98cd1e3434ff438b7bd147440d76bd74d",
+      "example": false
+    },
+    "1sat-ordinals/text-inscriptions.md": {
+      "sha256": "daf0d4755d95842876f9ea5866758c3dd91e49aa9abf109af07d3590831888c5",
+      "example": false
+    },
     "1sat-sdk/docs/architecture/spv-store-query-mapping.md": {
       "sha256": "ec538cbab0a7aeb85b931d6142cc0a5967fab008e19577b216e6593992d57dec",
       "example": false
@@ -158,6 +302,306 @@
       "sha256": "e758dbde1287df4e33c16a4b84276df8ecfb4b5af0c10b8b4ede4f19c9d65f9a",
       "example": false
     },
+    "1sat-sdk/skills/action-patterns/SKILL.md": {
+      "sha256": "307e275c3dc5c2eabb4f706a72b9871b3a8b62a5b284450e2d1580d4c8cedd61",
+      "example": false
+    },
+    "1sat-sdk/skills/blockchain-media/SKILL.md": {
+      "sha256": "8b538922bcc4b3a167e2c3679c61fa53f8d11270123370d36d12ba7ccbf3515a",
+      "example": false
+    },
+    "1sat-sdk/skills/cli/SKILL.md": {
+      "sha256": "ea56c295ea0d4f7e6c5a8c2457af3c55b773b355f308d317d6e3596eac7b1aa2",
+      "example": false
+    },
+    "1sat-sdk/skills/codex-agent-setup/SKILL.md": {
+      "sha256": "8a955b40044c53fbbd14c71e1168d3c48cf798fa58947a8fc12ed374c9b429dc",
+      "example": false
+    },
+    "1sat-sdk/skills/collections/SKILL.md": {
+      "sha256": "43328974b94c647a1bcaa0b1ab8f33caa6725ae8b77fb3be122e21283d3904ef",
+      "example": false
+    },
+    "1sat-sdk/skills/dapp-connect/SKILL.md": {
+      "sha256": "fd254d879589f4a7b6bbdd11ff4f4a5a8025293e2a4aec4c9d9109f23ab3dba8",
+      "example": false
+    },
+    "1sat-sdk/skills/desktop-mcp/SKILL.md": {
+      "sha256": "398bc7ee5a925db1ac9cf3fd66bd9eb3fdcce30ef3c7bef624e79998fc09465b",
+      "example": false
+    },
+    "1sat-sdk/skills/identity/SKILL.md": {
+      "sha256": "194a216fc3f2cecd4ff554f6416c84afb87a34d529db37192ac7b5eb626a872e",
+      "example": false
+    },
+    "1sat-sdk/skills/locks/SKILL.md": {
+      "sha256": "c8be9288eafff2755d8ead53d09de2b00be72782e57bbf26d8444c0167aaddba",
+      "example": false
+    },
+    "1sat-sdk/skills/mintflow/references/collection-mint.md": {
+      "sha256": "112705d1e51c0a913bbda530a02989ecf7be82248f863e28d2ddd3ee5a2ae421",
+      "example": false
+    },
+    "1sat-sdk/skills/mintflow/SKILL.md": {
+      "sha256": "8ead2ad67a80a5e3a74ff9e1ec1406308e0229a37210daffa6488cb5991adb72",
+      "example": false
+    },
+    "1sat-sdk/skills/opns/SKILL.md": {
+      "sha256": "8841b9bfb2916bd6e4091eb063c2b5e565d15c4a877c1cb2a5728462ea51eac3",
+      "example": false
+    },
+    "1sat-sdk/skills/ordinals-create/SKILL.md": {
+      "sha256": "6163da9d6e8e0deb633536f54c155101763e1a6ca7d894bb535311f69f6d58e3",
+      "example": false
+    },
+    "1sat-sdk/skills/ordinals-marketplace/SKILL.md": {
+      "sha256": "d4d33ea890ec12930b64f45ec63858e1f4b4452db05d2a69216e75378ea0fea6",
+      "example": false
+    },
+    "1sat-sdk/skills/payments/SKILL.md": {
+      "sha256": "e6a59ce992cbc83ce5d46381732924164a9f45c089143e3ea836caf6d3896e7a",
+      "example": false
+    },
+    "1sat-sdk/skills/permission-module/SKILL.md": {
+      "sha256": "5edac22d100540e21d1885fca68666296d7181fb581d7d898ed8c1ff928fcb0c",
+      "example": false
+    },
+    "1sat-sdk/skills/signing/SKILL.md": {
+      "sha256": "eef953cfe713dae50fe0650662810151132c68ec6e8f0f3ad242eafc814e1608",
+      "example": false
+    },
+    "1sat-sdk/skills/stack-api/references/api-reference.md": {
+      "sha256": "c36973cc76e2375a7be9b096175e8b3f03c2058fec63c8367ac47a03ab30a10a",
+      "example": false
+    },
+    "1sat-sdk/skills/stack-api/SKILL.md": {
+      "sha256": "92d65177f3e99525e68e5edcb49c839e1e7c11d5d74f854914709b21793b70e7",
+      "example": false
+    },
+    "1sat-sdk/skills/sweep/SKILL.md": {
+      "sha256": "5ad1b9953da9d992c2116eece050eff00fb657c95069ee44435bc163e1534692",
+      "example": false
+    },
+    "1sat-sdk/skills/sync-cosign/SKILL.md": {
+      "sha256": "e0c49c7ead236a84a8c62f0b731e3d14c9a6e19c5238b8b6c795b76e38ab7471",
+      "example": false
+    },
+    "1sat-sdk/skills/test-app/SKILL.md": {
+      "sha256": "0ad81264a2db27b761ab931a30176c5819a296132923f996ca82bbdf29035900",
+      "example": false
+    },
+    "1sat-sdk/skills/tokens/SKILL.md": {
+      "sha256": "db7ff94d87041708961b41c66397c15731af3a0e68f99f399763278eb687bade",
+      "example": false
+    },
+    "1sat-sdk/skills/wallet-api/SKILL.md": {
+      "sha256": "15effb2c3d2a36dc930875a1e73c0e84919b0b3437453d4dbab8f356622bf425",
+      "example": false
+    },
+    "1sat-sdk/skills/wallet-setup/SKILL.md": {
+      "sha256": "f092058d74579bdd35fabb492eb66c57ef8efe62069af030ad1a5ccd87b89a62",
+      "example": false
+    },
+    "1sat-stack/docs/architecture/BSV21_PIPELINE.md": {
+      "sha256": "9476aba9a513bd3b492366d2906bb86a0e7c048987e84b23aef736eaf7ae27c2",
+      "example": false
+    },
+    "1sat-stack/docs/architecture/ECOSYSTEM_ALIAS_OVERLAY.md": {
+      "sha256": "336ea714afb99b946ce2e82c41d8d56bdb3ca42264f6773861bdfa208d7001ef",
+      "example": false
+    },
+    "1sat-stack/docs/architecture/INDEXING_ARCHITECTURE.md": {
+      "sha256": "1d63780c2f4ac3726cbe1882ef4f43d8ca46f237a08d3f5ddb1d5b8f09cd2d7a",
+      "example": false
+    },
+    "1sat-stack/docs/architecture/OVERLAY_ARCHITECTURE.md": {
+      "sha256": "280ae61a17e05ad9f4a5051548589378943f171b4760ea9119908ee6cdbad3f1",
+      "example": false
+    },
+    "1sat-stack/docs/architecture/OVERLAY_SYNC_ROUTING.md": {
+      "sha256": "df6f1e3de3a51aa2d3d73ac7008dd3eea9d44d3d671d1a8d4d283ea488243271",
+      "example": false
+    },
+    "1sat-stack/docs/archive/2026-02-25-paymail-opns-bap-design.md": {
+      "sha256": "f45cc2edfcae1c9fd997b8ea86f55a6bf7b7e61e8d302bbb7b3b827568a29deb",
+      "example": false
+    },
+    "1sat-stack/docs/archive/2026-03-02-opns-simplification-impl.md": {
+      "sha256": "c6b886ebe6d3f89c5d89a977dd0fe63064f696a61346b08f9374335a811a7fed",
+      "example": false
+    },
+    "1sat-stack/docs/archive/2026-03-02-opns-simplification-ordfs.md": {
+      "sha256": "5fc00b1d49b4c7542c97d7973d9c0e8ed6534705110630cb42628c25e5b619d2",
+      "example": false
+    },
+    "1sat-stack/docs/archive/2026-03-03-admin-opns-registration.md": {
+      "sha256": "540b6f9395ad7893993d68e9cb186818c13dc6a2f3629df7c82c9d09093a268f",
+      "example": false
+    },
+    "1sat-stack/docs/archive/admin-configurable-settings.md": {
+      "sha256": "e3e4ddb90cd1336550c7f0ea89eb78e87889c2e9ee156778124d1b4e6479a6b6",
+      "example": false
+    },
+    "1sat-stack/docs/archive/bap-api-consolidation.md": {
+      "sha256": "d44b1716d9c65f7c96abc266de64e72e9c551d75d0125f672f57689dc152ba4c",
+      "example": false
+    },
+    "1sat-stack/docs/archive/bap-query-time-resolution.md": {
+      "sha256": "dd2b4ac40357fd210749e9975a386846a33763ad2a77de345ef82804acf73b11",
+      "example": false
+    },
+    "1sat-stack/docs/archive/BSV21_OVERLAY_AUDIT.md": {
+      "sha256": "bde670c558bc66bfb60977404ba0ae4f5361291ddae9689c3d3e6659d5519428",
+      "example": false
+    },
+    "1sat-stack/docs/archive/BSV21_TOKEN_PIPELINE.md": {
+      "sha256": "d001e7280079ce394cbd551cc5d1281b101ee915e93193e84a0aded4e59c4507",
+      "example": false
+    },
+    "1sat-stack/docs/archive/CONFIG_CLEANUP_PLAN.md": {
+      "sha256": "6e88d2afc0c0b8590b5b0d71b6198d3838fa1e4f367ef0f673ae02a02201ad33",
+      "example": false
+    },
+    "1sat-stack/docs/archive/config-infrastructure-design.md": {
+      "sha256": "0470ed5a886c844471faa476c79061ea01aa6764cedd9d9020791b603574f141",
+      "example": false
+    },
+    "1sat-stack/docs/archive/config-store-schema.md": {
+      "sha256": "85c95b1b6c4903fe713fd9ee09b72b5356301e1110069c06e2c33e5afec4a321",
+      "example": false
+    },
+    "1sat-stack/docs/archive/event-driven-overlay-routing.md": {
+      "sha256": "94d16906f7305da2ca6d02e0424c2165875d2ffe1401c8e869e51f0bf7d7ba14",
+      "example": false
+    },
+    "1sat-stack/docs/archive/ordlock-direct-worker.md": {
+      "sha256": "bfee7a976adb1662ff4d9d5f0b5c5e7e9168efb39ce460245f178ffe11410d7d",
+      "example": false
+    },
+    "1sat-stack/docs/archive/origin-indexer.md": {
+      "sha256": "5414bff84b6a24b7fc99993de897f284653e6938b4bedf5ce8dd20fd6649c323",
+      "example": false
+    },
+    "1sat-stack/docs/archive/OUTPUT_STORE_REFACTOR.md": {
+      "sha256": "d7d0df0dbcf4b1e708eac0d7e6a5f888ea668ccc15d6b81d3f672070cb2c81ac",
+      "example": false
+    },
+    "1sat-stack/docs/archive/OVERLAY_REFACTOR_PLAN.md": {
+      "sha256": "fc14439ae471a4993bbc5b4c83d6a7ff1c26e335ec98065beb7f6832f069f73c",
+      "example": false
+    },
+    "1sat-stack/docs/archive/overlay-storage-isolation.md": {
+      "sha256": "21fcd86998a27648d67bc09374dc7617b22e0da2a0e9c39576c729ca129bbbb9",
+      "example": false
+    },
+    "1sat-stack/docs/archive/PERSISTENT_PAYMAIL_AND_SESSIONS.md": {
+      "sha256": "995fd16038ac2e80c8cff8de0f2d737d9fb7e10fb47bb089d8517ea861615e5c",
+      "example": false
+    },
+    "1sat-stack/docs/archive/PLAN.md": {
+      "sha256": "25ae306bbc3949066257e33a7bcbdecefe3d2b22c40fcb742c93e3ad38a46857",
+      "example": false
+    },
+    "1sat-stack/docs/archive/SYNC_PLAN.md": {
+      "sha256": "a289e2bfc2567111b0a5a62a74d656cfa90ecd0f5807a069813ad9950003801d",
+      "example": false
+    },
+    "1sat-stack/docs/archive/sync-client-packages.md": {
+      "sha256": "e4131b8dc5a8f3ff37658b5b27ca41abe0b3bcf2a7522f1b7d75d3b54beb580b",
+      "example": false
+    },
+    "1sat-stack/docs/archive/TXO_LOOKUP_FIXES.md": {
+      "sha256": "e7d05f4c9d32dfba003fd2d053ce3fc137cf79b0212d5a9243f9dc2902ebb1b0",
+      "example": false
+    },
+    "1sat-stack/docs/audits/ERROR_HANDLING_REPORT.md": {
+      "sha256": "c2a4950820c13a614d3592cf3b00007fc5d709b398bc08ef4c4e3e22562b2d3d",
+      "example": false
+    },
+    "1sat-stack/docs/audits/PARSER_EVENTS_AUDIT.md": {
+      "sha256": "591560f2653f14cecc377c437144d8f69aa5a3f6483db65db13ec2eabb5f3710",
+      "example": false
+    },
+    "1sat-stack/docs/auth-design.md": {
+      "sha256": "b9477eb87bcf403a0c0d9c6b36a6390a90aad7768498dda151b3f2a806f5cda9",
+      "example": false
+    },
+    "1sat-stack/docs/research/distributed-compute-vision.md": {
+      "sha256": "b9eec25f5ea57f9bf7aa30f748e35c84efb1520addf07db2670c2d1ca09688e9",
+      "example": false
+    },
+    "1sat-stack/docs/research/MODULE_DEPENDENCY_MAP.md": {
+      "sha256": "20a1b7563ca5b62de85271d03b31fa93b05bcaa7778c7a8927ab3d9a9919d83c",
+      "example": false
+    },
+    "1sat-stack/docs/standards/CONFIG_GUIDE.md": {
+      "sha256": "94db3380ad364e4722c5ae3694c27ebeb60a06fb9af6378ff8093b7411b69f89",
+      "example": false
+    },
+    "1sat-stack/docs/standards/MODULE_DOCS.md": {
+      "sha256": "ce0f677ba78451ac4103b35a738394c9b2ba458bb83dd2037f1205b6e926490d",
+      "example": false
+    },
+    "1sat-stack/docs/standards/PER_MODULE_LOGGING.md": {
+      "sha256": "a5748183ef554be2157fdc83ebf833478168884df2248e61619aab5b9a1543e6",
+      "example": false
+    },
+    "1sat-stack/README.md": {
+      "sha256": "77204d59b4a968a4595dba438b8051e8bee9d7265d73e69cfbd6fe1c496d892c",
+      "example": false
+    },
+    "AIP/README.md": {
+      "sha256": "efe363bc0d8573bb069236655c5b23cb33a75c19398f0a9dc3ae44b67df64f5f",
+      "example": false
+    },
+    "bananablocks-cli/README.md": {
+      "sha256": "1d5fdd233b7d021e1c7b51ce2f510ed628d4a95e2e33c39f337d39dd7296db2e",
+      "example": false
+    },
+    "bananablocks-cli/SECURITY.md": {
+      "sha256": "ea4d20276eec22678ef603c1959a532d97b2422f77098e5a165c47b37b81bac2",
+      "example": false
+    },
+    "bap/PROTOCOL.md": {
+      "sha256": "27afc2f74a543841e39b229ecd3d40f07f350261e73ebc4402e1845d4c56e942",
+      "example": false
+    },
+    "bap/README.md": {
+      "sha256": "ea98145551c1d3ebbe4eb9b0a7737e77a8beea4c4074efe02f82ce198acfe385",
+      "example": false
+    },
+    "better-auth-plugin/README.md": {
+      "sha256": "26fae5254e74459b158ae93d1273155ad95dd43b0e6fc3597db9bd7a462d0634",
+      "example": false
+    },
+    "bigblocks/BIGBLOCKS_BITCOIN_AUTH_PLAN.md": {
+      "sha256": "a2bf093e7f243e8346d77d7277358283806e55cf684d57d32725c2ecf810dac2",
+      "example": false
+    },
+    "bigblocks/DEPLOYMENT.md": {
+      "sha256": "bb588e6ff04db05e978a23a7abe687491512b244004d9633219a9682151df963",
+      "example": false
+    },
+    "bigblocks/docs/V0_INTEGRATION.md": {
+      "sha256": "4706b891800fd994f00775951df608ec3d323c6f4beebf96474ef1f3de2a3af0",
+      "example": false
+    },
+    "bigblocks/LOCAL_TESTING_GUIDE.md": {
+      "sha256": "350e343f476f285b12e3517e089bb67281f7be26ab5c5e692bc4adffd1bb1931",
+      "example": false
+    },
+    "bigblocks/skills/build-bigblock/SKILL.md": {
+      "sha256": "fc727828a6dde4646ab2e328afdcb0556d173ed56c14399f0b07a8cb2dd32751",
+      "example": false
+    },
+    "bitcoin-auth/README.md": {
+      "sha256": "d83038e878da5e38a25ca49b115374be6d480aad73c78554d77fab87974ed065",
+      "example": false
+    },
+    "bitcoin-backup/API.md": {
+      "sha256": "4b0fd5d785b430e1230e25ced952623d77d9b6d63186672a3d977eb85b0152a9",
+      "example": false
+    },
     "bitcoin-backup/examples/type42-demo.ts": {
       "sha256": "fa519b54341eeb3e6d10ea39966d9d0788ea0ffc90706ee8a704f44eee430382",
       "example": true
@@ -168,6 +612,18 @@
     },
     "bitcoin-backup/README.md": {
       "sha256": "9d14d2909cac479c8f21bdd7e3a8b9a8c90363dec0218854c749b510589de81b",
+      "example": false
+    },
+    "block-headers-service/examples/ws-subscribe-to-new-headers/main.go": {
+      "sha256": "e5aff2542b60053b76fcc9677a412e46b3a3ba7661ebfbde31e70aa3d3a416f7",
+      "example": true
+    },
+    "block-headers-service/README.md": {
+      "sha256": "3ae45250c77e50c8a9da9cbce353c29e36976fcbad6d2736c5f0c35776b2ffb8",
+      "example": false
+    },
+    "broadcaster/doc.md": {
+      "sha256": "222a9eabd6ee1a57b5978e0a5ae7ce9c982abc22f2ba52e95dbb8fa3d4815e83",
       "example": false
     },
     "broadcaster/docs/100tps-propagation-results.md": {
@@ -222,12 +678,648 @@
       "sha256": "2f6258524aec160e1d775a08a2247968b5138ef4170bfbc0de934ddb28891aaf",
       "example": false
     },
+    "bsv-desktop/docs/copy-to-phone.md": {
+      "sha256": "945f04a24f3193f0124dcaf2e5f0571bb323b40b73dac46b151b1584964774c4",
+      "example": false
+    },
+    "bsv-desktop/docs/desktop-wallet-ux.md": {
+      "sha256": "de6e5ee5dac0beed207172ce9fb12b88e1addd1d0884702aa8186ee73a46a2d0",
+      "example": false
+    },
+    "bsv-desktop/docs/ECPM.md": {
+      "sha256": "df0f87819032331353738748bfd62609dc6dd9bd73e2712c2ba7df4ad490189d",
+      "example": false
+    },
+    "bsv-desktop/docs/SECURITY_REVIEW.md": {
+      "sha256": "ab7caaa5f8891e4b205d8b9430b346ae3903228ad5c6c6c0854ed049d626ced4",
+      "example": false
+    },
+    "bsv-desktop/docs/wallet-data-files.md": {
+      "sha256": "a5c6d9c528988b4e38da6768aeb985989e76855ecad4f250970ac87926418ebf",
+      "example": false
+    },
+    "bsv-desktop/docs/webrtc-direct-payments-design.md": {
+      "sha256": "6b9cb4e67f02fafd845fd181fd61df4c9ca3a75ec4f959052a7732be7d39c323",
+      "example": false
+    },
+    "bsv-desktop/docs/webrtc-direct-payments-testing.md": {
+      "sha256": "42e9f8bd20d2bded42fb4b2bed7edb4a4315989e7b1459bdc1dc1919d8216614",
+      "example": false
+    },
+    "bsv-desktop/MULTI-PROTOCOL-TOKENS.md": {
+      "sha256": "6c850ca2f0651a0e183c5b5ad96e4e0a9761af3a172f721a4e54d9ce61fa44fe",
+      "example": false
+    },
+    "bsv-desktop/PORTED.md": {
+      "sha256": "06495125a44ce9479ccc43b864383c01dfba5b441586506489bedc5d304cf289",
+      "example": false
+    },
+    "bsv-desktop/PORTING_SUMMARY.md": {
+      "sha256": "a32e2d542fe3fec40b4313501595852cfdcc51dcafd4bf5398ae424a588f24ec",
+      "example": false
+    },
+    "bsv-desktop/QUICKSTART.md": {
+      "sha256": "b2e67300ac61ffbb0d62fa4d184d082af97156ab6f65f59d480a256082be9f9d",
+      "example": false
+    },
+    "bsv-desktop/README.md": {
+      "sha256": "a43d79d388c0b5630fd5159a461d511a4e1d0fdb50793f809a3cc3bb3fe42042",
+      "example": false
+    },
+    "bsv21-overlay/docs/SUBMIT.md": {
+      "sha256": "c571d42b83d5904c09741c2b27d85e2e4ac1401f915b06a7c281214574461ca7",
+      "example": false
+    },
+    "bsv21-overlay/PRD.md": {
+      "sha256": "4183779f845e067e269ae75436b60a48b991a4ad5cecdfc10262f052b54c0d23",
+      "example": false
+    },
+    "bsv21-overlay/README.md": {
+      "sha256": "4b098b7a4402eafaf68282b0157931fe1fbfca3704030e1788851ca679458b8d",
+      "example": false
+    },
+    "docs/build-with-ai/index.mdx": {
+      "sha256": "89dd51cfe174e0694409d964cd4c8879b6418d6e78548ee283a3c3fea8a31ab8",
+      "example": false
+    },
+    "docs/build-with-ai/llm-resources.mdx": {
+      "sha256": "89673eb29c2e2303463a8057bd8ba4ca48c46c429cf88583a476549c11c6c161",
+      "example": false
+    },
+    "docs/build-with-ai/mcp.mdx": {
+      "sha256": "f1fdaf31e4dca32e00d72a0c8718b75caa4b946ef34201690ca7c7bb8d7e0cfd",
+      "example": false
+    },
+    "docs/build-with-ai/prompts.mdx": {
+      "sha256": "699c03f60a103eebdaf55f538b7e7d3a42763f360c6e1acea962207fc4a48518",
+      "example": false
+    },
+    "docs/build-with-ai/skill.mdx": {
+      "sha256": "2368398849101de27fa54de4581a65749681d39f93e7f8d7af90d36c1e5596b6",
+      "example": false
+    },
+    "docs/build-with-ai/tipping-sample.mdx": {
+      "sha256": "edd79cc8a7eabbf2cea991ae8e63f7c87d97769e48ef384984f1d22cfd20f51e",
+      "example": false
+    },
+    "docs/changelog/index.mdx": {
+      "sha256": "7d7e60e3def0d81f7f7ebefdc6ca03409d2a993395d898c8f2b23b3dd70ff4b2",
+      "example": false
+    },
+    "docs/changelog/messaging.mdx": {
+      "sha256": "5e0f99fdc79ba8af07e7ffb0d2b60d769db812f8b1d7210bb83bae15524b1178",
+      "example": false
+    },
+    "docs/changelog/other-packages.mdx": {
+      "sha256": "247fa6a659b669624fdf26caedbfa7a5b839bb30c2957de2bf1ff64ee2983b2e",
+      "example": false
+    },
+    "docs/changelog/overlays.mdx": {
+      "sha256": "6a9bce559d7600a4e7a25d10ebec824a44c95189df31506b24a411aff686d05d",
+      "example": false
+    },
+    "docs/changelog/payments-middleware.mdx": {
+      "sha256": "c635ff86104981f3a5285db0d7a42e473a092ed6eb1911e28dc994150c489418",
+      "example": false
+    },
+    "docs/changelog/sdk.mdx": {
+      "sha256": "30f5c78436bb2a0275bb5453c7da2e368994f7fe0a0ee8c2e5771bcd009787fd",
+      "example": false
+    },
+    "docs/changelog/simple.mdx": {
+      "sha256": "8b1a5e1aa59b2a6f3783986ceea9296ac10a471eb47aee963d7c581d8cf40019",
+      "example": false
+    },
+    "docs/changelog/wallet-infrastructure.mdx": {
+      "sha256": "e3c603591621cbc7ba4384fddd152ccc6f1b3f19711b039eae4102c313a0a20f",
+      "example": false
+    },
+    "docs/changelog/wallet-toolbox.mdx": {
+      "sha256": "34a6df8f107fd7b2bc62cda351a8ac378c1c25a06fd8b3943b1a71ed0840c4b6",
+      "example": false
+    },
+    "docs/changelog/whats-new.mdx": {
+      "sha256": "c217a786b060d19f9be2283f6f3f434ec80838d208e99921d43be34d0eaa2d1b",
+      "example": false
+    },
+    "docs/concepts/architecture.mdx": {
+      "sha256": "1b1f3649101f03d362fd0afba3a6002fe5ff6075d470e708e002d42a7545cc02",
+      "example": false
+    },
+    "docs/concepts/how-your-payment-worked.mdx": {
+      "sha256": "ae1ca4e720f1fc46eb6afc2c5d2efcf070af8dfdc16ba6b59f66199b7a8fb39c",
+      "example": false
+    },
+    "docs/concepts/keys-identity.mdx": {
+      "sha256": "18a518cd1a60e3dd9b757d7dd30e5f54863cb34bbb655a86f57d23cba02bd691",
+      "example": false
+    },
+    "docs/concepts/networks.mdx": {
+      "sha256": "97a54be03e4f3a81133cef34d6c31c9a34d531fcfad9505c51675859fbd47d68",
+      "example": false
+    },
+    "docs/concepts/overlays.mdx": {
+      "sha256": "bd0424a2f4e610671c04b7a77fd37c3356a166aa5e1b59e288360c3ea148e678",
+      "example": false
+    },
+    "docs/concepts/script.mdx": {
+      "sha256": "095571c3308f30dcfdb59500ab1618f620157196d2e7d68ff50c5ead47f3b6a9",
+      "example": false
+    },
+    "docs/concepts/spv.mdx": {
+      "sha256": "c186d487b749b285db3b0c74e80f647000a073d1fab8717ad095bdfaedbd6f2f",
+      "example": false
+    },
+    "docs/concepts/transactions.mdx": {
+      "sha256": "88e4b44a416f542deea400f5ad30af8da1761206c6965f5407b84409c4848486",
+      "example": false
+    },
+    "docs/concepts/wallet-model.mdx": {
+      "sha256": "952e017bfde63486129a64ead222c25e2da9aa94debb7b615467439b5f943618",
+      "example": false
+    },
+    "docs/did/index.mdx": {
+      "sha256": "e55ee29db61f7623fe4d43dfdcb79fb3cacdb7bad1a1d220ba73f82f54fc94a9",
+      "example": false
+    },
+    "docs/did/overview.mdx": {
+      "sha256": "8abae3d7cc831ab131dc9bb6d208ca0621583cf0f71cc6f2bdcceb8a49e0e68f",
+      "example": false
+    },
+    "docs/did/security.mdx": {
+      "sha256": "e9ae0c3be9080c00b30141322edc731c55990bd176e00b68a367f40ca9133165",
+      "example": false
+    },
+    "docs/did/vectors/index.mdx": {
+      "sha256": "e26326bae8461262d04541ca3955ab4e08f27661d5165a05121ed7724e83f367",
+      "example": false
+    },
+    "docs/fonts/README.md": {
+      "sha256": "b743f5cc2f81007724373926cf2c437437dcb5ec0a272e4639996c7b017250a1",
+      "example": false
+    },
+    "docs/get-started/project-starter.mdx": {
+      "sha256": "d7823338af37dbbac3ff5116fafa9764a63a4420dfb41a69f0444e9a50df83e9",
+      "example": false
+    },
+    "docs/get-started/quick-start-browser.mdx": {
+      "sha256": "4bbe42a7874264ae7f8ac606dd36c56d2ea56a26632b4e3ff62bec64d8fe0f6f",
+      "example": false
+    },
+    "docs/get-started/quick-start-server.mdx": {
+      "sha256": "ef37c3bcabc3ced875c94d3c8caa6013893369f3810baee678ca104eadb574e8",
+      "example": false
+    },
+    "docs/get-started/try-it.mdx": {
+      "sha256": "fa9a06e70da04f0fb92904b70b4edfd02457611d6989f5695cabc57f0c16c75a",
+      "example": false
+    },
+    "docs/get-started/verify.mdx": {
+      "sha256": "dbc29c61021836e0ae17defa4a5c9b8bb7c04bebb65499ef075b669451f133d1",
+      "example": false
+    },
+    "docs/index.mdx": {
+      "sha256": "24220442268b51610bae6dedee85253b72a64842a4b431b68ac0677d63b36cd9",
+      "example": false
+    },
+    "docs/learn/academy/bitcoin-whitepaper-series/bitcoin-whitepaper-abstract.mdx": {
+      "sha256": "38f7f27b88f6ae74d42d47d2a99d5a7580ea8965dd8c709a7e4b09f38d9b4df3",
+      "example": false
+    },
+    "docs/learn/academy/bitcoin-whitepaper-series/bitcoin-whitepaper-abstract/assessment-1.mdx": {
+      "sha256": "007f57b0e2f5c95bb6495b03f141b2cd18824f554c9103ba1c143362a09b0a0c",
+      "example": false
+    },
+    "docs/learn/academy/bsv-theory/abstract.mdx": {
+      "sha256": "b5890bd349cf3cdf8cc0fd42023bcd6d0d9ed8b092af6dceb7dc97268902a8b8",
+      "example": false
+    },
+    "docs/learn/academy/bsv-theory/abstract/cooperation-in-the-network.mdx": {
+      "sha256": "8dcdf3c7ab85537c5cd4d2c09f3c53479811a25fea6d2e056ed028df3bfa91c1",
+      "example": false
+    },
+    "docs/learn/academy/index.mdx": {
+      "sha256": "2504e725b15e5cc4fa2718a13cac76109432c48089613210a1a4cc38c86918c4",
+      "example": false
+    },
+    "docs/learn/academy/introduction-to-blockchain-technology/blockchain-applications-around-the-world.mdx": {
+      "sha256": "915a1f2aa6f70187317513543263d9a654c90013f7d54b7090522dec60ce7c34",
+      "example": false
+    },
+    "docs/learn/academy/introduction-to-blockchain-technology/blockchain-applications-around-the-world/assessment-1.mdx": {
+      "sha256": "007f57b0e2f5c95bb6495b03f141b2cd18824f554c9103ba1c143362a09b0a0c",
+      "example": false
+    },
+    "docs/learn/glossary.mdx": {
+      "sha256": "a4c4aefa584cd0f984cb2f8f0b624ba8b7c18ae3d9c1d6579e033d7763c790aa",
+      "example": false
+    },
+    "docs/learn/index.mdx": {
+      "sha256": "8a9f635cfcf256ed2d16271be1d7d41704e71ae63367ba6fcbf21f645d679d44",
+      "example": false
+    },
+    "docs/learn/what-is-bsv.mdx": {
+      "sha256": "8a2dfdcd8152e4bbd6c61893f09612af230a0c1b11c2d2ca28d58ef7d8d73b56",
+      "example": false
+    },
+    "docs/learn/wiki/bitcoin-transactions.mdx": {
+      "sha256": "766e69b5756d79014aa75fb8281bfe49fabb902587315e82a8b5fb760b2c0e95",
+      "example": false
+    },
+    "docs/learn/wiki/blockchain.mdx": {
+      "sha256": "01845d7a0f4c186923741b2ad8363439dcea2029f631668d3c5cdfa68a340623",
+      "example": false
+    },
+    "docs/learn/wiki/cryptography.mdx": {
+      "sha256": "2850d2ce3b86159fb659ac2ab1545a460ce698807726c22df4666a8f061d8790",
+      "example": false
+    },
+    "docs/learn/wiki/index.mdx": {
+      "sha256": "184f48259afa649d3e1d64e590bea07c6325596f65202c4d561bc10d48f95ee7",
+      "example": false
+    },
+    "docs/nodes/sv-node/configuration.mdx": {
+      "sha256": "6c328ea26fec6aa2f981029f17cfcc0857d521dd6d10875a7d8b956a60c8d372",
+      "example": false
+    },
+    "docs/nodes/sv-node/index.mdx": {
+      "sha256": "301a79645f4d45775eeb44eeafff1e3b1ab679dda693f2e4b50bd95997feb249",
+      "example": false
+    },
+    "docs/nodes/sv-node/installation.mdx": {
+      "sha256": "ef7f48a73d5e8937ae0560abd203a267ef7a6474b19cc232f7a9e429edd19737",
+      "example": false
+    },
+    "docs/nodes/sv-node/rpc-methods.mdx": {
+      "sha256": "987174188d007e69bddd5199605b32de9c5a505ee3402102565b2010e82e99d3",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-configure-the-node.mdx": {
+      "sha256": "a442ee1f637c2999dcaad0e8ad6e1b8984bbc9baf7a23d2e4111bf7d8af7b87e",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-installation.mdx": {
+      "sha256": "ffb68caf67e24d7f08e2951b53bc4d4c354d71c9f19ed7f434dc1702b3d95ff9",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-reset-teranode.mdx": {
+      "sha256": "5298fd4a5300d5a18bceeb63273425ba0b6e091a118a6b539dbe7ee4ee5c4566",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-stop-start-docker-teranode.mdx": {
+      "sha256": "c298ffbecb24e0457bdb31feb99639e654e5ca3efb41a75357a810199a4b3e62",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-sync-the-node.mdx": {
+      "sha256": "b4ffe5120432e36d8097ab35a971e21d671ff57272e00c369f34d8bdb4f5fc0a",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-how-to-troubleshooting.mdx": {
+      "sha256": "56e9393ad0c33a023bfce5c700f4b51af2f58af01ab4853a6237db71b84df119",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-security-best-practices.mdx": {
+      "sha256": "90e78aa9f34539bfe7d757768955a1981f3d75c0093c3cf8ffe752e044e93b45",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/docker/miners-updating-teranode.mdx": {
+      "sha256": "fe40318d89c07488b306dc7a65515e58635bf4c25c1f6b635868edd4eb193b8c",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-configure-the-node.mdx": {
+      "sha256": "67e627c4569582675bc3cdbcee6213b1873127bf6009b955413c43f525d90642",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-expose-p2p.mdx": {
+      "sha256": "23a6352c7767066d3bd6e3e7fcfcdc9e603df1d7c4727ced9ae444e6837b33c2",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-installation.mdx": {
+      "sha256": "e30bde03ffad6328d9a8b72474d81d6139dc039d60584220037e72be3542a3f7",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-reset-teranode.mdx": {
+      "sha256": "188cac8b94a8b5f9286b9cf7f9cb41c765616d6d87b76a565ba7d0693e9fd91c",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-stop-start-kubernetes-teranode.mdx": {
+      "sha256": "2860091029c8daa555c1e91a90bc6b268110508b1b387099381136286e0fda02",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-sync-the-node.mdx": {
+      "sha256": "a26ab187d333cce3f6fb58b98699e2b406aec9d7747f69d8eb27cf0627147e5d",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-how-to-troubleshooting.mdx": {
+      "sha256": "5f7b77659644c1ef1c8804f79b1f48298f03a0bf4e156922902acc94cce5d292",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-security-best-practices.mdx": {
+      "sha256": "34cc917da5bf76c7e8e55f092813a3f2b27ceaa0f576db0f66e99f68192af564",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/kubernetes/miners-updating-teranode.mdx": {
+      "sha256": "10a207b263a183bf6c65d1a1763ad6dd7d116aa4cfa5ffe53028880f99396d50",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-aerospike-tuning.mdx": {
+      "sha256": "4400560d97ea9852f555f874db2905abc3e4d37dc519839a7d2240deb307f1e7",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-backup.mdx": {
+      "sha256": "1c0e5303599289a3321261e070c62306f19d0237238ffd5b880f6eec8180dde5",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-cpu-miner.mdx": {
+      "sha256": "9e67caab72685c7c5865fbcca03271c15786dfe55c3ffabc8425a33ceea3f3d2",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-interact-with-asset-server.mdx": {
+      "sha256": "87e267b8e78337701257dcc0742e4e592079ecdededf37290ef48248141c9e84",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-interact-with-fsm.mdx": {
+      "sha256": "427546859d1e413eeb7244a41d654e8bb79c982f40e8d7d148344c065c0d457b",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-interact-with-rpc-server.mdx": {
+      "sha256": "d14c7245f4e43d2e7461acd569dff2fadf4f700bdd3d501271c209ee4c652dad",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-monitoring.mdx": {
+      "sha256": "051e9568d318f283670d8c0046a84255e051657073906d348b9fa388389502c3",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-teranode-cli.mdx": {
+      "sha256": "ddc5bd58a69aa5b09a3fdaf41548fd1a724a732c87a2c4ca9be535af14ea4781",
+      "example": false
+    },
+    "docs/nodes/teranode/howto/miners/miners-how-to-use-listen-mode.mdx": {
+      "sha256": "c8527b4214155b9307cfcf1f5d97eb0a7548efdcec4ecf2efea94d0b0e60418c",
+      "example": false
+    },
+    "docs/README.md": {
+      "sha256": "1c5284567075b1ccb56ea6ef749e838c135298e08df91d97ad432404565f6a0f",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/AGENT_RUNBOOK.md": {
+      "sha256": "b29a3347eaf55e2fbe5974ccba2ea1aaebc670de351e2439006a8924d2435dac",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/DSTAS_CONFORMANCE_MATRIX.md": {
+      "sha256": "519b56ee5815f424d2eacb56a837b26d59f8210e021784a6416865c6865bd3ae",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/DSTAS_LOCKING_TEMPLATE_NOTES.md": {
+      "sha256": "340d591b55bed5257ad30b8acc36b48307e43a2a5afda32998c67fd600bd1781",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/DSTAS_SCRIPT_INVARIANTS.md": {
+      "sha256": "568da4d0fdbd83cade32680143b724aca5a01df74da0dc83290d8c729973a505",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/DSTAS_SDK_SPEC.md": {
+      "sha256": "a21ab936f5ef97f5958421f0a44b54cf72981a4b48f1569f136e3c4bf80e09aa",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/repository-zones/ownership-matrix.md": {
+      "sha256": "6ae6145e1d2a5c4ed7af46a852567944ff4cff36e737149a1bb043263ef8c686",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/repository-zones/zone-catalog.md": {
+      "sha256": "51887d0e107437b26c9f770ac2a1dccddc1dd36d20d0531768ecf6e836ee1776",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/launch-prompt.md": {
+      "sha256": "050d008d11ac692364b8406ef14cf52ba51896dc1ba5d61d282f3dc6ab50e9ac",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/master.md": {
+      "sha256": "4a787ff19437b8da37441dd1b5b4ff7cf460b284f7c3a8a848809b27131f2757",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/slices.md": {
+      "sha256": "ecd122d7defd73d0c4e59b5847292b2e5f7ebeefc769871f695ffe1268f6008d",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/wave-01-existing-surface.md": {
+      "sha256": "264d613ef53df7bc131c52fc92567d91bde8ced4a14c04ca807047053997a819",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/wave-02-low-level-edge-coverage.md": {
+      "sha256": "b1b9a84b704cf31ab7e665be89a3bd066aeae217ecbdeb02e2ff46aa6f92f73b",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/wave-03-dstas-swap-and-decomposer.md": {
+      "sha256": "c56cc0fe3a61794ca819b38777d6d1e4a434cf955e45374d5d3f7239401c0c76",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/wave-04-legacy-stas-bundle.md": {
+      "sha256": "74cdc2b178e8619b9820ae5956ea4ccd91ff9b7cb1d8228364d047e6ada7109c",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/docs/test-waves/wave-05-remaining-hotspots.md": {
+      "sha256": "1aab370e3ac220e46c0d8b5e9a39ba31e92aaf9b120abf7969853059ddbd5fb2",
+      "example": false
+    },
+    "dxs-bsv-token-sdk/README.md": {
+      "sha256": "3de2a0af4f8331f473ba0d133e7b250a0b81f60cf21103065c6c23e96d33bf0a",
+      "example": false
+    },
+    "go-chaintracks/README.md": {
+      "sha256": "a92d67382a31b0f2f0e00617ad3ff09955fa6d7f6b4de140b0f2464abda31643",
+      "example": false
+    },
+    "go-junglebus/examples/address_details/main.go": {
+      "sha256": "79c3349d758f5a5e99e2c7d61f78d0559449cb5a6464717f9808e6146613e9f4",
+      "example": true
+    },
+    "go-junglebus/examples/address/main.go": {
+      "sha256": "66b5873f41701edfb002f93fd335d8aa2df4db8f37ec3cbe748af0553d4e1643",
+      "example": true
+    },
+    "go-junglebus/examples/blockheader/main.go": {
+      "sha256": "2fb4c01763409ec5e40fdbf7001d10cacfb033646eac8ac218a8df57ec549e8b",
+      "example": true
+    },
+    "go-junglebus/examples/blockheaders/main.go": {
+      "sha256": "b8d71de4f566404e5209e9df40bafa823878c93ca40940c132e3e36c19990ece",
+      "example": true
+    },
+    "go-junglebus/examples/subscribe/main.go": {
+      "sha256": "78915115db0ac84f36e11b676d74a1663d9e5f957faececf1a37ce5383d26c3f",
+      "example": true
+    },
+    "go-junglebus/examples/transaction/main.go": {
+      "sha256": "53e5b7d0eda5b0416fa1702f7252cd6ca0f026d36ac60998cc8372bb4823863a",
+      "example": true
+    },
+    "go-junglebus/README.md": {
+      "sha256": "7b8299e861a067f48871303af66c6189a2391cc47e7b27f5d02b0ccb439c5b4b",
+      "example": false
+    },
+    "go-overlay-services/docs/persistence-v1.md": {
+      "sha256": "552a2efa7be1fe161dde4c8028188261a13e991acfa0614daf840ab3720387cc",
+      "example": false
+    },
+    "go-overlay-services/docs/THREAD_SAFE_MANAGERS.md": {
+      "sha256": "370965d4a3f1e5a673067b48ab7ccfc42eebf9c001a3f50addec12fe09f80f4b",
+      "example": false
+    },
+    "go-overlay-services/examples/config/main.go": {
+      "sha256": "4cf56a6c6bfa568244ab8a813524c86ec74cb5d903819e34077f3a47189ada48",
+      "example": true
+    },
+    "go-overlay-services/examples/custom/main.go": {
+      "sha256": "0b05c6c6def14abaa71a8350dffbe6b5008ba5e152872a359fa11834bb1117d5",
+      "example": true
+    },
+    "go-overlay-services/examples/srv/main.go": {
+      "sha256": "e0834dc1574061559152500ddf60374626a3acd006916f0d623926beb92d1896",
+      "example": true
+    },
+    "go-overlay-services/README.md": {
+      "sha256": "02fe5cd86787111ae5883b477a8e15c86b6f8f6703c0faac1fd871c3983fc2aa",
+      "example": false
+    },
     "go-p2p/examples/example.go": {
       "sha256": "caa2f538dc29f55682b0da374bee9dc34d49b7f9739334014d85b0bf271159a4",
       "example": true
     },
     "go-p2p/README.md": {
       "sha256": "0b4dad121c46e7909885593b0b26e61281272ee1d7ed38269fda7cfc225fa663",
+      "example": false
+    },
+    "go-paymail/examples/client/check_ssl/check_ssl.go": {
+      "sha256": "87c351ee4e86d96360080042ed6c19722d5c7e5324925cd6910be1ad663df83b",
+      "example": true
+    },
+    "go-paymail/examples/client/convert_handle/convert_handle.go": {
+      "sha256": "6c7a3c74d8ce7114c76e5c4458726282c416b11e7c722949fbe1ae087b2d40f2",
+      "example": true
+    },
+    "go-paymail/examples/client/generate_brfc/generate_brfc.go": {
+      "sha256": "83569bddd77ebec6b6f61d72c15cba09e6f31cd8fd9b03d62438b0ceef38873e",
+      "example": true
+    },
+    "go-paymail/examples/client/get_capabilities_value/get_capabilities_value.go": {
+      "sha256": "e084da56a4589de25785bebd86bc58335949c5e08aa93b2f8e6ca3fe0da1b479",
+      "example": true
+    },
+    "go-paymail/examples/client/get_capabilities/get_capabilities.go": {
+      "sha256": "68683e73dfce697b5d307dd56f0f48e137ce67ca102f0d24defe770f5f00a69e",
+      "example": true
+    },
+    "go-paymail/examples/client/get_invite_url_from_pike_template/main.go": {
+      "sha256": "889268e8c546227d5580f2dc62aa3a07ba81a430df524e3445fef8d2f90ba48e",
+      "example": true
+    },
+    "go-paymail/examples/client/get_outputs_template_for_pike/main.go": {
+      "sha256": "f4c66e592ad362646f6734844335638e74e6e01659ad9008e551afcb63b55c66",
+      "example": true
+    },
+    "go-paymail/examples/client/get_pki/get_pki.go": {
+      "sha256": "c8c4368962e4f5eda19f0199892730dee24ed45392cdb238dd96208fd52ec1c1",
+      "example": true
+    },
+    "go-paymail/examples/client/get_public_profile/get_public_profile.go": {
+      "sha256": "9b638e8f41d6569d8a41692defb77027b9364bf15e8da5eb6f4ccdd4909b83dd",
+      "example": true
+    },
+    "go-paymail/examples/client/get_srv_record/get_srv_record.go": {
+      "sha256": "5c4de0a17a8b78212019c6e74f27507135d5c2a2b68246f3631e0c79d87dbca5",
+      "example": true
+    },
+    "go-paymail/examples/client/has_capabilities/has_capabilities.go": {
+      "sha256": "3c99bb76be73de8e59d77892812d457159bbb2ded7e9e4024f5a9bef54fc646b",
+      "example": true
+    },
+    "go-paymail/examples/client/load_additional_brfc/load_additional_brfc.go": {
+      "sha256": "df60ed1c157a3ddc18ddabb9c95434be90f64ddb8461c0c10a8f380fa03b80a5",
+      "example": true
+    },
+    "go-paymail/examples/client/p2p_payment_destination/p2p_payment_destination.go": {
+      "sha256": "d43359f28d0eabdc5faff5983c44343f4961aa0a308c92d8067870908a019fc9",
+      "example": true
+    },
+    "go-paymail/examples/client/p2p_send_transaction/p2p_send_transaction.go": {
+      "sha256": "c2211263c4e72fbdd0c0b374a595fa63a7bde397bce3f962728c9b9d6fb67469",
+      "example": true
+    },
+    "go-paymail/examples/client/resolve_address/resolve_address.go": {
+      "sha256": "a7758a1b414f39fe1c7f5893ebe475b3221721a1aade00061bb1dcb9f26fe5c0",
+      "example": true
+    },
+    "go-paymail/examples/client/sanitize_paymail/sanitize_paymail.go": {
+      "sha256": "2ecfc33bc5537a6703a2131186781ac4ce833a5771ff8bad6645871f8653c25f",
+      "example": true
+    },
+    "go-paymail/examples/client/validate_brfc/validate_brfc.go": {
+      "sha256": "26942352297c85bc5a186cc1065ca2e73a528ed161d9eef26fd56927ab87361a",
+      "example": true
+    },
+    "go-paymail/examples/client/validate_domain/validate_domain.go": {
+      "sha256": "37a6d38db6d06ca4000d388f268c72530823e0cdbe9fc5dcca2763d8f4f9d542",
+      "example": true
+    },
+    "go-paymail/examples/client/validate_paymail/validate_paymail.go": {
+      "sha256": "c28ddefa7f13b4fb3339f983a67ea000284058f4c80cbe4f4da57920205a177f",
+      "example": true
+    },
+    "go-paymail/examples/client/validate_srv_record/validate_srv_record.go": {
+      "sha256": "9521d6cc3271964cb6f54c8efcc1abf7881d024e92266826bdce94fb5558f0b2",
+      "example": true
+    },
+    "go-paymail/examples/client/verify_pubkey/verify_pubkey.go": {
+      "sha256": "275577969ed42a7df2ae4ca711e71655ecc445caf0d6ab1d7df623dd140d7eb5",
+      "example": true
+    },
+    "go-paymail/examples/server/run_server/demo_interface.go": {
+      "sha256": "78d9c214e0a1932478b79118e08bf63527a3919075513eb55157849dea313475",
+      "example": true
+    },
+    "go-paymail/examples/server/run_server/demo_service.go": {
+      "sha256": "bd3222fbad0f177c72a446dfe1b707e6cb747e43d48dc590ef812726072bb105",
+      "example": true
+    },
+    "go-paymail/examples/server/run_server/run_server.go": {
+      "sha256": "a28309e172c872be7071aefefe1c153cd3f88125358bc4b0e639a150a2d7066e",
+      "example": true
+    },
+    "go-paymail/README.md": {
+      "sha256": "59d819dfb44fc60880c1426044a1b478752382bbe7ae2b9e65fa88cfe7bdac83",
+      "example": false
+    },
+    "go-templates/docs/README.md": {
+      "sha256": "53fde4499d8bf016ef0a2b9b7f7c03bbf0b1048aff77c5807400d411ca81269e",
+      "example": false
+    },
+    "go-templates/docs/templates/bsocial.md": {
+      "sha256": "92b86db5b00ecece2206a312bbfc660a1a85607c6f9bbb21cde6439fda55f228",
+      "example": false
+    },
+    "go-templates/docs/templates/SIGMA.md": {
+      "sha256": "30ee03380822c71932fc83df8022cc21436b15c69807e899dbc7581103c21106",
+      "example": false
+    },
+    "go-templates/README.md": {
+      "sha256": "2c7e086b90ac4b89d94196ebe6bd856346487405a1024760b9f42737546b07b7",
+      "example": false
+    },
+    "go-templates/ROADMAP.md": {
+      "sha256": "85aa82b6e3d63bf5da027943fdb09ed03c161821fc5333f0a3f864d5ef31f647",
+      "example": false
+    },
+    "handcash-sdk/CHANGES.md": {
+      "sha256": "771ef748518c87a43f498f234c9ac07f837e16d2c0b2ff3a0e8e276d7efec7a0",
+      "example": false
+    },
+    "handcash-sdk/readme.md": {
+      "sha256": "c458c2639fff131f2911eb9269f52716f3134986bf0ef02bf5c4feff759e4eb8",
+      "example": false
+    },
+    "MAP/README.md": {
+      "sha256": "f337c6f481200aa51f9bf4411a2d7be4b6a2825a092f2fb87d1f0bc0f7aeed8d",
       "example": false
     },
     "merkle-service/docs/api.md": {
@@ -270,12 +1362,448 @@
       "sha256": "b0cf07b645a8681e324c5e8bf6a2fb029c5c99002f13b9678bf6c259393b3920",
       "example": false
     },
+    "merkle-service/requirements.md": {
+      "sha256": "c00b278d5fdcd63836ffb0a40eae6d5703f6ca130647da6f9b482abfb9ac26ae",
+      "example": false
+    },
+    "message-box-server/DEPLOYING.md": {
+      "sha256": "2b9e00c8b632e86ba8c92fdf18c7c2ad2fd16c45d874b32f87fc1d420ede8eac",
+      "example": false
+    },
     "message-box-server/README.md": {
       "sha256": "fa871ec127f4f2a9bffb20be8bca343e3a242805b3fe76547cdb28034cd2130e",
       "example": false
     },
+    "py-middleware/docs/API.md": {
+      "sha256": "75f7de91f18ce732d9e8bad5199d8b7ae664fba60708b5e5162619013b82e54b",
+      "example": false
+    },
+    "py-middleware/docs/README.md": {
+      "sha256": "a46977842f428f70e10ba77a0b95b6e33988c623121df1762b25010368eaac15",
+      "example": false
+    },
+    "py-middleware/docs/TYPESCRIPT_PYTHON_API_COMPARISON.md": {
+      "sha256": "4edf45fdb9d6382c312c7c2ff3071bf802bacf2db89a4c805ae22bce7fa518eb",
+      "example": false
+    },
+    "py-middleware/examples/django_example/adapter/__init__.py": {
+      "sha256": "4942064a2c4a57efbdf8914d42841a9426c8d26fad2b3e4469dbac2df989edac",
+      "example": true
+    },
+    "py-middleware/examples/django_example/adapter/auth_middleware.py": {
+      "sha256": "aa27146d4186f86d31db04c39ae6abe20def6a95c726bffb8e35aa1d626a147d",
+      "example": true
+    },
+    "py-middleware/examples/django_example/adapter/payment_middleware_complete.py": {
+      "sha256": "7bfff150c9f6ca87c7bfb5c813b642fd766b30a7993eb26c1f55b882e50eec62",
+      "example": true
+    },
+    "py-middleware/examples/django_example/adapter/session_manager.py": {
+      "sha256": "6d8b79369d41ff83ab5edecd6e7fc3da5f1171e66e37ca364507c629abf0c1a8",
+      "example": true
+    },
+    "py-middleware/examples/django_example/adapter/settings.py": {
+      "sha256": "c871f872b424a934413820b95b4b565f3451b841d4e578946985306151f3f556",
+      "example": true
+    },
+    "py-middleware/examples/django_example/adapter/utils.py": {
+      "sha256": "642a8f2c5f658e28339b6efaa20184ea9c626f2ca7019f6255bb404f6f04b360",
+      "example": true
+    },
+    "py-middleware/examples/django_example/manage.py": {
+      "sha256": "d2d1e8ac1862551996dae185095e2bcd925e86ec56f4609044014d57435ac65c",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myapp/__init__.py": {
+      "sha256": "6346271515d909905bd123dc1f1df46dedb9736b30ee11d1434a0c2b36c029b3",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myapp/apps.py": {
+      "sha256": "ded9d66fb26734e3aa4a1ccf6de355a06181ed60d8d1ee4ca7ac12eab079a894",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myapp/urls.py": {
+      "sha256": "54f92366f9e729967c6662a6357d73c176a5ff6892c03302fed12dcb31fbaff2",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myapp/views.py": {
+      "sha256": "2eda54312725dfca2b3871affd51a780b5a68abbe00f7e33eb0d1a82b66825b2",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myproject/__init__.py": {
+      "sha256": "2449055feb71f1d39b7eb204b715314cfb97f29d6e55ed5147e08056d5b3ee25",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myproject/settings.py": {
+      "sha256": "bca21d80b8a1d143818dbc461e9766b5d993100ae157acb7fe748a92711bf41e",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myproject/urls.py": {
+      "sha256": "3d0b262cdcc31aeccbe31d381dfdf6ec4b5eede598251f5b8d8af206e099a16e",
+      "example": true
+    },
+    "py-middleware/examples/django_example/myproject/wsgi.py": {
+      "sha256": "58fc08394b0b3523d029f970c369a1fa115d00ad49bfc9fb9047ff2c689b3743",
+      "example": true
+    },
+    "py-middleware/examples/django_example/README.md": {
+      "sha256": "da3f8430b8dcd4a5be9ecf197821f3a2e954fa9ef83a4f6167f7f26321b76993",
+      "example": true
+    },
+    "py-middleware/README.md": {
+      "sha256": "4a6759b17fa130a88763db468699bbf927eb0520cda72acaa39341fbaa04efcb",
+      "example": false
+    },
+    "py-sdk/docs/arcade_broadcasting.md": {
+      "sha256": "8bf1d4f35bdb1b42afffeca05b8ba2eaaf2e50382f62bbb1607164163bd7ecdc",
+      "example": false
+    },
+    "py-sdk/docs/beginner_tutorial.md": {
+      "sha256": "2e1f3021b576ba04460944ac1cc3ae5c0991225ae1898dc02afe28d6d68d347f",
+      "example": false
+    },
+    "py-sdk/docs/broadcasting_and_tx_status.md": {
+      "sha256": "0327d3b4b682908ea4cf703ef65936408464ce06eb8082d88501ee5f02cee83e",
+      "example": false
+    },
+    "py-sdk/docs/bsv_broadcaster.md": {
+      "sha256": "4dea7dad7acfb47c6160ac47219c89669d30325f8b486068bbfe051d36b01058",
+      "example": false
+    },
+    "py-sdk/docs/c-extension-plan.md": {
+      "sha256": "2e273f20d9ee008dc24311950e7aa4181c8be5ce5ee921998f9875789f42c1af",
+      "example": false
+    },
+    "py-sdk/docs/cross-config-chronicle-test-plan.md": {
+      "sha256": "6c5eec74c96b7e11dcc7673aeb0545d86b5fd89603f3b7d64c6dbbf785e14878",
+      "example": false
+    },
+    "py-sdk/docs/fee_models.md": {
+      "sha256": "8d1b3461a3475b9f9cd802dd88264b5e017335f257232929a1d90cd5978ebdd9",
+      "example": false
+    },
+    "py-sdk/docs/mainnet_live_test_refactor.md": {
+      "sha256": "69b1d81b3fd8cfda0200f0db2b2491474078a08aee14cffb62bd276db565eebd",
+      "example": false
+    },
+    "py-sdk/docs/script-engine-consolidation.md": {
+      "sha256": "e5905a1b6876cd66f4367fc5930af5128c564e6fcfc63882e1ae5f6486b4d748",
+      "example": false
+    },
+    "py-sdk/docs/vm-parity-audit-report.md": {
+      "sha256": "5c22954c973ab03b9be20ade6c7eecc6e0c2d899b23b241614d91105abcc0e33",
+      "example": false
+    },
+    "py-sdk/examples/BEEF_verify.py": {
+      "sha256": "ffcc0d5ed7c471a8f8d4f8d559a6a3a47f28577af14df9c88e891f9102214195",
+      "example": true
+    },
+    "py-sdk/examples/custom_broadcaster.py": {
+      "sha256": "ec50ad880ee87fdf8418fe8b4a5cf48e403d6881a11bfddb044b63c2a012a013",
+      "example": true
+    },
+    "py-sdk/examples/custom_chaintracker.py": {
+      "sha256": "26c42bc1f5a4c9a7305d2b3e063aefd8368e56b7c60b447d30056eb4026d9be2",
+      "example": true
+    },
+    "py-sdk/examples/custom_fee_model.py": {
+      "sha256": "567ad082fff8402a8ce8b4841cc359de31f2067f9216d0f58c7a3998a589204d",
+      "example": true
+    },
+    "py-sdk/examples/ecies.py": {
+      "sha256": "89150e344d5600b438998b3d072b3d87f03dc7f631d8fca01f490a315ba368b7",
+      "example": true
+    },
+    "py-sdk/examples/hd.py": {
+      "sha256": "4e4b869f650432ef029210bdcef60dd4f0b7a6ebfd17d5c42fa50e8bdf79f035",
+      "example": true
+    },
+    "py-sdk/examples/op_cat_example.py": {
+      "sha256": "c5f236e6b8d22ceb06b628b320862a402317b5ee8b645261475047ded25247b8",
+      "example": true
+    },
+    "py-sdk/examples/r_puzzle.py": {
+      "sha256": "25e0d04193f34e1f2545b85dbf66616bbc6cb1fb253d31d0da28a23b9ddafac1",
+      "example": true
+    },
+    "py-sdk/examples/sign_text.py": {
+      "sha256": "75c3280cd99067595208d6224089163bfe39ba5add1ced40ce2725e404a1d78a",
+      "example": true
+    },
+    "py-sdk/examples/test_async_arc.py": {
+      "sha256": "54ce82c617e1ac5ec5955270f16d3c458036ef8909a1534846b76d82c3293183",
+      "example": true
+    },
+    "py-sdk/examples/test_sync_arc.py": {
+      "sha256": "d1aabc68122fcbe6e03c2ef2980443a70b996a7a7e459e453b525e431f105285",
+      "example": true
+    },
+    "py-sdk/examples/threshold_signature.py": {
+      "sha256": "7dcf59b5989063d427b114573c1e14ff0055eebbe9d1f0dd049e99a509241352",
+      "example": true
+    },
+    "py-sdk/examples/tx_chain_ARC.py": {
+      "sha256": "0d3a518008dc44f41d44eb3f15ce743076787155d000c3e264d5fa5973eb293a",
+      "example": true
+    },
+    "py-sdk/examples/tx_chain.py": {
+      "sha256": "29cf06a77ff470600b72d6cc72d86b85582b79589c29061bd8dc97ec714eb459",
+      "example": true
+    },
+    "py-sdk/examples/type_42_public.py": {
+      "sha256": "fa8795d6431da9bee09e89236c745fd42adbd78ea2e20037d741b083c6aac0f3",
+      "example": true
+    },
+    "py-sdk/examples/type_42.py": {
+      "sha256": "0487639328c93b5010d6be5528feac95bd0e884878774af13874d8c1bf77cec0",
+      "example": true
+    },
+    "py-sdk/examples/verify_spend.py": {
+      "sha256": "1208cae9888ca683d15db7212feeee98b617866a1f983bea986ec014adae5cfb",
+      "example": true
+    },
+    "py-sdk/README.md": {
+      "sha256": "f7f375ff74be830360f5d8ca5b02b3fb835e0e55ed64907f403b7486a7dfdc2b",
+      "example": false
+    },
+    "py-wallet-toolbox/docs/ARCADE.md": {
+      "sha256": "3c9a5a8e46e2dceebd41553ef24da71c619a61f7036ab2a4facff26c9974ba6a",
+      "example": false
+    },
+    "py-wallet-toolbox/docs/BRC100_INTERFACE_COMPARISON.md": {
+      "sha256": "9e4262c1313ce2cb3c366171636615c1acef3329b2a369f9d1a2bc28bbcb170f",
+      "example": false
+    },
+    "py-wallet-toolbox/examples/__init__.py": {
+      "sha256": "757bc7d4a958c2c39b8da9ea75fee45cb76f23844c99ca8391a2e386523ed0f6",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/e2e_simple_example/e2e_two_party_roundtrip.py": {
+      "sha256": "524eeae26cfea989c8e9bc989d11d3c398d1071612920c8fe0c48a6f47e462a2",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/e2e_simple_example/README.md": {
+      "sha256": "a21571c540bb1bbb0fecb0e1a6c430b10fd2f42466363948fe9cbe25814ed111",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/monitor_demo.py": {
+      "sha256": "9625ec07fc222fa9c979b245c2e76237f921a206aba799c9dcef9b24aa2183ee",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/AUTH_BUG_INVESTIGATION.md": {
+      "sha256": "2c7cc6353aac9b606bbc0106cd886f84ba35d6abe3b4f1eca82f14302925f7ad",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/check_balance.py": {
+      "sha256": "3b3f026a08dc69b53210d58feea1833e6c938b2216f4ebb05d526e120ecfcbe6",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/diagnose_auth.py": {
+      "sha256": "32fea050e9e400cb1c3cc0d7dddda169a076063eb7e05cb54f7d84528610a9cc",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/faucet_internalize_and_create_action.py": {
+      "sha256": "04c0cb3be5ea7de18200d442d7ed3194420c9935bf058cf772e79ef6562a4d56",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/investigate_auth_bug.py": {
+      "sha256": "b237822dfba1433d583c03ba6875958968bd4a6e0ac8064becf5f86f3e9ca5ad",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/MAINNET_GUIDE.md": {
+      "sha256": "2a4e3c7c1b87aba74a93701fdfda98095d4dfa62006b894c8c69456ba1f03aa3",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/README.md": {
+      "sha256": "833fc713076574790ad75782cd50e931dd309413668a965b175542bd72a0e178",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/SDK_NAMING_CONVENTION_ALIGNMENT.md": {
+      "sha256": "8e6f659db9618614b7bf1fe945667b5ef189306190fd620a2df600658b36cf60",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/split_utxos.py": {
+      "sha256": "95ac9a50b8c584055e500a9c15d11f1fc9f187f6c799e276b581b6425db418de",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/__init__.py": {
+      "sha256": "c28c02c0171f2aaf12fc570f83648d2b3cb826dbd4a98c02f252fc7ee29f8c2f",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/action_management.py": {
+      "sha256": "40b943f7f0a72c2caaea5c36c35c4a40b414ee1a76479ccf533e89fd05b6f2ec",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/address_management.py": {
+      "sha256": "f4556fc3ea0a94718cd990732756cf27ee2bdba01cff60af2bff9aa2721a9618",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/advanced_management.py": {
+      "sha256": "5fca3ec29e2b66fcade82942c16a5f2a5f57563af6be0fa52ff9ac91aa469fb0",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/blockchain_info.py": {
+      "sha256": "e4d9249be1eb1ec58ab4a2d9be4043bb56b634e8d1429732deb686377d5cd24f",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/src/certificate_management.py": {
+      "sha256": "3093362cb8aba03f98810b215327dd1986b0c4769f6e74d48bb0474eae723ea9",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/STORAGE_GUIDE.md": {
+      "sha256": "dee06c636fc448c1b64d1ec5cba5f6fc7c39f4a70fcb8c6a8977afdebf8156c2",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/test_all_28_methods.py": {
+      "sha256": "02c43335726ca7640414a59be9074931b40dacfa454e567eadcab37a0f73f3ed",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/TEST_SENARIO_GO_EQUIVALENT.md": {
+      "sha256": "e7d39ded8326fb1eea5a12a086c6469cdcdd5db46d6e986b133c88b04b015b8f",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/simple_wallet_example/wallet_demo.py": {
+      "sha256": "75ab5eb469921471237d6e2e3e74aae7a0019ffa6daa683a288a60bbb048fb42",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/storage_server_example/manage.py": {
+      "sha256": "ab18120197ed8407defaefe52305e687e135987b5545e849a11a4874d35eb761",
+      "example": true
+    },
+    "py-wallet-toolbox/examples/storage_server_example/README.md": {
+      "sha256": "17c2169d719d58d45cf113d08fc196d507a54c70d0a4bfeeb7679d9c6cadc520",
+      "example": true
+    },
+    "py-wallet-toolbox/README.md": {
+      "sha256": "4ee78f170a4fb1a4a3560acd29a301a206aa9dfe627bd086f56b756a3959954e",
+      "example": false
+    },
+    "rs-sdk/CLEAN-SHEET.md": {
+      "sha256": "4c063f77f2ad833c6312c761ee9c1dbcce03508476488cdac08e717fcfbb8072",
+      "example": false
+    },
+    "rs-sdk/docs/CONFORMANCE-AND-CONCURRENCY.md": {
+      "sha256": "f759c6c9ea7b8059c99303b7671387ef78a2fea6d1f59408ebe50f84091158c8",
+      "example": false
+    },
+    "rs-sdk/docs/wallet-interface-object-safety.md": {
+      "sha256": "dc7c3d88a925798b3c51794b4c1e22480e866a38874c9c927372d7e1313c43d6",
+      "example": false
+    },
+    "rs-sdk/examples/address_from_wif.rs": {
+      "sha256": "7bed3c533a59323e9af7b174a454da481d43cf9754f5b55ee24edb7281bd4459",
+      "example": true
+    },
+    "rs-sdk/examples/certificate_operations.rs": {
+      "sha256": "bbf9413f6330105bcc62fdbdf15bcd74f8f94509c8d6bc7dd5991945f6f34a2e",
+      "example": true
+    },
+    "rs-sdk/examples/create_hmac.rs": {
+      "sha256": "8a9711018e0b0d3c50bb16aa4e6a9218da6a6c15766338b7d7bcd1b34611c617",
+      "example": true
+    },
+    "rs-sdk/examples/create_signature.rs": {
+      "sha256": "66110283585321844c82204b7db6f3187484a950fb45cb60f957d0e268e467ae",
+      "example": true
+    },
+    "rs-sdk/examples/create_wallet.rs": {
+      "sha256": "b29b41c989ab8f0e0a646ae9c1372bda31c003680631201d0774b6de0cb84c1a",
+      "example": true
+    },
+    "rs-sdk/examples/ecies_encrypt.rs": {
+      "sha256": "b521a48dc63369eb27a7fa3a47afe739c34027fc941c6f1c5db05bd8d5d1d65a",
+      "example": true
+    },
+    "rs-sdk/examples/encrypt_decrypt.rs": {
+      "sha256": "6372340189ab55536456cb3cbbe2145eb1d715a472c5e0cef9b18d80103e4139",
+      "example": true
+    },
+    "rs-sdk/examples/hd_key_derivation.rs": {
+      "sha256": "63ec264f22f220f6cc5c4e93f0300834ea1b0530e554b1a813bdb63a9bbe8efb",
+      "example": true
+    },
+    "rs-sdk/examples/inscription_transaction.rs": {
+      "sha256": "e58022d396d0894641e323777df4d92444d39440f24b2afb94c1ece4092e276b",
+      "example": true
+    },
+    "rs-sdk/examples/keyshares_backup.rs": {
+      "sha256": "6f4e92972c9b0849d20f2ebeed84f11328043edb5e7300eb8fdc7fa13a3096e0",
+      "example": true
+    },
+    "rs-sdk/examples/op_return_transaction.rs": {
+      "sha256": "034f9789eb44c6fae5f86fb398ff247b6822ab9dfc3cf49681a705e20a64bbd0",
+      "example": true
+    },
+    "rs-sdk/examples/overlay_probe.rs": {
+      "sha256": "f2edb35eb57b955c38d24a9dd152a82f8536c6357c79a322709e00ff74fcacce",
+      "example": true
+    },
+    "rs-sdk/examples/p2pkh_transaction.rs": {
+      "sha256": "adb9643f666bf16c41920ef95b00606cd5f935b17a34543e199bb4bff47f3576",
+      "example": true
+    },
+    "rs-sdk/examples/token_lifecycle.rs": {
+      "sha256": "fb05b67c40c6a6bc2328d100378c5938173c1e2e9f08dbeb9b0e3781601581c5",
+      "example": true
+    },
+    "rs-sdk/examples/verify_beef.rs": {
+      "sha256": "e0b888a1bdcc19df1772494de98e8e203f4aae6811b532a6e79848d912c9a8c5",
+      "example": true
+    },
+    "rs-sdk/examples/wallet_client_action.rs": {
+      "sha256": "c8d60640ef03b9db55f414ae12a0ea95ea1ebeaedaa041fe940b7726898526e8",
+      "example": true
+    },
+    "rs-sdk/FINAL-REVIEW.md": {
+      "sha256": "37916b170531c1f3cb76de26e236ae479fbd61d3dc79039908badd8848a5e5b4",
+      "example": false
+    },
+    "rs-sdk/PERSESSION-REVIEW.md": {
+      "sha256": "130fa7fd53b8b98acf139bf242059904039971e6b6026767659d4b2cb37c6f7c",
+      "example": false
+    },
+    "rs-sdk/README.md": {
+      "sha256": "b753c28fe64f8d71b65e5733286fecb1b10bcc1a99bc2bc223d61be9acbccd86",
+      "example": false
+    },
+    "rs-sdk/RECV-REVIEW2.md": {
+      "sha256": "8f39bb8e98142b3b6d79f245b5d39feafd268361becacec4bcc17b732c5bc5eb",
+      "example": false
+    },
+    "rs-sdk/RELEASE-REVIEW.md": {
+      "sha256": "ee5afe054a99e96b62863051f64a2b56cfba297714b7cb543756f3eb9c391a2e",
+      "example": false
+    },
+    "rs-sdk/REVIEW-LEDGER.md": {
+      "sha256": "11554ce4857c722dcc76cca5507021d7ce72936e3261e104dd1c8f1bd2ce6980",
+      "example": false
+    },
+    "rs-sdk/ROUND8-REVIEW.md": {
+      "sha256": "573e3e37c5271d2d9d3194f3a7b5835fe5ca325df7eec88b9187d710c7a9e013",
+      "example": false
+    },
+    "rs-sdk/Rust-vs-TS-performance.md": {
+      "sha256": "0cf4a042f5e675d67ff8140ce45f2d4f4f1956d78ad7e66524d6ec9fee0a22be",
+      "example": false
+    },
+    "schema/README.md": {
+      "sha256": "33b6660e38e2419faeeaf2a65a70c8544a8a129b94c924747169579c5822aae4",
+      "example": false
+    },
+    "sigma/README.md": {
+      "sha256": "b7df1fbae4052ff508caaa88bffd4f3184098faed11cdb9c927cab585855e73e",
+      "example": false
+    },
+    "sigma/sigma-library.md": {
+      "sha256": "bf5352ac3e32bfac0d545d9039c198889d878f28557189aaf9351452dc5ef7b6",
+      "example": false
+    },
     "storage-server/README.md": {
       "sha256": "b5ea9238f0a01c30d992c37abe201ba2a748739ff8d4838dd5e5a59601db8b5e",
+      "example": false
+    },
+    "teranode-quickstart/README.md": {
+      "sha256": "53e479f4b895f1932b0fe76b36937c16fe23621195ab5dc9d6a38fcf0a793703",
       "example": false
     },
     "uhrp-react/example/README.md": {
@@ -296,6 +1824,10 @@
     },
     "uhrp-services/README.md": {
       "sha256": "d32b50365467e78dc7013e16a7098f7ef28d13895e460643ccb643ba75094e5b",
+      "example": false
+    },
+    "vault/README.md": {
+      "sha256": "9d0b87b4a297739e47b466ceb61eac237db5ab4f8ebbe234f7a58a6b981bb2f1",
       "example": false
     }
   }

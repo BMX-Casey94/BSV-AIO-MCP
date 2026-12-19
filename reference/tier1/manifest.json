@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-18",
-  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA (or resolves HEAD with --latest for non-archived repos) when BSV_AIO_ALLOW_REFRESH=1. Tier 1 pins live or source-intact services and ecosystem libraries: bsv-blockchain/arcade was renamed to bsv-blockchain/broadcaster in v0.19.0; standalone ts-stack predecessors (overlay-services, gasp-core, message-box-client, ts-p2p, 402-pay, and uhrp-react retired Nov 2026) are served from bsv-blockchain/ts-stack in Tier 0; b-open-io/1sat-sdk and opldotdev/bitcoin-backup are confirmed Tier 1 wallet/1Sat libraries. x402 is an upstream fork, not BSV-native, and is intentionally excluded.",
+  "generated": "2026-12-19",
+  "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA (or resolves HEAD with --latest for non-archived repos) when BSV_AIO_ALLOW_REFRESH=1. Tier 1 pins live or source-intact services, protocol specs, and ecosystem libraries across BSV Association (broadcaster, merkle-service, uhrp-services, Python/Rust SDKs, Go paymail/overlay/chaintracks/headers, bsv-desktop, Teranode quickstart, official docs), Open Protocol Labs / bOpen / BitcoinSchema (1sat-sdk, 1sat-stack, bsv21-overlay, 1sat-ordinals docs, bitcoin-backup, sigma, vault, MAP, AIP, BAP, schema, bitcoin-auth, better-auth-plugin, bigblocks, go-templates, go-junglebus, bananablocks-cli), and ecosystem SDKs (DSTAS/STAS, HandCash). x402 is an upstream fork, not BSV-native, and is intentionally excluded; mnee-xyz/mnee is excluded because the MNEE token retires 31 December 2026.",
   "repos": [
     {
       "repo": "bsv-blockchain/broadcaster",
@@ -14,7 +14,8 @@
       "sha": "9b54dc34d42f5e539e71da04d7053d7d8b1225e2",
       "package": "go-p2p",
       "language": "go",
-      "role": "library"
+      "role": "library",
+      "status": "archived"
     },
     {
       "repo": "bsv-blockchain/merkle-service",
@@ -93,6 +94,206 @@
       "repo": "opldotdev/bitcoin-backup",
       "sha": "dc34f1ed704f7bc87d19b5d743b91a1edb5bf338",
       "package": "bitcoin-backup",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "opldotdev/sigma",
+      "sha": "2972b7dabb37b578117735ea61d0382d9dfea2a0",
+      "package": "sigma-protocol",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "opldotdev/vault",
+      "sha": "de09dfddd9dba72fee3ada98c17245effe8e1e79",
+      "package": "@opl.dev/vault",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "opldotdev/MAP",
+      "sha": "92eaece689637a7be653e7a34b0d80aace099505",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "opldotdev/AIP",
+      "sha": "9d1ba87bd194153f10ed6ca7fc3b840f345badd0",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "BitcoinSchema/bap",
+      "sha": "c732cfce9e8582d42137997db551f2f8a20e307a",
+      "package": "bsv-bap",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "BitcoinSchema/1sat-ordinals",
+      "sha": "4f6d8d78d90acd807843cd254a9068586c793c20",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "BitcoinSchema/schema",
+      "sha": "64847280b4e689e4dd18431c7f7fe1024691d2f1",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "b-open-io/1sat-stack",
+      "sha": "e9ce45f416fb939a4c874dcdf4c9fc5288295c96",
+      "package": "1sat-stack",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "b-open-io/bsv21-overlay",
+      "sha": "bfaa4aab3bae6db7b0789efb854b3af444433594",
+      "package": "bsv21-overlay",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "b-open-io/go-templates",
+      "sha": "66b0b3475f0e301929075a2883f0a244b79a2b7c",
+      "package": "go-templates",
+      "language": "go",
+      "role": "library"
+    },
+    {
+      "repo": "b-open-io/go-junglebus",
+      "sha": "7e5c18b28870582566c469bd78d9bd59b82d5a5a",
+      "package": "go-junglebus",
+      "language": "go",
+      "role": "library"
+    },
+    {
+      "repo": "b-open-io/bitcoin-auth",
+      "sha": "65781d01683c586e2952f87c843b4c8dd12b6ac9",
+      "package": "bitcoin-auth",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "b-open-io/better-auth-plugin",
+      "sha": "eb94c08083272f40989346ff0db4bc37d79698d1",
+      "package": "@sigma-auth/better-auth-plugin",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "b-open-io/bigblocks",
+      "sha": "50091fdec0aaf824a567c3b2a54c01e766ccd618",
+      "package": null,
+      "workspace_packages": true,
+      "language": "ts",
+      "role": "library",
+      "packages": [
+        "bigblocks"
+      ]
+    },
+    {
+      "repo": "b-open-io/bananablocks-cli",
+      "sha": "067629485a8ead033292b5b01a0b615d890dcd48",
+      "package": "bananablocks-cli",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "bsv-blockchain/py-sdk",
+      "sha": "67d1f35bdd94265d8bd85eb5a622906fbf2f7207",
+      "package": "bsv-sdk",
+      "language": "py",
+      "role": "sdk"
+    },
+    {
+      "repo": "bsv-blockchain/py-wallet-toolbox",
+      "sha": "36a6c5e153776512d48f66e35a2e7616471e5a16",
+      "package": "bsv-wallet-toolbox",
+      "language": "py",
+      "role": "wallet"
+    },
+    {
+      "repo": "bsv-blockchain/py-middleware",
+      "sha": "2014bf9da6e693114e63c27487fb2aed90d46b2e",
+      "package": "bsv-middleware",
+      "language": "py",
+      "role": "library"
+    },
+    {
+      "repo": "bsv-blockchain/rs-sdk",
+      "sha": "99d2313f2ede48a465aa8be1907d26d098aac8fd",
+      "package": "bsv-sdk",
+      "language": "rs",
+      "role": "sdk"
+    },
+    {
+      "repo": "bsv-blockchain/go-paymail",
+      "sha": "67c85bdc2bd7ecf5951cd6212d1d620a3356c6b1",
+      "package": "go-paymail",
+      "language": "go",
+      "role": "library"
+    },
+    {
+      "repo": "bsv-blockchain/go-overlay-services",
+      "sha": "e815fe5d408ede4703666d14d1aca06519be4f6e",
+      "package": "go-overlay-services",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "bsv-blockchain/go-chaintracks",
+      "sha": "2d3bf0a501ba8bac7179436339b8e561521d5428",
+      "package": "go-chaintracks",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "bsv-blockchain/block-headers-service",
+      "sha": "95e7c52d3a8938e5c9d7d74e0c6bead644c3eef3",
+      "package": "block-headers-service",
+      "language": "go",
+      "role": "service"
+    },
+    {
+      "repo": "bsv-blockchain/bsv-desktop",
+      "sha": "da0234b5f3399144aa4c19f6289b68ec2850f2b2",
+      "package": "bsv-desktop-electron",
+      "language": "ts",
+      "role": "service"
+    },
+    {
+      "repo": "bsv-blockchain/teranode-quickstart",
+      "sha": "76348299189dbcd6b794263c5c3e4b8498484c51",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "bsv-blockchain/docs",
+      "sha": "fd3f44e78e7c83e4b8685a8e33a94a50ac36db98",
+      "package": null,
+      "language": "spec",
+      "role": "docs"
+    },
+    {
+      "repo": "dxsapp/dxs-bsv-token-sdk",
+      "sha": "da7ecaad83e04e4277ac359adc430c561986975c",
+      "package": "dxs-bsv-token-sdk",
+      "language": "ts",
+      "role": "library"
+    },
+    {
+      "repo": "HandCash/handcash-sdk",
+      "sha": "2ac7d5fc5cb9408266cc44aab0051e1dc40260a2",
+      "package": "@handcash/sdk",
       "language": "ts",
       "role": "library"
     }

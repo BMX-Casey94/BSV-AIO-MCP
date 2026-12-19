@@ -1,0 +1,117 @@
+---
+title: "How transactions and fees work"
+description: "What a transaction on the BSV blockchain is made of, how its inputs spend earlier outputs, how its fee follows from size and rate, and how it reaches a block."
+sidebarTitle: "Transactions and fees"
+---
+
+import BlueTable from '/snippets/BlueTable.jsx';
+import TransactionChain from '/snippets/TransactionChain.jsx';
+
+Read a BSV blockchain transaction part by part, see how it spends earlier outputs, and know where its fee comes from. The model is the same whether a wallet builds the transaction for your app or your code builds it with `@bsv/sdk`.
+
+## What a transaction contains
+
+A transaction has four parts, serialized in this order, as [BRC-12](https://bsv.brc.dev/transactions/0012) specifies:
+
+<BlueTable>
+
+| Part | What it holds |
+|------|---------------|
+| Version | A 4-byte version number |
+| Inputs | One entry per output being spent, with the source transaction ID, the output index, an <Hint tip="The part of an input that meets the condition set by the locking script of the output it spends">unlocking script</Hint> and a sequence number |
+| Outputs | One entry per new output, with an amount in <Hint tip="The smallest unit of BitcoinSV (BSV). 100,000,000 satoshis make 1 BSV">satoshis</Hint> and a <Hint tip="The part of a transaction output that sets the condition to spend it">locking script</Hint> |
+| Lock time | When not zero, the earliest time or block height at which the transaction can go in a block, if at least one input has a sequence number below `0xFFFFFFFF` |
+
+</BlueTable>
+
+`@bsv/sdk` sets every sequence number to `0xFFFFFFFF` by default, so a lock time has no effect until you lower one.
+
+The scripts hold the rules. The locking script of an output sets the condition to spend it, and the unlocking script of the input that spends it meets that condition.
+
+The transaction ID is the double SHA-256 hash of the whole serialized transaction. A change to any part gives a different transaction ID.
+
+## How inputs spend outputs
+
+Ownership on the BSV blockchain is a set of outputs, not an account balance. An output that nobody has spent yet is a <Hint tip="Unspent transaction output">UTXO</Hint>, and a later transaction spends it with an input that points to it:
+
+<TransactionChain />
+
+<Visibility for="agents">
+The diagram has three boxes, left to right. 1, Earlier transaction: creates output 0 with an amount and a locking script. Nobody has spent it, so it is a UTXO. 2, Your transaction: an input names that output by transaction ID and index 0, and its unlocking script meets the condition. New outputs follow. 3, Later transaction: spends one of your new outputs the same way. Each output can be spent once, and in full.
+</Visibility>
+
+An input spends the whole output it points to. Miners check that no input spends an output that was already spent, so the same satoshis cannot be spent twice.
+
+## What the signature covers
+
+For a <Hint tip="Pay to Public Key Hash, an output that only the key behind one address can spend">P2PKH</Hint> output, the condition is a valid signature from the key behind an address. The unlocking script carries that signature and the public key. A signature hash flag at the end of the signature sets which parts of the transaction it covers:
+
+- `SIGHASH_ALL` covers every input and every output. It is the default of the `P2PKH` template in `@bsv/sdk`.
+- `SIGHASH_NONE` covers the inputs and no output.
+- `SIGHASH_SINGLE` covers the inputs and the output at the same index as the signed input.
+- `SIGHASH_ANYONECANPAY`, combined with one of the three, covers only the signed input, so others can add inputs.
+
+`@bsv/sdk` always adds `SIGHASH_FORKID` to the flag, so your code only picks the scope.
+
+A change to a covered part after signing makes the signature invalid. You choose a flag only when your code signs with `@bsv/sdk`, for example when several parties sign one transaction.
+
+## How the fee is computed
+
+No part of a transaction states the fee. It is the satoshis of the inputs minus the satoshis of the outputs, and it goes to the miner who includes the transaction in a block. Whoever builds the transaction sets the fee by what the outputs leave out. To see this on a real transaction, read [Understand how your transaction worked](/concepts/how-your-payment-worked/).
+
+The fee follows from the size of the transaction in bytes and a rate in satoshis per kilobyte. The fee model of `@bsv/sdk` rounds up, so the miner gets the extra satoshi:
+
+```text
+fee = ceil(size / 1000 × rate)
+```
+
+The size counts every byte of the serialized transaction:
+
+- 8 bytes for the version and the lock time together
+- 40 bytes per input for the source transaction ID, the output index and the sequence number, plus its unlocking script
+- 8 bytes per output for the amount, plus its locking script
+- A length prefix before each list and each script, 1 byte for fewer than 253 items or bytes
+
+The fee is computed before signing, when the signatures do not exist yet, so the SDK takes the length of each unlocking script from the estimate of its template.
+
+In `@bsv/sdk`, `tx.fee()` applies a fee model:
+
+- With no argument, it uses `LivePolicy`, which reads the rate from the policy of GorillaPool's ARC, keeps it for 5 minutes, and uses 100 satoshis per kilobyte if the request fails and no rate is kept.
+- `new SatoshisPerKilobyte(rate)` sets a fixed rate, and a number sets the fee itself.
+- What is left after the outputs and the fee goes to the outputs marked `change: true`. If nothing is left, those outputs are removed, and if the inputs do not cover the outputs and the fee, `fee()` throws an error.
+
+This page was written against `@bsv/sdk` 4.0.1.
+
+## Who sets the rate
+
+Two sides set the rate. Each broadcast endpoint publishes the lowest rate it accepts, as `miningFee` in its policy, and refuses a transaction that pays less. The rate differs by network and by endpoint, and [Broadcast transactions with BSV Broadcaster](/guides/services/broadcasting/) shows how to read it.
+
+The side that builds the transaction picks the rate it pays, at or above that minimum. When your app asks a wallet for a transaction, the wallet picks it, so the app does not set a fee. When your code builds the transaction with `@bsv/sdk`, the fee model you pass to `tx.fee()` picks it.
+
+## From signed to confirmed
+
+A transaction is final only once it is in a block. It gets there in four steps:
+
+<Steps>
+  <Step title="Signed">
+    The wallet, or your code, fills each unlocking script. With `SIGHASH_ALL`, the inputs, the outputs and so the fee are now fixed.
+  </Step>
+  <Step title="Broadcast">
+    BSV Broadcaster checks the transaction and delivers it to the network. A wallet broadcasts the transactions it creates, so an app that uses `WalletClient` does not call a broadcaster.
+  </Step>
+  <Step title="Seen by miners">
+    Miners validate the transaction. BSV Broadcaster reports `SEEN_ON_NETWORK` once a miner has it, which is safe to treat as zero confirmation.
+  </Step>
+  <Step title="Mined">
+    A miner includes the transaction in a block. The transaction now has a Merkle path, a <Hint tip="BSV Unified Merkle Path (BRC-74): a compact proof that a transaction is in a block">BUMP</Hint>, that an app can check against block headers without asking a node.
+  </Step>
+</Steps>
+
+A blockchain transaction cannot be reversed, so check the outputs and the amounts before the transaction is signed.
+
+## Related articles
+
+To learn more about verifying and requesting transactions on the BSV blockchain, review these articles:
+
+- [BEEF (BRC-62)](/concepts/spv/)
+- [BRC-100 Wallet Interface](/concepts/wallet-model/)

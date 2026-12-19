@@ -1,0 +1,97 @@
+---
+title: "Get started with did:bsv"
+sidebarTitle: "Overview"
+description: "Resolve a decentralised identifier, read its document and follow a key change on BSV Mainnet."
+---
+
+{/* Imported by scripts/import-did.mjs. Update the source in did-bsv. */}
+
+<span id="didbsv" />
+
+A `did:bsv` identifies a subject through a history of signed transactions on BSV mainnet. The identifier stays the same when the subject rotates a key, publishes a new document or changes resolver.
+
+**Method specification** [1.0 release candidate](/did/) · **Reference resolver** [0.2.2](/did/CHANGELOG/) · **Licence** [Apache 2.0](https://github.com/bsv-blockchain/did-bsv/blob/6af78f4581e504b4e6819f4df8018d72572ce9a5/LICENSE)
+
+## Resolve a DID
+
+Try a public identifier with two document versions. This read-only request needs no wallet or API key.
+
+```sh
+base=https://did.bsvblockchain.com
+did=did:bsv:665e37443a885965495a123608fbf518832b54474974371a8904c11f8782aec2
+
+curl -sS -i "$base/1.0/identifiers/$did"
+```
+
+The default response contains three objects.
+
+| Field | What to check |
+|---|---|
+| `didDocument` | Match `id` to the DID you requested. Check that the relevant verification relationship authorises the key you plan to use. |
+| `didDocumentMetadata` | `versionId` identifies the selected document. Check `deactivated` and `pendingUpdate` even when requesting a historical version. |
+| `didResolutionMetadata` | Check for an error and the chain height the resolver observed. |
+
+**A historical lookup can return HTTP 200 after deactivation.** For a new authentication, resolve the current version and check its status. The [hosted resolver guide](/did/guides/hosted-resolver/) shows active, deactivated and historical responses side by side.
+
+## Keep your DID when you switch resolvers
+
+The DID contains the issuance transaction ID. It contains no hostname. To change providers, point your client at a compatible mainnet resolver and repeat the same request. You keep the DID, signing keys and on-chain history. No transfer transaction is needed.
+
+### Public resolvers
+
+The BSV Association operates a public resolver at [did.bsvblockchain.com](https://did.bsvblockchain.com/). It uses WhatsOnChain for transactions, headers and spend lookups. If you need an independent check, choose a separate chain data source. Any organisation can [run a resolver](/did/guides/self-hosting/) and connect its own backend.
+
+## Follow the transaction history
+
+| Transaction | What changes when it is mined |
+|---|---|
+| Issuance | Its transaction ID fixes the DID. Resolution returns 404 until the first document is mined. |
+| Document | Publication requires both signatures. The document transaction ID becomes the `versionId`. |
+| Funding | Either keyholder can start an update. The last document stays current with `pendingUpdate: true`. |
+| Next document | Both signatures complete the update. The document can rotate keys while the DID stays the same. |
+| Revocation | Either keyholder can deactivate the DID from a document output. The history remains public. |
+
+Every step after issuance spends output 0 of its predecessor. A revocation can spend a document output only. [Verify a history by hand](/did/guides/verify-by-hand/) or inspect the [three recorded mainnet histories](/did/vectors/).
+
+## Try the lifecycle offline
+
+Use Node.js 22 or later from the repository root.
+
+```sh
+npm ci
+npm run build
+npm run example
+```
+
+The example uses temporary keys and simulated blocks. It creates a DID, rotates a key, deactivates the DID and retrieves an earlier version. It broadcasts nothing.
+
+To serve mainnet lookups locally after building, run `npm start`. The server listens on port 8080 by default. Set `PORT` to change it and supply `WOC_API_KEY` through your environment for authenticated upstream requests. See the [operator guide](/did/guides/self-hosting/) for Docker, health checks and source selection.
+
+## Guides and reference
+
+| Task | Start here |
+|---|---|
+| Implement the method | [Specification](/did/) and [mainnet vectors](/did/vectors/) |
+| Integrate a client | [Resolve a DID](/did/guides/hosted-resolver/) and [compare HTTP profiles](/did/#7-resolver-http-interface) |
+| Build and sign transactions | [Issue, update and deactivate a DID](/did/guides/producing/) |
+| Check a result independently | [Verify a DID by hand](/did/guides/verify-by-hand/) |
+| Migrate an existing integration | [Compatibility and upgrades](/did/guides/compatibility/) |
+| Operate infrastructure | [Self-hosting](/did/guides/self-hosting/) and [DIF Universal Resolver](/did/guides/dif/) |
+| Review changes | [Changelog](/did/CHANGELOG/), [contributing](/did/CONTRIBUTING/) and [security reporting](/did/SECURITY/) |
+
+## Development
+
+```sh
+npm run typecheck
+npm test
+```
+
+The tests use recorded mainnet data and synthetic histories. The [vector guide](/did/vectors/) explains how to refresh the recordings separately.
+
+## Licence
+
+The code and specification use the [Apache License, Version 2.0](https://github.com/bsv-blockchain/did-bsv/blob/6af78f4581e504b4e6819f4df8018d72572ce9a5/LICENSE). Dependencies retain their own terms.
+
+---
+
+[Source document](https://github.com/bsv-blockchain/did-bsv/blob/6af78f4581e504b4e6819f4df8018d72572ce9a5/README.md) · [did:bsv repository](https://github.com/bsv-blockchain/did-bsv)
