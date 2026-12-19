@@ -1,6 +1,6 @@
 {
   "name": "bsv-aio-mcp",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Read-only BSV knowledge MCP server: pinned-snapshot answers for BRCs, Bitcoin Script opcodes, BEEF, Runar, the Tier 0/1 SDKs (TS, Go, Python, Rust, 1Sat, OPL/Sigma), infrastructure services (Broadcaster, JungleBus, WhatsOnChain, BananaBlocks), security advisories, and the Craig Wright essay corpus. Never fetches live HTTP; never actuates.",
   "type": "module",
   "license": "MIT",
