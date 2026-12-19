@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-18",
+  "generated": "2026-12-19",
   "sources": [
     {
       "repo": "bsv-blockchain/BRCs",
-      "sha": "cdad35ed6be4c1e8310770ed49f66630b338d4bc"
+      "sha": "c2cfa5d78d4588fa4c794025eb9de0185af3fee9"
     }
   ],
   "count": 273,
@@ -274,8 +274,8 @@
     "0266.md": "43490c80800c34d17e088e4db5c10461baceb344dfd14147e05cb25599d6cbe9",
     "0267.md": "dcad3aded8c8bb5e2ebc35d372e0d76060692884ba853043d5cc3156d5d295db",
     "0268.md": "9a1401134214106654a7dd55f685eaeab5f64ac886491c67c08e802a8f1e9409",
-    "0269.md": "80df9f7ba9814f7f32e3cd8ad071b9e2d2a4ea2c10e223569691551da0439746",
-    "0270.md": "81518bb058025ac37cb515a7bb1746d8ab4be7ae612489126f2b6ac48f4da140",
+    "0269.md": "f3b5f01a4e40cce0303ab08566ad77d47803c660026ab619e94e2d7bf3d3f9b5",
+    "0270.md": "d5ab37f00333f40dd6958cc321e9f628f46cb9ea316757f42e2f8faec5cd23a7",
     "0300.md": "9e76106b2f8931ca2820b76de2528f537df72b985f12ffb0cb16af5ea49debad",
     "0325.md": "2d516443e5c07d625e6baeeb56b6065928dcc43f5df809d8160244205230ab1e",
     "0326.md": "af71dcf3e0b58761ad5e3c31ba3f6ea6e3c8d5a4fc49305eeac426a4be45d0e3",

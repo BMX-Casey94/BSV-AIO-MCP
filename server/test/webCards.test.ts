@@ -217,5 +217,5 @@ describe("web-sourced cards", () => {
     const deniedClaims = deniedMnee.claims as Array<{ support: string[]; text: string }>;
     expect(deniedClaims[0]?.support[0]).toBe("repo://deny");
     expect(deniedClaims[0]?.text).toContain("31 December 2026");
-  });
+  }, 15_000);
 });

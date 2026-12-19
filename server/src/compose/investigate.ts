@@ -295,6 +295,27 @@ export function investigate(
       return securityResponse;
     }
   }
+
+  // Bare BRC catalogue recency / highest-number asks ("What's the most recent BRC?",
+  // "What is the latest BRC?", "What's the highest-numbered BRC?") must be answered from
+  // reference/brc_index.json rather than falling into FTS or the undefined-term definition
+  // gate. Topic-scoped asks ("latest BRC for overlay services") keep their governance path.
+  if (isBareBrcCatalogueRecencyQuestion(question, explicitBrcs, namedPackages)) {
+    return handleBrcCatalogueRecencyQuery({
+      root,
+      store,
+      question,
+      network,
+      hopsUsed,
+      index,
+      needs,
+      hits,
+      gaps,
+      contradictions,
+      recommendedNext,
+      tokens,
+    });
+  }
   const whichBrcsOfPackage =
     /\bwhich\s+brcs?\b/i.test(question) && joinVerb && namedPackages.length > 0;
   const joinBrc =
@@ -574,6 +595,18 @@ export function investigate(
     hopsUsed += 1;
     const ops = getResource(root, store, "ops://testnet");
     upsertHit(hits, withOpenedExcerpt(ops.hit, ops.text, tokens));
+  }
+
+  // Teratestnet (ttn) uses faucet-ttn.bsvblockchain.tech, never classic-testnet faucets
+  // (scrypt.io/faucet). Drop incidental example hits that recommend classic-testnet faucets
+  // when the question specifically targets Teratestnet.
+  if (/\b(?:teratestnet|ttn)\b/i.test(question) && tokens.includes("faucet")) {
+    for (let i = hits.length - 1; i >= 0; i -= 1) {
+      const hit = hits[i]!;
+      if (hit.kind === "example" && /scrypt\.io\/faucet/i.test(hit.excerpt ?? "")) {
+        hits.splice(i, 1);
+      }
+    }
   }
 
   // Testnet operations knowledge lives on the pinned ops card, whose vocabulary need not
@@ -2140,6 +2173,406 @@ function handleSecurityAdvisoryQuery(args: {
   }
 
   return undefined;
+}
+
+type BrcCatalogueRow = {
+  number: number;
+  id: string;
+  title: string;
+  category: string;
+  path: string;
+  added_at?: string;
+  updated_at?: string;
+};
+
+const BRC_CATALOGUE_RECENCY_STOP = new Set([
+  "what",
+  "which",
+  "who",
+  "is",
+  "are",
+  "was",
+  "were",
+  "the",
+  "a",
+  "an",
+  "of",
+  "in",
+  "on",
+  "at",
+  "to",
+  "for",
+  "as",
+  "so",
+  "far",
+  "brc",
+  "brcs",
+  "standard",
+  "standards",
+  "spec",
+  "specs",
+  "specification",
+  "specifications",
+  "proposal",
+  "proposals",
+  "bsv",
+  "bitcoin",
+  "latest",
+  "newest",
+  "most",
+  "recent",
+  "recently",
+  "added",
+  "published",
+  "merged",
+  "created",
+  "proposed",
+  "released",
+  "registered",
+  "updated",
+  "modified",
+  "changed",
+  "highest",
+  "numbered",
+  "number",
+  "num",
+  "current",
+  "last",
+  "new",
+  "one",
+  "ones",
+  "tell",
+  "me",
+  "list",
+  "show",
+  "give",
+  "can",
+  "you",
+  "there",
+  "now",
+  "today",
+  "available",
+  "snapshot",
+  "pinned",
+  "catalogue",
+  "catalog",
+  "index",
+]);
+
+function isBareBrcCatalogueRecencyQuestion(
+  question: string,
+  explicitBrcs: number[],
+  namedPackages: string[],
+): boolean {
+  if (explicitBrcs.length > 0 || namedPackages.length > 0) {
+    return false;
+  }
+  if (!/\bbrcs?\b/i.test(question)) {
+    return false;
+  }
+  if (
+    !/\b(latest|newest|most\s+recent(?:ly)?|recently\s+(?:added|merged|published|updated|modified|proposed)|highest[\s-]?number(?:ed)?|highest\s+brc)\b/i.test(
+      question,
+    )
+  ) {
+    return false;
+  }
+  const words = question
+    .toLowerCase()
+    .replace(/['’]s\b/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  return words.length > 0 && words.every((word) => BRC_CATALOGUE_RECENCY_STOP.has(word));
+}
+
+function parseBrcCatalogueRows(text: string | undefined): BrcCatalogueRow[] {
+  if (!text) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(text) as { brcs?: unknown };
+    if (!Array.isArray(parsed.brcs)) {
+      return [];
+    }
+    const out: BrcCatalogueRow[] = [];
+    for (const row of parsed.brcs) {
+      if (!row || typeof row !== "object") {
+        continue;
+      }
+      const entry = row as Record<string, unknown>;
+      if (typeof entry.number !== "number" || !Number.isInteger(entry.number)) {
+        continue;
+      }
+      out.push({
+        number: entry.number,
+        id: typeof entry.id === "string" ? entry.id : `BRC-${entry.number}`,
+        title: typeof entry.title === "string" ? entry.title : `BRC-${entry.number}`,
+        category: typeof entry.category === "string" ? entry.category : "",
+        path: typeof entry.path === "string" ? entry.path : "",
+        ...(typeof entry.added_at === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.added_at)
+          ? { added_at: entry.added_at }
+          : {}),
+        ...(typeof entry.updated_at === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.updated_at)
+          ? { updated_at: entry.updated_at }
+          : {}),
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+function formatBrcRowList(rows: BrcCatalogueRow[]): string {
+  const labels = rows.map((row) => `BRC-${row.number} ("${row.title}")`);
+  if (labels.length <= 1) {
+    return labels[0] ?? "";
+  }
+  if (labels.length === 2) {
+    return `${labels[0]} and ${labels[1]}`;
+  }
+  return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
+}
+
+function handleBrcCatalogueRecencyQuery(args: {
+  root: string;
+  store: KnowledgeStore;
+  question: string;
+  network: Network;
+  hopsUsed: number;
+  index: EvidencePackage["index"];
+  needs: NeedKind[];
+  hits: TypedHit[];
+  gaps: string[];
+  contradictions: EvidenceContradiction[];
+  recommendedNext: RecommendedNext[];
+  tokens: string[];
+}): EvidencePackage {
+  const {
+    root,
+    store,
+    question,
+    network,
+    index,
+    needs,
+    hits,
+    gaps,
+    contradictions,
+    recommendedNext,
+    tokens,
+  } = args;
+  let hopsUsed = args.hopsUsed;
+
+  // Drop incidental FTS hits so unrelated articles/essays mentioning "recent" cannot leak in.
+  hits.length = 0;
+
+  hopsUsed += 1;
+  const catalogue = getResource(root, store, "brc://index");
+  const rows = parseBrcCatalogueRows(catalogue.text);
+  const pinGap = `The snapshot is pinned (fetched ${index.fetched_at}); it cannot verify what is latest or whether a successor has appeared since — live fetch is refused.`;
+
+  if (rows.length === 0) {
+    gaps.push("The pinned BRC catalogue (reference/brc_index.json) contains no BRC entries.");
+    gaps.push(pinGap);
+    const claims: EvidenceClaim[] = [
+      {
+        text: "The pinned BRC catalogue contains no entries, so the most recent BRC cannot be determined.",
+        support: [],
+        status: "insufficient",
+        confidence: "low",
+      },
+    ];
+    return finish({
+      question,
+      classifiedAs: "spec",
+      network,
+      hopsUsed,
+      index,
+      needs,
+      claims,
+      hits,
+      gaps,
+      contradictions,
+      recommendedNext,
+      answerSketch: claims[0]!.text,
+    });
+  }
+
+  const highestNumbered = [...rows].sort((a, b) => b.number - a.number)[0]!;
+  const byAdded = rows.filter((row): row is BrcCatalogueRow & { added_at: string } => Boolean(row.added_at));
+  const latestAddedDate = byAdded
+    .map((row) => row.added_at)
+    .sort((a, b) => b.localeCompare(a))[0];
+  const mostRecentlyAdded = latestAddedDate
+    ? byAdded
+        .filter((row) => row.added_at === latestAddedDate)
+        .sort((a, b) => b.number - a.number)
+        .slice(0, 5)
+    : [];
+
+  const byUpdated = rows.filter((row): row is BrcCatalogueRow & { updated_at: string } =>
+    Boolean(row.updated_at),
+  );
+  const latestUpdatedDate = byUpdated
+    .map((row) => row.updated_at)
+    .sort((a, b) => b.localeCompare(a))[0];
+  const mostRecentlyUpdated = latestUpdatedDate
+    ? byUpdated
+        .filter((row) => row.updated_at === latestUpdatedDate)
+        .sort((a, b) => b.number - a.number)
+        .slice(0, 5)
+    : [];
+
+  const asksHighestNumber = /\bhighest[\s-]?number(?:ed)?\b|\bhighest\s+brc\b/i.test(question);
+  const asksUpdated =
+    /\b(?:updated|modified|changed)\b/i.test(question) &&
+    !/\b(?:added|merged|published|created|proposed)\b/i.test(question);
+
+  const orderedSpecs: BrcCatalogueRow[] = [];
+  const pushUnique = (row: BrcCatalogueRow | undefined): void => {
+    if (row && !orderedSpecs.some((existing) => existing.number === row.number)) {
+      orderedSpecs.push(row);
+    }
+  };
+  if (asksHighestNumber) {
+    pushUnique(highestNumbered);
+    for (const row of mostRecentlyAdded) pushUnique(row);
+    for (const row of mostRecentlyUpdated) pushUnique(row);
+  } else if (asksUpdated) {
+    for (const row of mostRecentlyUpdated) pushUnique(row);
+    for (const row of mostRecentlyAdded) pushUnique(row);
+    pushUnique(highestNumbered);
+  } else {
+    for (const row of mostRecentlyAdded) pushUnique(row);
+    for (const row of mostRecentlyUpdated) pushUnique(row);
+    pushUnique(highestNumbered);
+  }
+
+  for (const row of orderedSpecs) {
+    const doc = store.getById(`brc:${row.number}`);
+    if (doc) {
+      upsertHit(hits, storedHit(doc, tokens));
+      continue;
+    }
+    if (hopsUsed >= MAX_HOPS) {
+      break;
+    }
+    hopsUsed += 1;
+    const opened = getResource(root, store, `brc://spec/${row.number}`);
+    upsertHit(hits, withOpenedExcerpt(opened.hit, opened.text, tokens));
+  }
+
+  const shortRev = index.brc_revision ? index.brc_revision.slice(0, 7) : "";
+  const revNote = shortRev ? `, revision ${shortRev}` : "";
+  const supportIds = (list: BrcCatalogueRow[]): string[] => {
+    const ids = list
+      .map((row) => `brc:${row.number}`)
+      .filter((id) => hits.some((hit) => hit.id === id));
+    return ids.length > 0 ? ids : [catalogue.hit.id];
+  };
+
+  const claims: EvidenceClaim[] = [];
+  if (mostRecentlyAdded.length > 0 && latestAddedDate) {
+    const addedPlural = mostRecentlyAdded.length === 1 ? "BRC is" : "BRCs are";
+    const addedUpdatedDates = [
+      ...new Set(mostRecentlyAdded.map((row) => row.updated_at).filter((d): d is string => Boolean(d))),
+    ].sort((a, b) => b.localeCompare(a));
+    const maxAddedUpdated = addedUpdatedDates[0] ?? latestAddedDate;
+    const sharedNewerUpdate =
+      addedUpdatedDates.length === 1 && addedUpdatedDates[0]! > latestAddedDate
+        ? ` (last updated ${addedUpdatedDates[0]})`
+        : "";
+    const addedClaim: EvidenceClaim = {
+      text: `In the pinned BRC snapshot (${rows.length} BRCs, fetched ${index.fetched_at}${revNote}), the most recently added ${addedPlural} ${formatBrcRowList(mostRecentlyAdded)}, added on ${latestAddedDate}${sharedNewerUpdate}.`,
+      support: supportIds(mostRecentlyAdded),
+      status: "supports",
+      confidence: "medium",
+    };
+
+    const sameAsAdded =
+      mostRecentlyUpdated.length === mostRecentlyAdded.length &&
+      mostRecentlyUpdated.every((row, i) => row.number === mostRecentlyAdded[i]?.number);
+    const updatedClaim: EvidenceClaim | undefined =
+      mostRecentlyUpdated.length > 0 && latestUpdatedDate && (asksUpdated || !sameAsAdded)
+        ? {
+            text: `In the pinned BRC snapshot (${rows.length} BRCs, fetched ${index.fetched_at}${revNote}), the most recently updated ${mostRecentlyUpdated.length === 1 ? "BRC is" : "BRCs are"} ${formatBrcRowList(mostRecentlyUpdated)}, updated on ${latestUpdatedDate}.`,
+            support: supportIds(mostRecentlyUpdated),
+            status: "supports",
+            confidence: "medium",
+          }
+        : undefined;
+
+    const highestDiffers = !mostRecentlyAdded.some((row) => row.number === highestNumbered.number);
+    const highestClaim: EvidenceClaim | undefined =
+      asksHighestNumber || highestDiffers
+        ? {
+            text: `BRC numbers are not assigned strictly chronologically: the highest-numbered BRC in the pinned snapshot is BRC-${highestNumbered.number} ("${highestNumbered.title}"${highestNumbered.added_at ? `, added ${highestNumbered.added_at}` : ""}).`,
+            support: supportIds([highestNumbered]),
+            status: "supports",
+            confidence: "medium",
+          }
+        : undefined;
+
+    if (asksHighestNumber) {
+      if (highestClaim) claims.push(highestClaim);
+      claims.push(addedClaim);
+      if (updatedClaim) claims.push(updatedClaim);
+    } else if (asksUpdated) {
+      if (updatedClaim) claims.push(updatedClaim);
+      claims.push(addedClaim);
+      if (highestClaim) claims.push(highestClaim);
+    } else {
+      claims.push(addedClaim);
+      if (updatedClaim && latestUpdatedDate && latestUpdatedDate > maxAddedUpdated) {
+        claims.push(updatedClaim);
+      }
+      if (highestClaim) claims.push(highestClaim);
+    }
+  } else {
+    claims.push({
+      text: `In the pinned BRC snapshot (${rows.length} BRCs, fetched ${index.fetched_at}${revNote}), the highest-numbered BRC is BRC-${highestNumbered.number} ("${highestNumbered.title}").`,
+      support: supportIds([highestNumbered]),
+      status: "supports",
+      confidence: "medium",
+    });
+    gaps.push(
+      "The pinned brc_index.json does not record per-BRC addition dates, so chronological recency cannot be distinguished from BRC numbering.",
+    );
+  }
+
+  // Attach the catalogue hit with a compact summary excerpt (avoiding raw JSON truncation).
+  const catalogueSummary = claims.map((claim) => claim.text).join(" ");
+  upsertHit(hits, {
+    ...catalogue.hit,
+    excerpt: catalogueSummary.slice(0, 600),
+  });
+
+  gaps.push(pinGap);
+
+  // Preserve the lead-first invariant: hits[0] is the primary support of claims[0].
+  const leadId = claims[0]?.support[0];
+  if (leadId) {
+    const leadIdx = hits.findIndex((hit) => hit.id === leadId);
+    const leadHit = leadIdx > 0 ? hits.splice(leadIdx, 1)[0] : undefined;
+    if (leadHit) {
+      hits.unshift(leadHit);
+    }
+  }
+
+  return finish({
+    question,
+    classifiedAs: "spec",
+    network,
+    hopsUsed,
+    index,
+    needs,
+    claims,
+    hits,
+    gaps,
+    contradictions,
+    recommendedNext,
+    answerSketch: catalogueSummary,
+  });
 }
 
 // A Bitcoin-history question asks about the 2014–2017 governance/funding record (the block

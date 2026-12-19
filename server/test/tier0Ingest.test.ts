@@ -667,4 +667,49 @@ describe("refreshTier0", () => {
     expect(manifest.repos.find((r) => r.repo === "bsv-blockchain/ts-sdk")?.sha).toBe("abc1234");
     expect(manifest.repos.find((r) => r.repo === "bsv-blockchain/go-sdk")?.sha).toBe(freshHead);
   });
+
+  it("records per-BRC added_at and updated_at when fetchBrcDates supplies git dates and validates committed brc_index.json", async () => {
+    const root = freshRoot();
+    const tier0Root = freshTier0();
+    const brcTarball = readFileSync(join(TARBALLS, "brcs-1a2b3c4.tar.gz"));
+    const fetch = (async () => new Response(new Uint8Array(brcTarball))) as typeof fetch;
+
+    await refreshTier0({
+      root,
+      tier0Root,
+      repos: [
+        { repo: "bsv-blockchain/BRCs", sha: "1a2b3c4", package: null, language: "spec", role: "standards" },
+      ],
+      allowRefresh: true,
+      fetch,
+      fetchBrcDates: () =>
+        new Map([
+          [62, { added_at: "2023-08-07", updated_at: "2026-11-11" }],
+          [100, { added_at: "2024-11-07", updated_at: "2026-10-29" }],
+        ]),
+    });
+
+    const fixtureIndex = JSON.parse(readFileSync(join(root, "reference", "brc_index.json"), "utf8")) as {
+      brcs: Array<{ number: number; added_at?: string; updated_at?: string }>;
+    };
+    expect(fixtureIndex.brcs.find((row) => row.number === 62)).toMatchObject({
+      added_at: "2023-08-07",
+      updated_at: "2026-11-11",
+    });
+    expect(fixtureIndex.brcs.find((row) => row.number === 100)).toMatchObject({
+      added_at: "2024-11-07",
+      updated_at: "2026-10-29",
+    });
+
+    // Committed catalogue invariant: every pinned BRC carries valid ISO added_at <= updated_at.
+    const committed = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, "..", "..", "reference", "brc_index.json"), "utf8"),
+    ) as { brcs: Array<{ number: number; added_at?: string; updated_at?: string }> };
+    expect(committed.brcs.length).toBeGreaterThan(200);
+    for (const row of committed.brcs) {
+      expect(row.added_at, `BRC-${row.number} added_at`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(row.updated_at, `BRC-${row.number} updated_at`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(row.added_at! <= row.updated_at!, `BRC-${row.number} date order`).toBe(true);
+    }
+  });
 });

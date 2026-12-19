@@ -6,12 +6,14 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { writeCapabilityGraph } from "./capabilityGraph.js";
 import { scanExports, type ScannedSymbol } from "./exportScan.js";
@@ -35,6 +37,11 @@ export type Tier0RepoPin = {
   successor?: string;
 };
 
+export type BrcDateStamp = {
+  added_at: string;
+  updated_at: string;
+};
+
 export type RefreshTier0Options = {
   root: string;
   tier0Root: string;
@@ -45,6 +52,12 @@ export type RefreshTier0Options = {
   label?: string;
   /** When true, resolve current GitHub HEAD for every non-archived repo instead of reusing `row.sha`. */
   resolveLatest?: boolean;
+  /**
+   * Optional per-BRC commit-date lookup (`added_at` / `updated_at`, UTC `YYYY-MM-DD`).
+   * Defaults to a blobless bare `git log` pass when running with the real global `fetch`;
+   * offline tests using a mocked `fetch` skip live git clones unless they supply this hook.
+   */
+  fetchBrcDates?: (repo: string, sha: string) => Map<number, BrcDateStamp>;
 };
 
 export type RefreshTier0Result = {
@@ -298,7 +311,10 @@ export async function refreshTier0(options: RefreshTier0Options): Promise<Refres
   }
   const brcs = brcPlan ? writeBrcBodies(brcDest, brcPlan) : 0;
   if (brcPlan) {
-    writeBrcIndex(options.root, brcPlan, brcSources, label);
+    const brcDateLookup =
+      options.fetchBrcDates ??
+      (options.fetch === globalThis.fetch ? readBrcDatesFromGitHistory : undefined);
+    writeBrcIndex(options.root, brcPlan, brcSources, label, brcDateLookup);
   }
   const vectors = vectorPlan ? writeVectors(vectorDest, vectorPlan) : 0;
   const docsResult = writeRepoDocs(join(options.tier0Root, "docs"), docsPlan);
@@ -399,9 +415,65 @@ type BrcIndexRow = {
   html_url: string;
   in_tree: boolean;
   authority: number;
+  added_at?: string;
+  updated_at?: string;
   implementations: string[];
   education_themes: string[];
 };
+
+/**
+ * Extracts per-BRC `added_at` and `updated_at` dates (UTC `YYYY-MM-DD`) at a pinned commit SHA
+ * via a blobless bare clone (`--filter=blob:none --bare`). Tracking by `NNNN.md` filename rather
+ * than directory path preserves original `added_at` when a BRC moves between categories.
+ */
+function readBrcDatesFromGitHistory(repo: string, sha: string): Map<number, BrcDateStamp> {
+  const out = new Map<number, BrcDateStamp>();
+  const dir = mkdtempSync(join(tmpdir(), "bsv-aio-brc-dates-"));
+  try {
+    execFileSync(
+      "git",
+      ["clone", "--filter=blob:none", "--bare", "--quiet", `https://github.com/${repo}.git`, dir],
+      { stdio: ["ignore", "pipe", "pipe"], timeout: 60_000 },
+    );
+    const log = execFileSync(
+      "git",
+      ["--git-dir", dir, "log", "--first-parent", "-m", "-M", "--format=COMMIT\t%cI", "--name-status", sha],
+      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 60_000 },
+    );
+    let currentDate = "";
+    for (const line of log.split("\n")) {
+      if (line.startsWith("COMMIT\t")) {
+        const parsed = new Date(line.slice(7).trim());
+        currentDate = Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().slice(0, 10);
+        continue;
+      }
+      if (!line || !currentDate) {
+        continue;
+      }
+      const parts = line.split("\t");
+      if (parts[0] === "D") {
+        continue;
+      }
+      const target = parts.length >= 3 ? parts[2] : parts[1];
+      const match = target ? /(?:^|\/)(\d{4})\.md$/.exec(target) : null;
+      if (!match) {
+        continue;
+      }
+      const num = Number(match[1]);
+      const existing = out.get(num);
+      if (!existing) {
+        out.set(num, { added_at: currentDate, updated_at: currentDate });
+      } else {
+        existing.added_at = currentDate;
+      }
+    }
+  } catch {
+    return out;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  return out;
+}
 
 /** Parses a standards checkout's SUMMARY.md into a `path → title` map for catalogue titles. */
 function parseSummaryTitles(checkout: string): Map<string, string> {
@@ -439,12 +511,40 @@ function writeBrcIndex(
   plan: BrcBodyPlan,
   sources: Array<{ checkout: string; sha: string; repo: string }>,
   label: string,
+  fetchBrcDates?: (repo: string, sha: string) => Map<number, BrcDateStamp>,
 ): number {
+  const indexPath = join(root, "reference", "brc_index.json");
+  const previousFile = existsSync(indexPath)
+    ? (JSON.parse(readFileSync(indexPath, "utf8")) as {
+        count?: unknown;
+        brcs?: Array<{ number?: unknown; added_at?: unknown; updated_at?: unknown }>;
+      })
+    : undefined;
+  const previousDates = new Map<number, BrcDateStamp>();
+  if (Array.isArray(previousFile?.brcs)) {
+    for (const prev of previousFile.brcs) {
+      if (
+        typeof prev.number === "number" &&
+        typeof prev.added_at === "string" &&
+        typeof prev.updated_at === "string"
+      ) {
+        previousDates.set(prev.number, { added_at: prev.added_at, updated_at: prev.updated_at });
+      }
+    }
+  }
   const titles = new Map<string, string>();
+  const liveDates = new Map<number, BrcDateStamp>();
   for (const source of sources) {
     for (const [path, title] of parseSummaryTitles(source.checkout)) {
       if (!titles.has(path)) {
         titles.set(path, title);
+      }
+    }
+    if (fetchBrcDates) {
+      for (const [num, stamp] of fetchBrcDates(source.repo, source.sha)) {
+        if (!liveDates.has(num)) {
+          liveDates.set(num, stamp);
+        }
       }
     }
   }
@@ -452,6 +552,7 @@ function writeBrcIndex(
   for (const file of plan.files) {
     const number = Number(file.name.slice(0, 4));
     const category = file.rel.includes("/") ? (file.rel.split("/")[0] ?? "") : "";
+    const stamp = liveDates.get(number) ?? previousDates.get(number);
     rows.push({
       number,
       id: `BRC-${number}`,
@@ -462,15 +563,13 @@ function writeBrcIndex(
       html_url: `https://github.com/${file.repo}/blob/master/${file.rel}`,
       in_tree: true,
       authority: category === "opinions" ? 4 : 1,
+      ...(stamp ? { added_at: stamp.added_at, updated_at: stamp.updated_at } : {}),
       implementations: [],
       education_themes: [],
     });
   }
   rows.sort((a, b) => a.number - b.number);
-  const indexPath = join(root, "reference", "brc_index.json");
-  const previous = existsSync(indexPath)
-    ? (JSON.parse(readFileSync(indexPath, "utf8")) as { count?: unknown }).count
-    : 0;
+  const previous = previousFile?.count ?? 0;
   assertRetention(
     label,
     "BRC catalogue entries",

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18",
+  "generated": "2026-12-19",
   "policy": "Query path reads committed cards only. Refresh fetches the GitHub tarball at the pinned SHA (or resolves HEAD with --latest for non-archived repos) when BSV_AIO_ALLOW_REFRESH=1.",
   "repos": [
     {
@@ -102,7 +102,7 @@
     },
     {
       "repo": "bsv-blockchain/BRCs",
-      "sha": "cdad35ed6be4c1e8310770ed49f66630b338d4bc",
+      "sha": "c2cfa5d78d4588fa4c794025eb9de0185af3fee9",
       "package": null,
       "language": "spec",
       "role": "standards"

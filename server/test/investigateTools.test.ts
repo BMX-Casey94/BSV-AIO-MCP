@@ -1024,4 +1024,45 @@ describe("investigate", () => {
       expect(supply.contradictions.some((row) => row.id === nonConflict), nonConflict).toBe(false);
     }
   });
+
+  it("answers bare BRC recency and highest-number asks from brc_index.json with pin caveat", async () => {
+    for (const question of [
+      "What's the most recent BRC?",
+      "What is the latest BRC?",
+      "What are the newest BRCs?",
+    ]) {
+      const pkg = await callToolJson(client, "investigate", { question });
+      assertMatchesEvidenceSchema(pkg);
+      expect(pkg.classified_as).toBe("spec");
+      expect(pkg.claims[0]?.status).toBe("supports");
+      expect(pkg.claims[0]?.confidence).toBe("medium");
+      expect(pkg.claims[0]?.text).toMatch(/most recently added/i);
+      expect(pkg.claims[0]?.text).toContain("BRC-270");
+      expect(pkg.claims[0]?.text).toContain("BRC-269");
+      expect(pkg.claims[0]?.text).toContain("2026-12-16");
+      // Also distinguishes highest-numbered non-chronological BRC.
+      const combinedClaims = pkg.claims.map((c) => c.text).join(" ");
+      expect(combinedClaims).toContain("BRC-370");
+      expect(combinedClaims).toMatch(/not assigned strictly chronologically/i);
+      expect(pkg.hits[0]?.id).toBe("brc:270");
+      expect(pkg.hits.some((hit) => hit.id === "brc:370")).toBe(true);
+      expect(pkg.gaps.some((gap) => /pinned \(fetched /.test(gap))).toBe(true);
+    }
+
+    const highest = await callToolJson(client, "investigate", {
+      question: "What is the highest-numbered BRC?",
+    });
+    assertMatchesEvidenceSchema(highest);
+    expect(highest.claims[0]?.status).toBe("supports");
+    expect(highest.claims[0]?.text).toContain("BRC-370");
+    expect(highest.hits[0]?.id).toBe("brc:370");
+    expect(highest.claims.some((c) => c.text.includes("BRC-270"))).toBe(true);
+
+    // Topic-scoped recency asks must NOT be hijacked by the bare catalogue route.
+    const topicScoped = await callToolJson(client, "investigate", {
+      question: "What's the latest BRC for overlay services?",
+    });
+    assertMatchesEvidenceSchema(topicScoped);
+    expect(["brc:24", "brc:35"]).toContain(topicScoped.claims[0]?.support[0]);
+  });
 });
