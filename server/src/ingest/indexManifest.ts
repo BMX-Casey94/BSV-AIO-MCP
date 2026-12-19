@@ -23,6 +23,7 @@ export const SNAPSHOT_RELATIVE_PATHS = [
   "reference/web/bsvradar.md",
   "reference/web/integyrs.md",
   "reference/deny-list.json",
+  "reference/agent-failure-modes.md",
   "reference/security-advisories.json",
   "reference/tier0/manifest.json",
   "reference/tier0/packages.json",

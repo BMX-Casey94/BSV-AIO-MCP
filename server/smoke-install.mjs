@@ -48,7 +48,7 @@ const timeout = setTimeout(() => {
   process.exit(1);
 }, 90000);
 
-await call("initialize", {
+const init = await call("initialize", {
   protocolVersion: "2024-11-05",
   capabilities: {},
   clientInfo: { name: "smoke-install", version: "0.0.0" },
@@ -69,13 +69,17 @@ const pkg = JSON.parse(probeText);
 clearTimeout(timeout);
 server.kill();
 
+const instructions = init.result?.instructions;
 const lead = pkg.claims?.[0]?.support?.[0];
 const ok =
+  typeof instructions === "string" &&
+  instructions.includes("policy://agent-failure-modes") &&
   counts.counts?.brcs > 0 &&
   pkg.claims?.[0]?.status === "supports" &&
   pkg.claims?.[0]?.support?.includes("brc:62");
 
 console.log(`index status: ${statusText.slice(0, 200)}`);
+console.log(`instructions chars: ${typeof instructions === "string" ? instructions.length : 0}`);
 console.log(`investigate: claim=${pkg.claims?.[0]?.status} lead=${lead} confidence=${pkg.claims?.[0]?.confidence}`);
 if (!ok) console.log(`raw investigate: ${probeText.slice(0, 400)}`);
 console.log(ok ? "SMOKE PASS" : "SMOKE FAIL");

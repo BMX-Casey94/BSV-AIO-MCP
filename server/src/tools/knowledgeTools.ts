@@ -510,6 +510,19 @@ export function getResource(
     }
   }
 
+  // Served from disk, not ingested into FTS (its breadth across fees, wallets, SDKs, and
+  // broadcasting would swamp lexical retrieval and distort investigate rankings).
+  if (uri === "policy://agent-failure-modes") {
+    const text = readSnapshotFile(root, "reference/agent-failure-modes.md");
+    if (text !== undefined) {
+      return {
+        uri,
+        text,
+        hit: fileHit(uri, "Common BSV agent failure modes", "doc", 3, text, pin),
+      };
+    }
+  }
+
   if (uri === "advisory://index") {
     const text = readSnapshotFile(root, "reference/security-advisories.json");
     if (text !== undefined) {

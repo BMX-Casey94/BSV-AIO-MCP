@@ -19,6 +19,20 @@ export type CreatedServer = {
   cacheHit?: boolean;
 };
 
+export const SERVER_INSTRUCTIONS_MAX_CHARS = 1250;
+
+export const SERVER_INSTRUCTIONS = [
+  "BSV-AIO-MCP is a read-only BSV knowledge server over pinned snapshots (no live HTTP or actuation).",
+  "When working on Bitcoin SV (BSV) code, packages, or protocols:",
+  "1. Fees: never hardcode legacy rates (1 sat/byte, 500 sat/kB); query broadcaster policy or use the wallet fee model.",
+  "2. Wallets: default user apps to BRC-100 (WalletClient); avoid window.yours, archived spv-wallet/metanet-desktop, Centi, or browser WIF custody.",
+  "3. Packages: in TypeScript use @bsv/sdk (>= 2), not bsv v1. Call check_dependency (with @version when known) before installing BSV packages.",
+  "4. Protocol: no SegWit, Taproot, PSBT, RBF, or Lightning on BSV; use native Script, OP_FALSE OP_RETURN for data, SPV/BEEF (BRC-62), and BRC-100.",
+  "5. Broadcasting: avoid retired mAPI. Prefer BSV Broadcaster (POST /tx, Raw/EF only — convert BEEF to EF) or ARC (POST /v1/tx); never mix endpoints.",
+  "6. Networks: small low-value mainnet tests are fine (often preferred given sub-penny fees); use ttn/tstn for larger/destructive runs, call network_guard, and keep main/ttn/tstn storage separate.",
+  'Use get_index_status for snapshot currency, investigate for technical queries, and get_resource("policy://agent-failure-modes") for the full checklist.',
+].join("\n");
+
 export function createServer(config: ServerConfig): McpServer {
   return createServerWithStore(config).server;
 }
@@ -26,10 +40,15 @@ export function createServer(config: ServerConfig): McpServer {
 export function createServerWithStore(config: ServerConfig): CreatedServer {
   const { store, cacheHit } = openPreparedStore(config);
 
-  const server = new McpServer({
-    name: "bsv-aio-mcp",
-    version: "1.4.1",
-  });
+  const server = new McpServer(
+    {
+      name: "bsv-aio-mcp",
+      version: "1.4.2",
+    },
+    {
+      instructions: SERVER_INSTRUCTIONS,
+    },
+  );
 
   server.tool(
     "get_index_status",

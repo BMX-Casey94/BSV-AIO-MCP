@@ -95,6 +95,7 @@ See `evidence-package.schema.json`. Return type of `investigate` / `design_revie
 | `ops://ordinality` | `reference/ordinality-rules.md` |
 | `repo://registry` | `reference/repo_registry.json` |
 | `repo://deny` | `reference/deny-list.json` |
+| `policy://agent-failure-modes` | `reference/agent-failure-modes.md` (served from disk; not ingested into FTS) |
 | `advisory://index` | `reference/security-advisories.json` (pinned GitHub Security Advisories for Tier 0/1 repos) |
 | `advisory://{GHSA-ID}` | Formatted security advisory card (ingested, kind `doc`, authority 2) |
 | `repo://tier0` | `reference/tier0/manifest.json` |

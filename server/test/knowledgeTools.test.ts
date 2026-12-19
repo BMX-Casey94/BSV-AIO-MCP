@@ -3,7 +3,11 @@ import { resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { defaultConfig } from "../src/config.js";
-import { createServerWithStore } from "../src/server.js";
+import {
+  createServerWithStore,
+  SERVER_INSTRUCTIONS,
+  SERVER_INSTRUCTIONS_MAX_CHARS,
+} from "../src/server.js";
 import { openDatabase } from "../src/store/db.js";
 import { createKnowledgeStore, type KnowledgeStore } from "../src/store/knowledgeStore.js";
 import { ingestSnapshots } from "../src/ingest/snapshotIngest.js";
@@ -197,5 +201,66 @@ describe("knowledge tools", () => {
     const essayHits = essayPayload.hits as TypedHit[];
     expect(essayHits.length).toBeGreaterThan(0);
     expect(essayHits[0]?.id).toContain("why-i-troll");
+  });
+
+  it("returns concise invariant instructions on MCP initialize within budget", () => {
+    const instructions = client.getInstructions();
+    expect(instructions).toBe(SERVER_INSTRUCTIONS);
+    expect(instructions).toBeDefined();
+    expect(instructions!.length).toBeGreaterThan(200);
+    expect(instructions!.length).toBeLessThanOrEqual(SERVER_INSTRUCTIONS_MAX_CHARS);
+    for (const marker of [
+      "BRC-100",
+      "@bsv/sdk",
+      "check_dependency",
+      "OP_FALSE OP_RETURN",
+      "BSV Broadcaster",
+      "network_guard",
+      "mainnet",
+      'get_resource("policy://agent-failure-modes")',
+    ]) {
+      expect(instructions, marker).toContain(marker);
+    }
+  });
+
+  it("serves policy://agent-failure-modes from disk without ingesting it into FTS, and every cited URI resolves", async () => {
+    // Must not exist in SQLite FTS so its breadth across topics cannot skew search/investigate rankings.
+    expect(store.getByLocator("policy://agent-failure-modes")).toBeUndefined();
+    const search = await callToolJson(client, "search_knowledge", {
+      query: "Common BSV agent failure modes",
+    });
+    const searchHits = search.hits as TypedHit[];
+    expect(searchHits.some((hit) => hit.locator === "policy://agent-failure-modes")).toBe(false);
+
+    const payload = await callToolJson(client, "get_resource", {
+      uri: "policy://agent-failure-modes",
+    });
+    expect(payload.uri).toBe("policy://agent-failure-modes");
+    const text = String(payload.text);
+    expect(text).toContain("# Common BSV Agent Failure Modes");
+    expect(text).toContain("policy.miningFee.satoshis");
+    expect(text).toContain("OP_FALSE OP_RETURN");
+    expect(payload.hit).toEqual(
+      expect.objectContaining({
+        locator: "policy://agent-failure-modes",
+        kind: "doc",
+        authority: 3,
+      }),
+    );
+
+    // Every canonical pinned URI cited inside the failure-modes table must resolve cleanly.
+    const citedUris = [
+      ...new Set(
+        text.match(
+          /\b(?:svc|web|repo|advisory|ops|brc):\/\/[A-Za-z0-9._/-]+/g,
+        ) ?? [],
+      ),
+    ];
+    expect(citedUris.length).toBeGreaterThanOrEqual(10);
+    for (const uri of citedUris) {
+      const res = await callToolJson(client, "get_resource", { uri });
+      expect(String(res.text), uri).not.toContain("not present in the pinned snapshot");
+      expect(String(res.text).length, uri).toBeGreaterThan(20);
+    }
   });
 });
