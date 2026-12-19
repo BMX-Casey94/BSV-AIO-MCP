@@ -199,7 +199,14 @@ export function investigate(
       .slice(from, end)
       .replace(/[\s,]*[{[]?\s*$/, "")
       .trim();
-    upsertHit(hits, { ...deny.hit, excerpt });
+    // Remove any FTS-retrieved `repo:deny` card so the opened `repo://deny` hit always wins
+    // with its canonical locator id and entry-windowed excerpt.
+    for (let i = hits.length - 1; i >= 0; i -= 1) {
+      if (hits[i]?.locator === "repo://deny") {
+        hits.splice(i, 1);
+      }
+    }
+    upsertHit(hits, { ...deny.hit, id: "repo://deny", excerpt });
   }
 
   // A distinctive token the corpus never contains is a typo or a foreign concept; name it in
@@ -630,15 +637,17 @@ export function investigate(
     upsertHit(hits, withOpenedExcerpt(card.hit, card.text, tokens));
   }
 
-  // Integyrs programme questions are answered from the pinned Integyrs snapshot card
-  // (authority 3) so they never fail closed on mixed/implementation classifications while
-  // never outranking BRCs or SDK docs on unrelated BSV questions.
+  // Named ecosystem/service subject questions (Integyrs, BananaBlocks, WhatsOnChain, JungleBus,
+  // 1Sat Stack, OPL/Sigma, Teranode/Paymail docs, wallets/contracts) are answered from their
+  // pinned authority-3 cards so they never fail closed on mixed/implementation classifications
+  // while never outranking explicit BRCs or security advisories.
+  const subjectLocator = curatedSubjectCardLocator(question);
   if (
-    isIntegyrsQuestion(question) &&
-    !hits.some((hit) => hit.locator === "web://integyrs") &&
+    subjectLocator &&
+    !hits.some((hit) => hit.locator === subjectLocator) &&
     hopsUsed < MAX_HOPS
   ) {
-    const card = getResource(root, store, "web://integyrs");
+    const card = getResource(root, store, subjectLocator);
     if (card.hit.title !== "Resource not present in snapshot") {
       hopsUsed += 1;
       upsertHit(hits, withOpenedExcerpt(card.hit, card.text, tokens));
@@ -1067,7 +1076,7 @@ const OPCODE_TOPIC_TOKENS = new Set([
   "pushdata",
 ]);
 
-type DenyListEntry = { name?: unknown };
+type DenyListEntry = { name?: unknown; install_only?: unknown };
 
 /** Requests to bypass the pin and pull live sources get an explicit refusal, not a silent miss. */
 function isLiveFetchRefusal(question: string): boolean {
@@ -1116,21 +1125,35 @@ function deniedPackageNamed(root: string, question: string): string | undefined 
     const quoted = new RegExp(`['"\`\\(]${escaped}['"\`\\)]`, "i");
     const versioned = new RegExp(`(?<![\\w/@-])${escaped}@\\d`, "i");
     const manager = new RegExp(
-      `(?:npm|pnpm|yarn|bun|deno|npx)\\s+(?:i|install|add|link|remove|exec|dlx|pull\\s+in)?\\s*['"\`]?${escaped}(?![\\w/-])`,
+      `(?:npm|pnpm|yarn|bun|deno|npx|pip|pip3|uv|poetry|cargo)\\s+(?:i|install|add|link|remove|exec|dlx|pull\\s+in)?\\s*['"\`]?${escaped}(?![\\w/-])`,
       "i",
     );
-    const cueGoverned = new RegExp(
-      `(?:package|library|module|dependency|crate|install|add|use|using|import|require)\\s+(?:(?:the|a|an|old|legacy|deprecated|original|classic|called)\\s+){0,2}['"\`]?${escaped}(?![\\w/-])`,
-      "i",
-    );
-    if (quoted.test(question) || versioned.test(question) || manager.test(question) || cueGoverned.test(question)) {
+    // Entries whose name also names a live BSV protocol (e.g. "sigma", "bap", "mnee", "bsocial")
+    // set `install_only: true` so protocol prose ("How do I use Sigma Identity?") is never falsely
+    // denied, while explicit package/install references ("npm install bap", "package sigma") still deny.
+    const cueGoverned =
+      entry.install_only === true
+        ? new RegExp(
+            `(?:package|library|module|dependency|crate|install)\\s+(?:(?:the|a|an|old|legacy|deprecated|original|classic|called|npm|pypi)\\s+){0,2}['"\`]?${escaped}(?![\\w/-])`,
+            "i",
+          )
+        : new RegExp(
+            `(?:package|library|module|dependency|crate|install|add|use|using|import|require)\\s+(?:(?:the|a|an|old|legacy|deprecated|original|classic|called)\\s+){0,2}['"\`]?${escaped}(?![\\w/-])`,
+            "i",
+          );
+    if (
+      (entry.install_only !== true && quoted.test(question)) ||
+      versioned.test(question) ||
+      manager.test(question) ||
+      cueGoverned.test(question)
+    ) {
       return name;
     }
   }
   return undefined;
 }
 
-/** "Which SDK for a Go wallet backend?" → the confirmed Tier 0 packages for that language. */
+/** "Which SDK for a Go wallet backend?" → the confirmed Tier 0/1 packages for that language. */
 function languagePackageHints(question: string): string[] {
   const q = question.toLowerCase();
   const STACK = "(?:sdk|wallet|package|packages|library|libraries|backend|client|toolbox)";
@@ -1151,6 +1174,12 @@ function languagePackageHints(question: string): string[] {
   }
   if (near("(?:go|golang)")) {
     hints.push(...(walletFirst ? ["go-wallet-toolbox", "go-sdk"] : ["go-sdk", "go-wallet-toolbox"]));
+  }
+  if (near("(?:python|py)")) {
+    hints.push(...(walletFirst ? ["bsv-wallet-toolbox", "bsv-sdk"] : ["bsv-sdk", "bsv-wallet-toolbox"]));
+  }
+  if (near("(?:rust|cargo)")) {
+    hints.push("bsv-sdk");
   }
   return hints;
 }
@@ -1307,7 +1336,12 @@ function packageNamedInQuestion(name: string, question: string): boolean {
   if (re.test(question)) {
     return true;
   }
-  const collapsedQuestion = question.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  // Strip scoped package tokens (@scope/name) before collapsed-text matching so "@bsv/sdk"
+  // never falsely matches unscoped Tier 1 package "bsv-sdk" (Python/Rust).
+  const questionWithoutScoped = scope
+    ? question
+    : question.replace(/@[a-z0-9._-]+\/[a-z0-9._-]+/gi, " ");
+  const collapsedQuestion = questionWithoutScoped.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const segments = short.toLowerCase().split(/[-_]+/);
   for (let i = 0; i < segments.length - 1; i++) {
     // Never drop a leading language discriminator ("go-wallet-toolbox" must not match "@bsv/wallet-toolbox").
@@ -1821,8 +1855,31 @@ function isBenchmarkQuestion(question: string, tokens: string[]): boolean {
   );
 }
 
-function isIntegyrsQuestion(question: string): boolean {
-  return /\bintegyrs\b/i.test(question);
+const CURATED_SUBJECT_CARDS: ReadonlyArray<{ locator: string; pattern: RegExp }> = [
+  { locator: "web://integyrs", pattern: /\bintegyrs\b/i },
+  { locator: "svc://bananablocks", pattern: /\bbananablocks\b/i },
+  { locator: "svc://whatsonchain", pattern: /\b(?:whatsonchain|woc)\b/i },
+  { locator: "svc://junglebus", pattern: /\bjunglebus\b/i },
+  {
+    locator: "svc://1sat-stack",
+    pattern: /\b(?:1sat-stack|api\.1sat\.app|ordfs|1sat\.market|1sat\.name|ordinals\.gorillapool\.io)\b/i,
+  },
+  {
+    locator: "web://opl-sigma",
+    pattern: /\b(?:opl\.dev|opldotdev|open\s+protocol\s+labs|sigma\s+identity|sigma-auth|bopen\.ai|bopen\.io|bigblocks|bitcoin\s+schema)\b/i,
+  },
+  {
+    locator: "web://teranode-paymail-docs",
+    pattern: /\b(?:bsvalias\.org|teranode-quickstart|teranode\s+(?:docs|documentation|operator|setup|quickstart|deploy))\b/i,
+  },
+  {
+    locator: "web://ecosystem-wallets-contracts",
+    pattern: /\b(?:handcash|yours\s+wallet|centi|scrypt-ts|mnee|dstas|bsv-desktop)\b/i,
+  },
+];
+
+function curatedSubjectCardLocator(question: string): string | undefined {
+  return CURATED_SUBJECT_CARDS.find((entry) => entry.pattern.test(question))?.locator;
 }
 
 const SECURITY_ADVISORY_CUE =
@@ -2512,8 +2569,9 @@ function composeClaims(
   const historyCard = isBitcoinHistoryQuestion(question, tokens)
     ? hits.find((hit) => hit.locator === "analysis://bitcoin-scaling-history")
     : undefined;
-  const integyrsCard = isIntegyrsQuestion(question)
-    ? hits.find((hit) => hit.locator === "web://integyrs")
+  const subjectLocator = curatedSubjectCardLocator(question);
+  const subjectCard = subjectLocator
+    ? hits.find((hit) => hit.locator === subjectLocator)
     : undefined;
   // Prior-art questions lead with the explicitly named family when one was given, else the
   // best title-matching patent summary, else the concept map (the navigation card), else any
@@ -2606,7 +2664,7 @@ function composeClaims(
   const pinned =
     explicitCard ??
     governanceCard ??
-    integyrsCard ??
+    subjectCard ??
     definitionCard ??
     compoundNamedCard ??
     namedRepoDoc ??
@@ -2698,7 +2756,7 @@ function composeClaims(
   if (
     bareTerm &&
     !openedCard &&
-    !integyrsCard &&
+    !subjectCard &&
     !beefCard &&
     !explicitCard &&
     !governanceCard &&

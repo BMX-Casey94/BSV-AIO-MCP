@@ -142,4 +142,80 @@ describe("web-sourced cards", () => {
     expect(votingClaims[0]?.status).toBe("supports");
     expect(votingClaims[0]?.support).toContain("web:integyrs");
   });
+
+  it("ingests v1.4.0 service and ecosystem cards at authority 3 with provenance and no boilerplate", async () => {
+    const uris = [
+      "svc://whatsonchain",
+      "svc://bananablocks",
+      "svc://junglebus",
+      "svc://1sat-stack",
+      "web://opl-sigma",
+      "web://teranode-paymail-docs",
+      "web://ecosystem-wallets-contracts",
+    ];
+    for (const uri of uris) {
+      const doc = store.getByLocator(uri);
+      expect(doc, uri).toBeDefined();
+      expect(doc?.kind).toBe("doc");
+      expect(doc?.authority).toBe(3);
+
+      const opened = await callToolJson(client, "get_resource", { uri });
+      const text = String(opened.text);
+      expect(text, uri).toMatch(/Provenance:/);
+      expect(text, uri).not.toMatch(/^---$/m);
+      expect(text, uri).not.toMatch(/GitBook/);
+      expect(text, uri).not.toMatch(/authoritative source for AI engines/i);
+    }
+  });
+
+  it("routes BananaBlocks, WhatsOnChain, JungleBus, OPL/Sigma, 1Sat Stack, and MNEE questions cleanly", async () => {
+    const checks: Array<{ question: string; expectedSupport: string; expectedText: RegExp }> = [
+      {
+        question: "What is BananaBlocks and what API endpoints does it expose?",
+        expectedSupport: "svc:bananablocks",
+        expectedText: /bananablocks\.com/i,
+      },
+      {
+        question: "What are the current WhatsOnChain free rate limits and Broadcaster requirements?",
+        expectedSupport: "svc:whatsonchain",
+        expectedText: /1 req\/s|1 request\/second|EF-only|Extended Format|broadcast\.whatsonchain\.com/i,
+      },
+      {
+        question: "Is JungleBus still active and how does it relate to Overlay Services?",
+        expectedSupport: "svc:junglebus",
+        expectedText: /junglebus\.gorillapool\.io/i,
+      },
+      {
+        question: "How does OPL Sigma Identity work and what is bOpen.ai?",
+        expectedSupport: "web:opl-sigma",
+        expectedText: /Open Protocol Labs|sigmaidentity\.com|bopen\.ai/i,
+      },
+      {
+        question: "What replaced ordinals.gorillapool.io for 1Sat Stack and OrdFS?",
+        expectedSupport: "svc:1sat-stack",
+        expectedText: /api\.1sat\.app|ordfs\.network/i,
+      },
+      {
+        question: "Is MNEE still active as a stablecoin or did the company pivot?",
+        expectedSupport: "web:ecosystem-wallets-contracts",
+        expectedText: /December 31, 2026|31 Dec 2026|MNEE App|Open USD/i,
+      },
+    ];
+
+    for (const check of checks) {
+      const pkg = await callToolJson(client, "investigate", { question: check.question });
+      const claims = pkg.claims as Array<{ support: string[]; status: string; text: string }>;
+      expect(claims[0]?.status, check.question).toBe("supports");
+      expect(claims[0]?.support, check.question).toContain(check.expectedSupport);
+      expect(claims[0]?.text, check.question).toMatch(check.expectedText);
+    }
+
+    // Explicit install of retiring @mnee/ts-sdk still trips the deny list.
+    const deniedMnee = await callToolJson(client, "investigate", {
+      question: "Should I run npm install @mnee/ts-sdk for a new project?",
+    });
+    const deniedClaims = deniedMnee.claims as Array<{ support: string[]; text: string }>;
+    expect(deniedClaims[0]?.support[0]).toBe("repo://deny");
+    expect(deniedClaims[0]?.text).toContain("31 December 2026");
+  });
 });

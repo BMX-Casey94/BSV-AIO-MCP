@@ -76,13 +76,46 @@ describe("checkDependency", () => {
   });
 
   it("allows confirmed Tier 1 ecosystem packages and keeps unconfirmed forks unknown", () => {
-    expect(checkDependency(ROOT, "@1sat/actions").status).toBe("allowed");
-    expect(checkDependency(ROOT, "@1sat/wallet").status).toBe("allowed");
-    expect(checkDependency(ROOT, "@1sat/templates").status).toBe("allowed");
-    expect(checkDependency(ROOT, "bitcoin-backup").status).toBe("allowed");
-    expect(checkDependency(ROOT, "broadcaster").status).toBe("allowed");
+    for (const pkg of [
+      "@1sat/actions",
+      "@1sat/wallet",
+      "@1sat/templates",
+      "bitcoin-backup",
+      "broadcaster",
+      "sigma-protocol",
+      "@opl.dev/vault",
+      "bsv-bap",
+      "bitcoin-auth",
+      "@sigma-auth/better-auth-plugin",
+      "1sat-stack",
+      "go-junglebus",
+      "bananablocks-cli",
+      "bsv-sdk",
+      "bsv-wallet-toolbox",
+      "dxs-bsv-token-sdk",
+      "@handcash/sdk",
+    ]) {
+      expect(checkDependency(ROOT, pkg).status, pkg).toBe("allowed");
+    }
     // Interim personal-fork repack superseded by upstream @bsv/wallet-toolbox-client.
     expect(checkDependency(ROOT, "@bopen-io/wallet-toolbox-client").status).toBe("unknown");
+  });
+
+  it("denies retired MNEE packages, archived repos, and npm name collisions with successors", () => {
+    const mneeSdk = checkDependency(ROOT, "@mnee/ts-sdk");
+    expect(mneeSdk.status).toBe("denied");
+    expect(mneeSdk.reason).toContain("31 December 2026");
+    expect(mneeSdk.successor).toBeNull();
+
+    expect(checkDependency(ROOT, "mnee").status).toBe("denied");
+    expect(checkDependency(ROOT, "bap").successor).toBe("bsv-bap");
+    expect(checkDependency(ROOT, "sigma").successor).toBe("sigma-protocol");
+    expect(checkDependency(ROOT, "bsvlib").successor).toBe("bsv-sdk");
+    expect(checkDependency(ROOT, "stas-sdk").successor).toBe("dxs-bsv-token-sdk");
+    expect(checkDependency(ROOT, "dxs-stas-sdk").successor).toBe("dxs-bsv-token-sdk");
+    expect(checkDependency(ROOT, "bsv-blockchain/spv-wallet").successor).toBe("@bsv/wallet-toolbox");
+    expect(checkDependency(ROOT, "bsv-blockchain/metanet-desktop").successor).toBe("bsv-blockchain/bsv-desktop");
+    expect(checkDependency(ROOT, "b-open-io/1sat-skills").successor).toBe("b-open-io/1sat-sdk");
   });
 
   it("reports unknown for packages the snapshot says nothing about", () => {

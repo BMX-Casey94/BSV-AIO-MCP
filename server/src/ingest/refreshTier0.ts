@@ -75,21 +75,25 @@ const RETENTION_FLOOR = 0.8;
 const RETENTION_APPLIES_FROM = 2;
 /**
  * Only these manifest roles publish a package label; every other role keeps `package: null`.
- * Tier 0 uses sdk/wallet; Tier 1 adds service/library; Tier 2 "docs" pins a label and the
- * repo's own documentation but no symbol surface.
+ * Tier 0 uses sdk/wallet; Tier 1 adds service/library; "docs" pins the repository's markdown
+ * documentation without leaking website-build manifests into `packages.json`.
  */
-const PACKAGE_ROLES = new Set(["sdk", "wallet", "service", "library", "docs"]);
+const PACKAGE_ROLES = new Set(["sdk", "wallet", "service", "library"]);
 /** Symbols are scanned only for repos a consumer imports; servers and docs-only repos are not. */
 const SYMBOL_ROLES = new Set(["sdk", "wallet", "library"]);
 /** Repo documentation worth snapshotting: the README, `docs/**` markdown, and `examples/**` code. */
 const DOCS_ROLES = new Set(["sdk", "wallet", "service", "library", "docs", "templates", "specs"]);
 const DOCS_PER_REPO_CAP = 50;
+const DOCS_REPO_CAP = 80;
 const MONOREPO_DOCS_PER_REPO_CAP = 250;
 const MONOREPO_PKG_READMES_CAP = 120;
+const MONOREPO_SKILLS_CAP = 30;
 const EXAMPLES_PER_REPO_CAP = 25;
 const DOC_MAX_BYTES = 256 * 1024;
 const EXAMPLE_MAX_BYTES = 64 * 1024;
-const EXAMPLE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".go", ".py", ".md"]);
+const EXAMPLE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".go", ".py", ".rs", ".md"]);
+const BOILERPLATE_MD =
+  /^(?:LICENSE|CHANGELOG|CONTRIBUTING|CODE_OF_CONDUCT|CLAUDE|AGENTS|SUMMARY|NOTICE|PATENTS)(?:\.mdx?)?$/i;
 /** Nested READMEs inside test/fixture/example/src subtrees are noise that crowds out real package READMEs. */
 const INTERNAL_PACKAGE_README =
   /(?:^|\/)(?:__tests__|__tests|test|tests|fixtures|examples?|docs|src|deploy|guides)\//i;
@@ -767,14 +771,27 @@ function planRepoDocs(
     const all = walkFiles(source.checkout);
     const size = (rel: string): number => statSync(join(source.checkout, ...rel.split("/"))).size;
     const readme = all.filter((rel) => /^README\.md$/i.test(rel));
-    const docs = all
-      .filter((rel) => /^docs\//i.test(rel) && /\.mdx?$/i.test(rel))
-      // docs/plans/ and docs/superpowers/ hold internal roadmaps and agent working documents
-      // (unimplemented intentions), not documentation of shipped behaviour — quoting them as
-      // fact would mislead answers.
-      .filter((rel) => !/^docs\/(plans|superpowers)\//i.test(rel))
-      .filter((rel) => size(rel) <= DOC_MAX_BYTES)
-      .slice(0, docsCap);
+    const rootGuides = all
+      .filter((rel) => !rel.includes("/") && /\.mdx?$/i.test(rel) && !/^README\.md$/i.test(rel))
+      .filter((rel) => !BOILERPLATE_MD.test(rel))
+      .filter((rel) => size(rel) <= DOC_MAX_BYTES);
+    const docs =
+      source.role === "docs"
+        ? all
+            .filter((rel) => /\.mdx?$/i.test(rel) && !/^README\.md$/i.test(rel))
+            .filter((rel) => !BOILERPLATE_MD.test(rel.split("/").pop() ?? ""))
+            .filter((rel) => !/^(?:docs\/)?(?:plans|superpowers)\//i.test(rel))
+            .filter((rel) => !INTERNAL_PACKAGE_README.test(rel))
+            .filter((rel) => size(rel) <= DOC_MAX_BYTES)
+            .slice(0, DOCS_REPO_CAP)
+        : all
+            .filter((rel) => /^docs\//i.test(rel) && /\.mdx?$/i.test(rel))
+            // docs/plans/ and docs/superpowers/ hold internal roadmaps and agent working documents
+            // (unimplemented intentions), not documentation of shipped behaviour — quoting them as
+            // fact would mislead answers.
+            .filter((rel) => !/^docs\/(plans|superpowers)\//i.test(rel))
+            .filter((rel) => size(rel) <= DOC_MAX_BYTES)
+            .slice(0, docsCap);
     // Monorepos document each package in its own README — at any depth under packages/
     // (ts-stack nests them: packages/overlays/overlay is where the archived overlay-services
     // successor lives) — and deployable reference services under infra/*/.
@@ -783,6 +800,14 @@ function planRepoDocs(
       .filter((rel) => !isMonorepo || !INTERNAL_PACKAGE_README.test(rel))
       .filter((rel) => size(rel) <= DOC_MAX_BYTES)
       .slice(0, pkgReadmeCap);
+    // Capture public developer skill guides (e.g. b-open-io/1sat-sdk/skills/*/SKILL.md) in monorepos.
+    const skillDocs = isMonorepo
+      ? all
+          .filter((rel) => /^skills\/.+\.mdx?$/i.test(rel))
+          .filter((rel) => !INTERNAL_PACKAGE_README.test(rel))
+          .filter((rel) => size(rel) <= DOC_MAX_BYTES)
+          .slice(0, MONOREPO_SKILLS_CAP)
+      : [];
     // For monorepos, also pin top-level governance/security/conformance records that sit outside docs/.
     const extraMonorepoDocs: string[] = [];
     if (isMonorepo) {
@@ -813,7 +838,7 @@ function planRepoDocs(
     for (const rel of readme) {
       consider(rel, false);
     }
-    for (const rel of [...docs, ...packageReadmes, ...extraMonorepoDocs]) {
+    for (const rel of [...rootGuides, ...docs, ...packageReadmes, ...skillDocs, ...extraMonorepoDocs]) {
       consider(rel, false);
     }
     for (const rel of [...examples, ...templates]) {
@@ -995,11 +1020,22 @@ function packageLabel(
 ): string | undefined {
   // A private Node manifest's name is a placeholder (`@bsv/project`), not an identity: the repo
   // short name is the honest label. Checked before the readers so the placeholder never leaks.
-  if (language !== "go" && isPrivateNodePackage(checkout)) {
+  if (language !== "go" && language !== "py" && language !== "rs" && language !== "swift" && isPrivateNodePackage(checkout)) {
     return repo.split("/").pop() ?? undefined;
   }
-  const readers =
-    language === "go" ? [goModuleLabel, nodePackageLabel] : [nodePackageLabel, goModuleLabel];
+  const readersByLang: Record<string, Array<(dir: string, lbl: string) => string | undefined>> = {
+    go: [goModuleLabel, nodePackageLabel],
+    py: [pythonPackageLabel, nodePackageLabel],
+    rs: [rustPackageLabel, nodePackageLabel],
+    swift: [swiftPackageLabel, nodePackageLabel],
+  };
+  const readers = readersByLang[language] ?? [
+    nodePackageLabel,
+    goModuleLabel,
+    pythonPackageLabel,
+    rustPackageLabel,
+    swiftPackageLabel,
+  ];
   for (const read of readers) {
     const found = read(checkout, label);
     if (found) {
@@ -1007,6 +1043,38 @@ function packageLabel(
     }
   }
   return undefined;
+}
+
+function pythonPackageLabel(checkout: string, _label: string): string | undefined {
+  const abs = join(checkout, "pyproject.toml");
+  if (!existsSync(abs)) {
+    return undefined;
+  }
+  const text = readFileSync(abs, "utf8");
+  const section = /\[project\][\s\S]*?(?=\n\[|$)/.exec(text)?.[0] ?? "";
+  const match = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(section);
+  return match?.[1]?.trim() || undefined;
+}
+
+function rustPackageLabel(checkout: string, _label: string): string | undefined {
+  const abs = join(checkout, "Cargo.toml");
+  if (!existsSync(abs)) {
+    return undefined;
+  }
+  const text = readFileSync(abs, "utf8");
+  const section = /\[package\][\s\S]*?(?=\n\[|$)/.exec(text)?.[0] ?? "";
+  const match = /^\s*name\s*=\s*["']([^"']+)["']/m.exec(section);
+  return match?.[1]?.trim() || undefined;
+}
+
+function swiftPackageLabel(checkout: string, _label: string): string | undefined {
+  const abs = join(checkout, "Package.swift");
+  if (!existsSync(abs)) {
+    return undefined;
+  }
+  const text = readFileSync(abs, "utf8");
+  const match = /\bPackage\s*\([\s\S]{0,400}?\bname\s*:\s*"([^"]+)"/.exec(text);
+  return match?.[1]?.trim() || undefined;
 }
 
 function isPrivateNodePackage(checkout: string): boolean {
