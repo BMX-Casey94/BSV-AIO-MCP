@@ -1,8 +1,12 @@
 # CONTRADICTIONS.md — consistency audit of the Craig Wright corpus
 
-**Generated:** 2026-08-13
-**Machine-readable source:** [`substack-articles/contradictions.json`](substack-articles/contradictions.json) (84 findings, 25 strengths/continuities)
+**Generated:** 2026-08-13 (tightened & deduplicated **2026-12-19**)
+**Machine-readable source:** [`substack-articles/contradictions.json`](substack-articles/contradictions.json) (84 historical audit rows → **26 canonical active conflicts**: 5 `direct-contradiction`, 21 substantive `tension`)
 **Raw audit inputs:** five per-lens audit files (internal technical/economic, external BRC, cross-era technical/economic), merged into the source above; the raw inputs are local pipeline artefacts and are not shipped in this repo.
+
+> **December 2026 tightening pass:** All 84 historical five-lens rows remain preserved with their original IDs for provenance, while non-contradictions and cross-lens duplicates are now explicitly tagged and excluded from `list_contradictions(conflicts_only: true)` and `investigate.contradictions[]`:
+> - **Non-conflicts excluded (58 rows across reclassifications & duplicates):** `9` `alignment`, `9` `restated-verbatim`, `4` `reconciled` (`IT-08` quantum insurance, `IE-12` Coase boundary, `IE-13` utility-per-joule, `IE-16` compliant stablecoins vs Tether), `4` `resolved-shorthand` (`IE-08`/`IT-15`/`XT-16`/`XE-11` "21 million" vs `20,999,999.9769`), `5` `terminology-distinction` (`IT-11`, `XG-01`–`XG-04`), `1` `attribution-note` (`XT-18` Mike Hearn's misfiled Medium post), `6` `evolution`, `7` `emphasis-shift` (incl. `IT-10`/`XT-09`), plus cross-lens `duplicate_of` links (`XT-01`→`IT-01`, `XE-01`/`XE-02`→`IE-01`, `XE-03`→`IE-02`, `XE-05`→`IE-03`, `XT-04`→`IT-12`, `XT-08`→`IT-09`, `XT-12`/`IT-17`/`XE-08`→`IE-15`, `XE-07`→`IE-17`, `XE-09`→`IE-05`, `XE-12`→`IE-11`, `XE-14`→`IE-09`).
+> - **Canonical active conflicts surfaced (26 rows):** 5 `direct-contradiction` (`IT-01`, `IT-03`, `IT-04`, `IE-15`, `XE-04`) and 21 substantive `tension` rows.
 
 ## Scope and method
 

@@ -142,17 +142,29 @@ describe("knowledge tools", () => {
     expect(findings.some((finding) => finding.id === "IT-01")).toBe(true);
   });
 
-  it("list_contradictions conflicts_only drops alignments and verbatim continuities", async () => {
+  it("list_contradictions conflicts_only drops non-conflicts and cross-lens duplicates", async () => {
     const all = await callToolJson(client, "list_contradictions", {});
     const conflicts = await callToolJson(client, "list_contradictions", { conflicts_only: true });
-    const allFindings = all.findings as Array<{ nature?: string }>;
-    const conflictFindings = conflicts.findings as Array<{ nature?: string }>;
-    expect(allFindings.length).toBeGreaterThan(conflictFindings.length);
+    const allFindings = all.findings as Array<{ id?: string; nature?: string; duplicate_of?: string }>;
+    const conflictFindings = conflicts.findings as Array<{
+      id?: string;
+      nature?: string;
+      duplicate_of?: string;
+    }>;
+    expect(allFindings.length).toBe(84);
+    expect(conflictFindings.length).toBe(26);
     expect(
       conflictFindings.some(
-        (finding) => finding.nature === "alignment" || finding.nature === "restated-verbatim",
+        (finding) =>
+          finding.nature !== "direct-contradiction" && finding.nature !== "tension",
       ),
     ).toBe(false);
+    expect(conflictFindings.some((finding) => Boolean(finding.duplicate_of))).toBe(false);
+    expect(conflictFindings.some((finding) => finding.id === "IT-01")).toBe(true);
+    // Cross-lens duplicates and non-conflict classifications stay excluded.
+    for (const excluded of ["XT-01", "XT-18", "IE-08", "IT-08", "XG-03", "XE-01", "XE-02"]) {
+      expect(conflictFindings.some((finding) => finding.id === excluded), excluded).toBe(false);
+    }
     expect(
       conflictFindings.some((finding) => finding.nature === "direct-contradiction"),
     ).toBe(true);

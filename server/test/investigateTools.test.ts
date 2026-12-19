@@ -1007,4 +1007,21 @@ describe("investigate", () => {
     expect(pkg.claims[0]?.status).toBe("insufficient");
     expect(pkg.claims[0]?.text).toMatch(/No confirmed package.*BRC-51/i);
   });
+
+  it("excludes non-conflict and duplicate audit rows from investigate.contradictions[]", async () => {
+    const spv = await callToolJson(client, "investigate", {
+      question: "Why does Craig say SPV is superior to non-mining full nodes?",
+    });
+    assertMatchesEvidenceSchema(spv);
+    expect(spv.contradictions.some((row) => row.id === "IT-01")).toBe(true);
+    expect(spv.contradictions.some((row) => row.id === "XT-01")).toBe(false);
+
+    const supply = await callToolJson(client, "investigate", {
+      question: "Why does Craig talk about twenty-one million coins in Bitcoin?",
+    });
+    assertMatchesEvidenceSchema(supply);
+    for (const nonConflict of ["IE-08", "IT-15", "XT-16", "XE-11", "XT-18"]) {
+      expect(supply.contradictions.some((row) => row.id === nonConflict), nonConflict).toBe(false);
+    }
+  });
 });

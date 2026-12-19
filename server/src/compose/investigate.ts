@@ -1,6 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { getResource, listContradictions, searchKnowledge } from "../tools/knowledgeTools.js";
+import {
+  getResource,
+  isConflictFinding,
+  listContradictions,
+  searchKnowledge,
+} from "../tools/knowledgeTools.js";
 import { advisoriesForPackage, checkDependency } from "../tools/policyTools.js";
 import { buildIndexStatus } from "../tools/statusTools.js";
 import type { KnowledgeStore, StoredDocument } from "../store/knowledgeStore.js";
@@ -26,6 +31,7 @@ type ContradictionFinding = {
   topic?: unknown;
   nature?: unknown;
   severity?: unknown;
+  duplicate_of?: unknown;
   position_a?: { claim?: unknown };
   position_b?: { claim?: unknown };
 };
@@ -898,9 +904,17 @@ export function investigate(
   }
 
   // Contradiction cards are read off the FINAL hit set: a fail-closed path that cleared
-  // coincidental hits must not leave their contradiction cards behind in the package.
+  // coincidental hits must not leave their contradiction cards behind in the package, and
+  // non-conflict or cross-lens duplicate audit rows must never surface in contradictions[].
+  const contradictionById = new Map<string, ContradictionFinding>();
+  for (const finding of loadContradictionFindings(root)) {
+    const row = finding as ContradictionFinding;
+    if (typeof row?.id === "string" && row.id) {
+      contradictionById.set(row.id, row);
+    }
+  }
   for (const hit of hits) {
-    const fromHit = contradictionFromHit(hit);
+    const fromHit = contradictionFromHit(hit, contradictionById);
     if (
       fromHit &&
       (contradictionTokens.length < 2 || hitOverlap(hit, contradictionTokens) >= 2) &&
@@ -3524,11 +3538,17 @@ function loadBrcMentions(root: string): BrcMentionIndex {
   return index;
 }
 
-function contradictionFromHit(hit: TypedHit): EvidenceContradiction | undefined {
+function contradictionFromHit(
+  hit: TypedHit,
+  byId?: Map<string, ContradictionFinding>,
+): EvidenceContradiction | undefined {
   if (hit.kind !== "contradiction") {
     return undefined;
   }
   const id = hit.id.startsWith("contradiction:") ? hit.id.slice("contradiction:".length) : undefined;
+  if (id && byId && byId.has(id) && !isConflictFinding(byId.get(id))) {
+    return undefined;
+  }
   return {
     ...(id ? { id } : {}),
     kind: "essay-essay",
@@ -3544,9 +3564,10 @@ function contradictionFromFinding(finding: unknown, hits: TypedHit[]): EvidenceC
   const id = typeof row.id === "string" ? row.id : undefined;
   const topic = typeof row.topic === "string" ? row.topic : undefined;
   const nature = typeof row.nature === "string" ? row.nature : undefined;
-  // An "alignment" finding records agreement between sources; surfacing it as a contradiction
-  // inverts its meaning.
-  if (nature?.toLowerCase() === "alignment") {
+  // Non-conflicts (alignments, verbatim continuities, reconciled claims, shorthands,
+  // terminology distinctions, attribution notes, evolutions, emphasis shifts) and cross-lens
+  // duplicates must never be surfaced in contradictions[].
+  if (!isConflictFinding(row)) {
     return undefined;
   }
   const hasBothSides =

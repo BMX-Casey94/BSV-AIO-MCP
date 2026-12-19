@@ -146,7 +146,7 @@ export function registerKnowledgeTools(
 
   server.tool(
     "list_contradictions",
-    "List corpus contradiction findings from the pinned snapshot. Optionally filter by topic. Set conflicts_only to drop declared alignments and verbatim continuities (audit context, not conflicts).",
+    "List corpus contradiction findings from the pinned snapshot. Optionally filter by topic. Set conflicts_only to drop non-conflicts (alignment, restated-verbatim, reconciled, resolved-shorthand, terminology-distinction, attribution-note, evolution, emphasis-shift) and cross-lens duplicates (duplicate_of), returning only canonical active contradictions and tensions.",
     {
       topic: z.string().min(1).max(512).optional(),
       conflicts_only: z.boolean().optional(),
@@ -545,14 +545,33 @@ export function listContradictions(
 }
 
 /**
- * Declared alignments and verbatim continuities are audit context, not conflicts; a tool named
- * list_contradictions should be able to exclude them. Unknown natures are kept (fail-open).
+ * Non-conflict audit rows (alignments, verbatim continuities, reconciled claims, colloquial
+ * shorthands, terminology distinctions, attribution notes, evolutions, emphasis shifts) and
+ * cross-lens duplicates (`duplicate_of`) stay in the full 84-row audit log for provenance,
+ * while `conflicts_only: true` and `investigate.contradictions[]` surface canonical active
+ * conflicts only. Unknown natures are kept (fail-open).
  */
-const NON_CONFLICT_NATURES = new Set(["alignment", "restated-verbatim"]);
+export const NON_CONFLICT_NATURES = new Set([
+  "alignment",
+  "restated-verbatim",
+  "reconciled",
+  "resolved-shorthand",
+  "terminology-distinction",
+  "attribution-note",
+  "evolution",
+  "emphasis-shift",
+]);
 
-function isConflictFinding(finding: unknown): boolean {
-  const nature = (finding as { nature?: unknown }).nature;
-  return typeof nature !== "string" || !NON_CONFLICT_NATURES.has(nature);
+export function isConflictFinding(finding: unknown): boolean {
+  if (!finding || typeof finding !== "object") {
+    return false;
+  }
+  const row = finding as { nature?: unknown; duplicate_of?: unknown };
+  if (typeof row.duplicate_of === "string" && row.duplicate_of.trim().length > 0) {
+    return false;
+  }
+  const nature = typeof row.nature === "string" ? row.nature.trim().toLowerCase() : undefined;
+  return nature === undefined || !NON_CONFLICT_NATURES.has(nature);
 }
 
 function safeSearchFts(store: KnowledgeStore, query: string): ReturnType<KnowledgeStore["searchFts"]> {
