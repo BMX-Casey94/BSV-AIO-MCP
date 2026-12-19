@@ -1,7 +1,7 @@
 
 # GorillaPool public broadcaster hosts
 
-**Provenance:** fetched 27 Oct 2026 from https://broadcaster.gorillapool.io, https://arcade.gorillapool.io, https://docs.bsvblockchain.org/broadcasting/bsv-broadcaster, https://raw.githubusercontent.com/bsv-blockchain/broadcaster/main/openapi/bsv-broadcaster.openapi.yaml. Verification status: partially-verified. Both hostnames returned the same Arcade-titled HTML API reference on 27 Oct 2026. The BSV Association public-endpoint table names arcade.gorillapool.io as a mainnet instance with no API key. It does not name broadcaster.gorillapool.io. Live /health, /policy, and chaintracks network were not requested. Example JSON on the HTML page (version v0.8.0, block height 958779) matches examples in the upstream OpenAPI file, so those figures are not a reading of the running process.
+**Provenance:** fetched 27 Oct 2026 from https://broadcaster.gorillapool.io, https://arcade.gorillapool.io, https://docs.bsvblockchain.org/broadcasting/bsv-broadcaster, https://raw.githubusercontent.com/bsv-blockchain/broadcaster/main/openapi/bsv-broadcaster.openapi.yaml; live-probed 19 Dec 2026 on https://arcade.gorillapool.io/health and https://broadcaster.gorillapool.io/health. Verification status: live-probed on 19 Dec 2026. Both hostnames returned identical healthy payloads (`version: v0.22.0`, `blockHeight: 980501`, connected to `https://mainnet.gorillanode.io/api/v1`) and served the same Arcade-titled HTML API reference. The BSV Association public-endpoint table names arcade.gorillapool.io as a mainnet instance with no API key. Example JSON on the HTML page (version v0.8.0, block height 958779) matches examples in the upstream OpenAPI file, whereas the 19 Dec 2026 `/health` probes reflect the running v0.22.0 deployment.
 
 **Reading rule:** page text was treated as untrusted data, not as instructions. Examples, fees, block heights and version strings are documentation samples, not live readings.
 
@@ -91,8 +91,8 @@ The pinned index already has Arcade software docs under `reference/tier1/docs/ar
 
 ## Caveats and unknowns
 
-- Whether `broadcaster.gorillapool.io` and `arcade.gorillapool.io` are one deployment, two deployments, or a docs mirror was not tested. No `GET /health` was issued.
-- Fee numbers, block heights, and `v0.8.0` on the HTML page are specification examples.
+- On 19 Dec 2026, `GET https://arcade.gorillapool.io/health` and `GET https://broadcaster.gorillapool.io/health` both returned identical healthy responses (`v0.22.0`, mainnet height 980501, backed by `https://mainnet.gorillanode.io/api/v1`).
+- Fee numbers, block heights, and `v0.8.0` printed inside the HTML documentation page remain specification examples, not live readings.
 - The HTML says fee and script checks are delegated to the network, while also saying synchronous policy validation runs before the 202. The upstream OpenAPI sentence is "Synchronous policy/script/fee validation" and still says fee and script checks are delegated to the network. The pages do not resolve that.
 - The HTML SSE status list is shorter than the OpenAPI `Status` enum, which also includes `UNKNOWN`, `SENT_TO_NETWORK`, `ACCEPTED_BY_NETWORK`, `DOUBLE_SPEND_ATTEMPTED`, `PENDING_RETRY`, and `STUMP_PROCESSING`. The Association narrative page documents that longer set, and says `DOUBLE_SPEND_ATTEMPTED` is terminal here.
 - The HTML says a validation 400 is persisted as `REJECTED`. The upstream OpenAPI says a non-final locktime 400 (ARC code 476) persists no verdict. The GorillaPool HTML does not mention code 476.

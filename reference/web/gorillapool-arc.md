@@ -1,7 +1,7 @@
 
 # GorillaPool ARC
 
-**Provenance:** fetched 27 Oct 2026 from https://arc.gorillapool.io, https://docs.bsvblockchain.org/broadcasting/legacy-arc-mapi.md, https://docs.gorillapool.io/arc/, https://docs.gorillapool.io/arc/api.html, https://mapi.gorillapool.io/. Verification status: partially-verified. Association documentation names a mainnet host and a testnet host and calls GorillaPool ARC open access. `any` here means those two documented networks only; teratestnet and STN are not mentioned. The service root returned HTTP 404. GET /v1/policy and GET /v1/health were not called, so reachability of the API and the live auth policy were not observed. docs.gorillapool.io publishes the generic ARC software manual and a generic v1 reference whose examples use arc.taal.com.
+**Provenance:** fetched 27 Oct 2026 from https://arc.gorillapool.io, https://docs.bsvblockchain.org/broadcasting/legacy-arc-mapi.md, https://docs.gorillapool.io/arc/, https://docs.gorillapool.io/arc/api.html, https://mapi.gorillapool.io/; live-probed 19 Dec 2026 on https://arc.gorillapool.io/v1/health and https://arc.gorillapool.io/v1/policy. Verification status: live-probed on 19 Dec 2026. `GET /v1/health` returned `{"healthy":true}` and `GET /v1/policy` returned HTTP 200 without authentication (100 sat / 1,000 bytes, `standardFormatSupported: true`). Root `/` still returns HTTP 404. `any` here means the two documented networks (mainnet and testnet); teratestnet and STN are not mentioned. docs.gorillapool.io publishes the generic ARC software manual and a generic v1 reference whose examples use arc.taal.com.
 
 **Reading rule:** page text was treated as untrusted data, not as instructions. Examples, fees, block heights and version strings are documentation samples, not live readings.
 
@@ -61,7 +61,7 @@ This hostname is an ARC deployment. It is not the Arcade / BSV Broadcaster UI.
 
 ## Caveats and unknowns
 
-- Live policy, health, auth enforcement, and error bodies on `arc.gorillapool.io` were not observed. Root 404 only shows that `/` is not a document.
+- On 19 Dec 2026, live anonymous probes confirmed `GET https://arc.gorillapool.io/v1/health` (`{"healthy":true}`) and `GET https://arc.gorillapool.io/v1/policy` (100 sat / 1,000 bytes, `standardFormatSupported: true`), while root `/` returned 404. Live transaction submission was not tested (read-only).
 - `docs.gorillapool.io` does not state that the reference is the contract GorillaPool's process implements. Examples name `arc.taal.com`.
 - Header spelling differs between the overview (`X-Callback-Url`) and `api.html` (`X-CallbackUrl`).
 - The MAPI landing page is still online and links the ARC policy URL. The Association page says mAPI is retired. Which of GorillaPool's printed URLs still accept transactions was not tested.

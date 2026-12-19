@@ -113,7 +113,10 @@ Candidates considered and not written up as the primary card:
 
 - **This product's GorillaPool hostname** `https://arcade.gorillapool.io`, plus `https://broadcaster.gorillapool.io`, which served the same Arcade HTML and is not in the public table. Card: `gorillapool-broadcaster.md`.
 - **GorillaPool ARC and TAAL ARC**, legacy `/v1` processors. Card: `gorillapool-arc.md`. TAAL's own docs were not fetched.
-- **Explorer relays**, from `https://docs.bsvblockchain.org/broadcasting/api-broadcasters.md` only (each vendor's own docs site was not fetched): WhatsOnChain `https://api.whatsonchain.com/v1/bsv/main` and `.../test` (stated free limit 3 requests/s; `POST .../tx/raw` with `{"txhex"}`); Bitails `https://api.bitails.io` and `https://test-api.bitails.io` (10 requests/s and 1,000/day); BananaBlocks `https://bananablocks.com/api/v1` (10 broadcasts/min anonymous). The page says these relay hex and do not track lifecycle or return merkle paths.
+- **Explorer relays & dedicated vendor cards (updated 19 Dec 2026):** Note that the Association's `api-broadcasters.md` page still prints stale free-tier limits for WhatsOnChain (3 req/s) and a stale testnet path for BananaBlocks. See the live-probed vendor cards for current details:
+  - **WhatsOnChain** (`svc://whatsonchain`): Blockchain Data API free limit was cut to **1 request/s** on 18 Nov 2026 (`POST /tx/raw`), and WhatsOnChain launched a separate ARC-compatible, **EF-only Broadcaster API** at `https://broadcast.whatsonchain.com` (`v0.21.7`) on 13 Nov 2026 that does track lifecycle and return merkle proofs.
+  - **BananaBlocks** (`svc://bananablocks`): `https://bananablocks.com/api/v1` (mainnet) and `https://test.bananablocks.com/api/v1` (testnet; 10 broadcasts/min anonymous; ARC-backed status endpoint).
+  - **Bitails**: `https://api.bitails.io` and `https://test-api.bitails.io` (Association page states 10 requests/s and 1,000/day; Bitails docs were not separately re-probed).
 - **GorillaPool MAPI** `https://mapi.gorillapool.io/`. The page is still up. The Association page says mAPI is retired. The `/mapi/` API was not fetched.
 
 Other gaps:
