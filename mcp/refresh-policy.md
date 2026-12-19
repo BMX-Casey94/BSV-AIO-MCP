@@ -30,10 +30,10 @@ From a clone of this repo, on Windows PowerShell:
 
 ```powershell
 $env:BSV_AIO_ALLOW_REFRESH = "1"
-npm run refresh:tier0 --workspace=server -- --latest   # SDKs, wallets, ts-stack workspace packages/vectors, BRC bodies
-npm run refresh:tier1 --workspace=server -- --latest   # broadcaster, overlays, UHRP, messaging, 1sat-sdk, bitcoin-backup
-npm run refresh:advisories --workspace=server          # GitHub Security Advisories for all pinned Tier 0/1 repos
-npm run fetch:academy --workspace=server               # Academy opcode/Script + Rúnar
+npm run refresh:tier0 --prefix server -- --latest   # SDKs, wallets, ts-stack workspace packages/vectors, BRC bodies
+npm run refresh:tier1 --prefix server -- --latest   # broadcaster, overlays, Python/Rust SDKs, OPL/bOpen/1Sat, …
+npm run refresh:advisories --prefix server          # GitHub Security Advisories for all pinned Tier 0/1 repos
+npm run fetch:academy --prefix server               # Academy opcode/Script + Rúnar
 npm test
 ```
 

@@ -93,17 +93,24 @@ Then point the client at the built entry directly:
 ## The corpus
 
 The snapshot pins: the BRC index and full BRC bodies; BSV Academy opcode/Script
-documentation; the Rúnar documentation set; Tier 0 package/symbol/spec cards plus Tier 0/1
-repo documentation (READMEs, docs, examples) with evidenced BRC-to-package edges; a deny list
-and pinned GitHub Security Advisories for Tier 0/1 repositories;
+documentation; the Rúnar documentation set; Tier 0 package/symbol/spec cards (`ts-stack`, `go-sdk`,
+`go-wallet-toolbox`, `runar`, BRC-100 conformance vectors) plus Tier 1 services, protocol specs,
+and ecosystem SDKs (BSV Broadcaster, Merkle Service, UHRP, Python & Rust SDKs, Go Paymail /
+Overlay / Chaintracks / Block Headers, BSV Desktop, Teranode quickstart, official BSV docs,
+OPL / Sigma Identity / `bitcoin-backup` / `@opl.dev/vault` / MAP / AIP / BAP / Bitcoin Schema,
+bOpen `1sat-sdk` + skills + `1sat-stack` + `1sat-ordinals` protocol book + `bsv21-overlay` +
+`go-templates` + `go-junglebus` + `bigblocks` + `bananablocks-cli`, DSTAS/STAS, and HandCash);
+a deny list and pinned GitHub Security Advisories for Tier 0/1 repositories;
 testnet operations notes; ordinality/provenance rules; curated Teranode throughput benchmark
 facts (AWS 1M TPS trial, SSRN 79.09B TPS preprint — conditions and sources inline); an
 attributed analysis card on Bitcoin's 2014–2017 direction change (documented / disputed /
 unproven kept separate); a patent prior-art domain covering all 272 Craig-Wright-named-inventor
 patent families (96 full specification texts, 272 summary cards, a concept map, and per-family
 licensing advisories — no BSV licensing programme coverage was found for any family); pinned
-service cards for BSV Broadcaster and the GorillaPool broadcaster hosts, a BSV Radar
-directory card, and a pinned INTEGYRS programme card (`integyrs.com`); and 498 summarised Craig Wright essays
+service and ecosystem cards for BSV Broadcaster, GorillaPool ARC/Broadcaster, WhatsOnChain,
+BananaBlocks, JungleBus, 1Sat Stack/OrdFS, OPL/Sigma/bOpen, Teranode/Paymail docs, BSV wallets
+and contract/token stacks (including MNEE retirement and Centi end-of-service), BSV Radar, and
+INTEGYRS (`integyrs.com`); and 498 summarised Craig Wright essays
 (Medium 2018–2022, Substack 2025–2026, and 22 October 2026 research articles from
 craigwright.net) with a curated contradiction map. See
 [CORPUS.md](CORPUS.md) for the full corpus documentation.
@@ -116,10 +123,10 @@ then republishes so consumers receive the new pin. Full policy:
 
 ```powershell
 $env:BSV_AIO_ALLOW_REFRESH = "1"
-npm run refresh:tier0 --workspace=server -- --latest   # Tier 0 SDKs/wallets + ts-stack packages/vectors + BRC bodies
-npm run refresh:tier1 --workspace=server -- --latest   # Tier 1 services/libraries (broadcaster, 1sat-sdk, bitcoin-backup, …)
-npm run refresh:advisories --workspace=server          # GitHub Security Advisories for pinned Tier 0/1 repos
-npm run fetch:academy --workspace=server               # Academy opcodes/Script + Rúnar
+npm run refresh:tier0 --prefix server -- --latest   # Tier 0 SDKs/wallets + ts-stack packages/vectors + BRC bodies
+npm run refresh:tier1 --prefix server -- --latest   # Tier 1 services/libraries (broadcaster, Python/Rust, OPL/bOpen/1Sat, …)
+npm run refresh:advisories --prefix server          # GitHub Security Advisories for pinned Tier 0/1 repos
+npm run fetch:academy --prefix server               # Academy opcodes/Script + Rúnar
 npm test
 ```
 
@@ -130,9 +137,9 @@ diff, commit, bump the patch version, and `npm publish`.
 ## Development
 
 ```bash
-npm install          # install workspace deps
+npm install          # install build/test devDependencies (no workspace symlinks; Windows exFAT-safe)
 npm run build        # bundle server/dist
-npm test             # 247 tests: goldens (A–D), tools, composition, ingest, advisories, cache
+npm test             # full Vitest suite: goldens (A–D), tools, composition, ingest, advisories, cache, web cards
 npm run typecheck    # tsc --noEmit
 node server/probe-full-battery.mjs   # adversarial smoke battery against the built server
 ```

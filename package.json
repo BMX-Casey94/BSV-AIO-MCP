@@ -1,7 +1,7 @@
 {
   "name": "bsv-aio-mcp",
-  "version": "1.3.0",
-  "description": "Read-only BSV knowledge MCP server: pinned-snapshot answers for BRCs, Bitcoin Script opcodes, BEEF, Runar, the Tier 0 SDKs and the Craig Wright essay corpus. Never fetches live HTTP; never actuates.",
+  "version": "1.4.0",
+  "description": "Read-only BSV knowledge MCP server: pinned-snapshot answers for BRCs, Bitcoin Script opcodes, BEEF, Runar, the Tier 0/1 SDKs (TS, Go, Python, Rust, 1Sat, OPL/Sigma), infrastructure services (Broadcaster, JungleBus, WhatsOnChain, BananaBlocks), security advisories, and the Craig Wright essay corpus. Never fetches live HTTP; never actuates.",
   "type": "module",
   "license": "MIT",
   "author": "BMX-Casey94",
@@ -31,6 +31,10 @@
     "beef",
     "opcodes",
     "runar",
+    "1sat",
+    "junglebus",
+    "whatsonchain",
+    "bananablocks",
     "knowledge-base"
   ],
   "repository": {
@@ -39,14 +43,19 @@
   },
   "homepage": "https://github.com/BMX-Casey94/BSV-AIO-MCP#readme",
   "bugs": "https://github.com/BMX-Casey94/BSV-AIO-MCP/issues",
-  "workspaces": [
-    "server"
-  ],
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.6.3",
+    "vitest": "^3.2.4",
+    "zod": "^3.23.8"
+  },
   "scripts": {
-    "build": "npm run build --workspace=server",
-    "test": "npm test --workspace=server",
-    "typecheck": "npm run typecheck --workspace=server",
-    "mcp": "npm start --workspace=server",
+    "build": "npm run build --prefix server",
+    "test": "npm test --prefix server",
+    "typecheck": "npm run typecheck --prefix server",
+    "mcp": "npm start --prefix server",
     "smoke": "node server/smoke-install.mjs",
     "prepack": "npm run build"
   }
